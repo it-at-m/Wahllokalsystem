@@ -7,8 +7,7 @@ package de.muenchen.oss.wahllokalsystem.wls.common.security.configuration;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.filter.UserMdcFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.web.client.RestTemplateAutoConfiguration;
-import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Profile;
@@ -18,15 +17,16 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.web.client.RestClient;
 
 /** Common resource-server security configuration, activated by an explicit import. */
 @Profile("!no-security")
 @EnableWebSecurity
 @EnableMethodSecurity(securedEnabled = true)
-@Import(RestTemplateAutoConfiguration.class)
+@Import(RestClientAutoConfiguration.class)
 public class SecurityConfiguration {
 
-  @Autowired private RestTemplateBuilder restTemplateBuilder;
+  @Autowired private RestClient.Builder restClientBuilder;
 
   @Value("${security.oauth2.resource.user-info-uri}")
   private String userInfoUri;
@@ -61,7 +61,7 @@ public class SecurityConfiguration {
                         jwtConfigurer.jwtAuthenticationConverter(
                             new JwtUserInfoAuthenticationConverter(
                                 new UserInfoAuthoritiesRetriever(
-                                    userInfoUri, restTemplateBuilder)))));
+                                    userInfoUri, restClientBuilder)))));
 
     http.addFilterAfter(userMdcFilter, BearerTokenAuthenticationFilter.class);
 

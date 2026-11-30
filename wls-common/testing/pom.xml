@@ -6,10 +6,6 @@
         <artifactId>parent</artifactId>
         <version>1.9.1-SNAPSHOT</version>
     </parent>
-    <properties>
-        <wls.common.version>1.9.1-SNAPSHOT</wls.common.version>
-    </properties>
-
     <artifactId>testing</artifactId>
     <name>wls-common-testing</name>
     <description>Übergreifende Aspekte für das Testing</description>
@@ -62,7 +58,7 @@
         </dependency>
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
-            <artifactId>archunit-junit5-api</artifactId>
+            <artifactId>archunit</artifactId>
             <version>1.5.1</version>
         </dependency>
         <dependency>

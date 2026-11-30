@@ -20,6 +20,8 @@ public class ForwardedHeaderConfiguration {
   public FilterRegistrationBean<ForwardedHeaderFilter> forwardedHeaderFilter() {
     final FilterRegistrationBean<ForwardedHeaderFilter> registration =
         new FilterRegistrationBean<>();
+    // The legacy constructor also supports mixed Forwarded and X-Forwarded-* headers.
+    // The replacement requires choosing one family and would change that behavior.
     registration.setFilter(new ForwardedHeaderFilter());
     registration.addUrlPatterns("/*");
     return registration;

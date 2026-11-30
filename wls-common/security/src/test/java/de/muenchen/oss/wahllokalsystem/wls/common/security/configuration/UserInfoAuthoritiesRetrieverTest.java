@@ -1,236 +1,147 @@
 package de.muenchen.oss.wahllokalsystem.wls.common.security.configuration;
 
-import java.util.HashMap;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.web.client.RestTemplateBuilder;
-import org.springframework.boot.web.client.RestTemplateCustomizer;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
 
-@ExtendWith(MockitoExtension.class)
 class UserInfoAuthoritiesRetrieverTest {
 
-  private static final String RESPONSEBODY_MAP_KEY_CLAIM_AUTHORITIES = "authorities";
+  private static final String USER_INFO_URI = "http://localhost:8080/userinfo";
+  private static final String TOKEN = "myTokenValue";
 
-  @Mock RestTemplate restTemplate;
-
-  @Mock ResponseEntity<Map> responseEntity;
-
-  @Mock Jwt jwt;
-
-  String userInfoUri = "http://localhost:8080/userinfo";
-
-  UserInfoAuthoritiesRetriever unitUnderTest;
+  private MockRestServiceServer server;
+  private UserInfoAuthoritiesRetriever unitUnderTest;
 
   @BeforeEach
   void setup() {
-    val restTemplateBuilder =
-        new RestTemplateBuilder(new RestTemplateCustomizer[0]) {
-          @Override
-          public RestTemplate build() {
-            return restTemplate;
-          }
-        };
+    val builder = RestClient.builder();
+    server = MockRestServiceServer.bindTo(builder).build();
+    unitUnderTest = new UserInfoAuthoritiesRetriever(USER_INFO_URI, builder);
+  }
 
-    unitUnderTest = new UserInfoAuthoritiesRetriever(userInfoUri, restTemplateBuilder);
+  private Jwt jwt(String subject) {
+    return Jwt.withTokenValue(TOKEN).header("alg", "none").subject(subject).build();
   }
 
   @Nested
   class LoadAuthorities {
 
     @Test
-    void should_loadAuthoritiesFromTemplate_when_givenAsCollection() {
-      val jwtTokenValue = "myTokenValue";
+    void should_loadAuthorities_when_userInfoContainsACollection() {
+      server
+          .expect(requestTo(USER_INFO_URI))
+          .andExpect(method(HttpMethod.GET))
+          .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN))
+          .andRespond(
+              withSuccess("{\"authorities\":[\"auth1\",\"auth2\"]}", MediaType.APPLICATION_JSON));
 
-      val expectedRequestHeaders = new HttpHeaders();
-      expectedRequestHeaders.set(HttpHeaders.AUTHORIZATION, "Bearer " + jwtTokenValue);
-      val expectedRequestEntity = new HttpEntity<>(expectedRequestHeaders);
+      val result = unitUnderTest.loadAuthorities(jwt("subject"));
 
-      val authority1 = "auth1";
-      val authority2 = "auth2";
-      val authority3 = "auth3";
-      val claimAuthorityValues = List.of(authority1, authority2, authority3);
-
-      val responseEntityBody = new HashMap<String, Object>();
-      responseEntityBody.put(RESPONSEBODY_MAP_KEY_CLAIM_AUTHORITIES, claimAuthorityValues);
-
-      Mockito.when(jwt.getSubject()).thenReturn("subject");
-      Mockito.when(jwt.getTokenValue()).thenReturn(jwtTokenValue);
-      Mockito.when(
-              restTemplate.exchange(userInfoUri, HttpMethod.GET, expectedRequestEntity, Map.class))
-          .thenReturn(responseEntity);
-      Mockito.when(responseEntity.getBody()).thenReturn(responseEntityBody);
-
-      val expectedAuthorities =
-          List.of(
-              new SimpleGrantedAuthority(authority1),
-              new SimpleGrantedAuthority(authority2),
-              new SimpleGrantedAuthority(authority3));
-
-      val authorities = unitUnderTest.loadAuthorities(jwt);
-
-      Assertions.assertThat(authorities).hasSize(claimAuthorityValues.size());
-      Assertions.assertThat(authorities).containsAll(expectedAuthorities);
+      Assertions.assertThat(result)
+          .containsExactly(
+              new SimpleGrantedAuthority("auth1"), new SimpleGrantedAuthority("auth2"));
+      server.verify();
     }
 
     @Test
-    void should_loadAuthoritiesFromTemplate_when_givenAsArray() {
-      val jwtTokenValue = "myTokenValue";
+    void should_loadAuthorities_when_userInfoContainsAnArray() {
+      val client = Mockito.mock(RestClient.class);
+      val builder = Mockito.mock(RestClient.Builder.class);
+      val request = Mockito.mock(RestClient.RequestHeadersUriSpec.class);
+      val response = Mockito.mock(RestClient.ResponseSpec.class);
+      Mockito.when(builder.build()).thenReturn(client);
+      Mockito.doReturn(request).when(client).get();
+      Mockito.doReturn(request).when(request).uri(USER_INFO_URI);
+      Mockito.doReturn(request).when(request).headers(Mockito.<Consumer<HttpHeaders>>any());
+      Mockito.when(request.retrieve()).thenReturn(response);
+      Mockito.when(response.body(Map.class))
+          .thenReturn(Map.of("authorities", new String[] {"auth1", "auth2"}));
+      val retriever = new UserInfoAuthoritiesRetriever(USER_INFO_URI, builder);
 
-      val expectedRequestHeaders = new HttpHeaders();
-      expectedRequestHeaders.set(HttpHeaders.AUTHORIZATION, "Bearer " + jwtTokenValue);
-      val expectedRequestEntity = new HttpEntity<>(expectedRequestHeaders);
-
-      val authority1 = "auth1";
-      val authority2 = "auth2";
-      val authority3 = "auth3";
-      val claimAuthorityValues = new String[] {authority1, authority2, authority3};
-
-      val responseEntityBody = new HashMap<String, Object>();
-      responseEntityBody.put(RESPONSEBODY_MAP_KEY_CLAIM_AUTHORITIES, claimAuthorityValues);
-
-      Mockito.when(jwt.getSubject()).thenReturn("subject");
-      Mockito.when(jwt.getTokenValue()).thenReturn(jwtTokenValue);
-      Mockito.when(
-              restTemplate.exchange(userInfoUri, HttpMethod.GET, expectedRequestEntity, Map.class))
-          .thenReturn(responseEntity);
-      Mockito.when(responseEntity.getBody()).thenReturn(responseEntityBody);
-
-      val expctedAuthorities =
-          List.of(
-              new SimpleGrantedAuthority(authority1),
-              new SimpleGrantedAuthority(authority2),
-              new SimpleGrantedAuthority(authority3));
-
-      val authorities = unitUnderTest.loadAuthorities(jwt);
-
-      Assertions.assertThat(authorities).hasSize(claimAuthorityValues.length);
-      Assertions.assertThat(authorities).containsAll(expctedAuthorities);
+      Assertions.assertThat(retriever.loadAuthorities(jwt("subject")))
+          .containsExactly(
+              new SimpleGrantedAuthority("auth1"), new SimpleGrantedAuthority("auth2"));
     }
 
     @Test
-    void should_returnEmptyList_when_givenAsUnhandledDataStructure() {
-      val jwtTokenValue = "myTokenValue";
+    void should_returnEmptyList_when_authoritiesHaveUnsupportedType() {
+      server
+          .expect(requestTo(USER_INFO_URI))
+          .andRespond(withSuccess("{\"authorities\":\"auth1;auth2\"}", MediaType.APPLICATION_JSON));
 
-      val expectedRequestHeaders = new HttpHeaders();
-      expectedRequestHeaders.set(HttpHeaders.AUTHORIZATION, "Bearer " + jwtTokenValue);
-      val expectedRequestEntity = new HttpEntity<>(expectedRequestHeaders);
-
-      val claimAuthorityValues = "list;of;claims;as;CSV;that;is;not;supported";
-
-      val responseEntityBody = new HashMap<String, Object>();
-      responseEntityBody.put(RESPONSEBODY_MAP_KEY_CLAIM_AUTHORITIES, claimAuthorityValues);
-
-      Mockito.when(jwt.getSubject()).thenReturn("subject");
-      Mockito.when(jwt.getTokenValue()).thenReturn(jwtTokenValue);
-      Mockito.when(
-              restTemplate.exchange(userInfoUri, HttpMethod.GET, expectedRequestEntity, Map.class))
-          .thenReturn(responseEntity);
-      Mockito.when(responseEntity.getBody()).thenReturn(responseEntityBody);
-
-      val authorities = unitUnderTest.loadAuthorities(jwt);
-
-      Assertions.assertThat(authorities).isEmpty();
+      Assertions.assertThat(unitUnderTest.loadAuthorities(jwt("subject"))).isEmpty();
+      server.verify();
     }
 
     @Test
-    void should_returnEmptyList_when_noAuthoritiesFound() {
-      val jwtTokenValue = "myTokenValue";
+    void should_returnEmptyList_when_noAuthoritiesArePresent() {
+      server
+          .expect(requestTo(USER_INFO_URI))
+          .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
 
-      val expectedRequestHeaders = new HttpHeaders();
-      expectedRequestHeaders.set(HttpHeaders.AUTHORIZATION, "Bearer " + jwtTokenValue);
-      val expectedRequestEntity = new HttpEntity<>(expectedRequestHeaders);
-
-      val responseEntityBody = new HashMap<String, Object>();
-
-      Mockito.when(jwt.getSubject()).thenReturn("subject");
-      Mockito.when(jwt.getTokenValue()).thenReturn(jwtTokenValue);
-      Mockito.when(
-              restTemplate.exchange(userInfoUri, HttpMethod.GET, expectedRequestEntity, Map.class))
-          .thenReturn(responseEntity);
-      Mockito.when(responseEntity.getBody()).thenReturn(responseEntityBody);
-
-      val authorities = unitUnderTest.loadAuthorities(jwt);
-
-      Assertions.assertThat(authorities).isEmpty();
+      Assertions.assertThat(unitUnderTest.loadAuthorities(jwt("subject"))).isEmpty();
+      server.verify();
     }
 
     @Test
-    void should_returnEmptyList_when_errorThrownWhileLoadingViaTemplate() {
-      val jwtTokenValue = "myTokenValue";
+    void should_returnEmptyListAndRetry_when_userInfoReturnsAnError() {
+      server
+          .expect(requestTo(USER_INFO_URI))
+          .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
+      server
+          .expect(requestTo(USER_INFO_URI))
+          .andRespond(withSuccess("{\"authorities\":[\"auth1\"]}", MediaType.APPLICATION_JSON));
 
-      val expectedRequestHeaders = new HttpHeaders();
-      expectedRequestHeaders.set(HttpHeaders.AUTHORIZATION, "Bearer " + jwtTokenValue);
-      val expectedRequestEntity = new HttpEntity<>(expectedRequestHeaders);
-
-      Mockito.when(jwt.getSubject()).thenReturn("subject");
-      Mockito.when(jwt.getTokenValue()).thenReturn(jwtTokenValue);
-      Mockito.when(
-              restTemplate.exchange(userInfoUri, HttpMethod.GET, expectedRequestEntity, Map.class))
-          .thenThrow(new RuntimeException("sth happend"));
-
-      val authorities = unitUnderTest.loadAuthorities(jwt);
-
-      Assertions.assertThat(authorities).isEmpty();
+      Assertions.assertThat(unitUnderTest.loadAuthorities(jwt("subject"))).isEmpty();
+      Assertions.assertThat(unitUnderTest.loadAuthorities(jwt("subject")))
+          .containsExactly(new SimpleGrantedAuthority("auth1"));
+      server.verify();
     }
 
     @Test
-    void should_loadAuthoritiesFromCache_when_givenValidJwtToken() {
-      val jwtSubject = "subject";
-      val jwtTokenValue = "myTokenValue";
-      val jwtForCachMethodCall = Mockito.mock(Jwt.class);
+    void should_returnEmptyListAndRetry_when_userInfoBodyIsEmpty() {
+      server.expect(requestTo(USER_INFO_URI)).andRespond(withSuccess());
+      server
+          .expect(requestTo(USER_INFO_URI))
+          .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
 
-      val expectedRequestHeaders = new HttpHeaders();
-      expectedRequestHeaders.set(HttpHeaders.AUTHORIZATION, "Bearer " + jwtTokenValue);
-      val expectedRequestEntity = new HttpEntity<>(expectedRequestHeaders);
+      Assertions.assertThat(unitUnderTest.loadAuthorities(jwt("subject"))).isEmpty();
+      Assertions.assertThat(unitUnderTest.loadAuthorities(jwt("subject"))).isEmpty();
+      server.verify();
+    }
 
-      val authority1 = "auth1";
-      val authority2 = "auth2";
-      val authority3 = "auth3";
-      val claimAuthorityValues = List.of(authority1, authority2, authority3);
+    @Test
+    void should_loadAuthoritiesFromCache_when_subjectIsAlreadyKnown() {
+      server
+          .expect(requestTo(USER_INFO_URI))
+          .andRespond(withSuccess("{\"authorities\":[\"auth1\"]}", MediaType.APPLICATION_JSON));
 
-      val responseEntityBody = new HashMap<String, Object>();
-      responseEntityBody.put(RESPONSEBODY_MAP_KEY_CLAIM_AUTHORITIES, claimAuthorityValues);
+      val authorities = unitUnderTest.loadAuthorities(jwt("subject"));
+      val cachedAuthorities = unitUnderTest.loadAuthorities(jwt("subject"));
 
-      Mockito.when(jwt.getSubject()).thenReturn(jwtSubject);
-      Mockito.when(jwtForCachMethodCall.getSubject()).thenReturn(jwtSubject);
-      Mockito.when(jwt.getTokenValue()).thenReturn(jwtTokenValue);
-      Mockito.when(
-              restTemplate.exchange(userInfoUri, HttpMethod.GET, expectedRequestEntity, Map.class))
-          .thenReturn(responseEntity);
-      Mockito.when(responseEntity.getBody()).thenReturn(responseEntityBody);
-
-      val expectedAuthorities =
-          List.of(
-              new SimpleGrantedAuthority(authority1),
-              new SimpleGrantedAuthority(authority2),
-              new SimpleGrantedAuthority(authority3));
-
-      val authorities = unitUnderTest.loadAuthorities(jwt);
-
-      val authoritiesThatShouldComeFromCache = unitUnderTest.loadAuthorities(jwtForCachMethodCall);
-
-      Assertions.assertThat(authorities).hasSize(claimAuthorityValues.size());
-      Assertions.assertThat(authorities).containsAll(expectedAuthorities);
-      Assertions.assertThat(authoritiesThatShouldComeFromCache).isSameAs(authorities);
-
-      Mockito.verify(restTemplate, Mockito.times(1))
-          .exchange(userInfoUri, HttpMethod.GET, expectedRequestEntity, Map.class);
+      Assertions.assertThat(authorities).isEqualTo(List.of(new SimpleGrantedAuthority("auth1")));
+      Assertions.assertThat(cachedAuthorities).isSameAs(authorities);
+      server.verify();
     }
   }
 }

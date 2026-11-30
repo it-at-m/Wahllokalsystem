@@ -18,17 +18,15 @@
     </licenses>
 
     <properties>
-        <java.version>21</java.version>
-        <maven.compiler.source>${java.version}</maven.compiler.source>
-        <maven.compiler.target>${java.version}</maven.compiler.target>
+        <java.version>25</java.version>
         <maven.compiler.release>${java.version}</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <spring.boot.version>3.5.16</spring.boot.version>
-        <spring.cloud.version>2025.0.3</spring.cloud.version>
+        <argLine></argLine>
+        <spring.boot.version>4.2.0</spring.boot.version>
+        <spring.cloud.version>2026.0.0</spring.cloud.version>
         <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
         <!-- Version muss mit der in den spring-boot-dependencies bereitgestellten Lombok-Version übereinstimmen -->
-        <org.projectlombok.lombok.version>1.18.30</org.projectlombok.lombok.version>
-        <org.projectlombok.mapstructbinding.version>0.2.0</org.projectlombok.mapstructbinding.version>
+        <org.projectlombok.lombok.version>1.18.48</org.projectlombok.lombok.version>
         <org.mapstruct.version>1.6.3</org.mapstruct.version>
         <wls.github.url>https://github.com/it-at-m/Wahllokalsystem</wls.github.url>
         <wls.github.scm.connection>scm:git:https://github.com/it-at-m/Wahllokalsystem.git</wls.github.scm.connection>
@@ -68,6 +66,15 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
+
+    <dependencies>
+        <!-- Required by the Surefire Java agent, including in modules without Mockito tests. -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 
 
     <scm>
@@ -131,7 +138,7 @@
                 <plugin>
                     <groupId>com.diffplug.spotless</groupId>
                     <artifactId>spotless-maven-plugin</artifactId>
-                    <version>2.46.1</version>
+                    <version>3.12.0</version>
                     <dependencies>
                         <dependency>
                             <groupId>de.muenchen.oss</groupId>
@@ -150,7 +157,9 @@
                             </eclipse>
                             <trimTrailingWhitespace />
                             <endWithNewline />
-                            <googleJavaFormat />
+                            <googleJavaFormat>
+                                <version>1.35.0</version>
+                            </googleJavaFormat>
                             <formatAnnotations />
                         </java>
                     </configuration>
@@ -208,11 +217,33 @@
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.6.1</version>
+                <configuration>
+                    <argLine>@{argLine} -javaagent:"${org.mockito:mockito-core:jar}"</argLine>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.10.0</version>
+                <executions>
+                    <execution>
+                        <id>resolve-test-agent</id>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                        <configuration>
+                            <includeArtifactIds>mockito-core</includeArtifactIds>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>${maven.compiler.plugin.version}</version>
                 <configuration>
-                    <source>${java.version}</source>
-                    <target>${java.version}</target>
                     <annotationProcessorPaths>
                         <path>
                             <groupId>org.projectlombok</groupId>
@@ -225,14 +256,6 @@
                             <version>${org.mapstruct.version}</version>
                         </path>
                     </annotationProcessorPaths>
-                    <compilerArgs>
-                        <compilerArg>
-                            -Amapstruct.defaultComponentModel=spring
-                        </compilerArg>
-                        <compilerArg>
-                            -Amapstruct.unmappedTargetPolicy=ERROR
-                        </compilerArg>
-                    </compilerArgs>
                 </configuration>
             </plugin>
 

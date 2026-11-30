@@ -6,6 +6,7 @@ import de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter.NfcRequestFil
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -56,6 +57,70 @@ class WebConfigurationTest {
       var registration = new ForwardedHeaderConfiguration().forwardedHeaderFilter();
       assertThat(registration.getFilter()).isInstanceOf(ForwardedHeaderFilter.class);
       assertThat(registration.getUrlPatterns()).containsExactly("/*");
+    }
+
+    @Test
+    void should_applyForwardedAndFallbackHeaders_when_bothHeaderFamiliesArePresent()
+        throws Exception {
+      var request = new MockHttpServletRequest("GET", "/resource");
+      request.addHeader("Forwarded", "host=example.org");
+      request.addHeader("X-Forwarded-Ssl", "on");
+      request.addHeader("X-Forwarded-For", "192.0.2.10");
+      request.addHeader("X-Forwarded-Prefix", "/proxy");
+      var response = new MockHttpServletResponse();
+      var captured = new AtomicReference<HttpServletRequest>();
+
+      new ForwardedHeaderConfiguration()
+          .forwardedHeaderFilter()
+          .getFilter()
+          .doFilter(
+              request,
+              response,
+              (filtered, ignored) -> captured.set((HttpServletRequest) filtered));
+
+      assertThat(captured.get().getScheme()).isEqualTo("https");
+      assertThat(captured.get().getServerName()).isEqualTo("example.org");
+      assertThat(captured.get().getRemoteAddr()).isEqualTo("192.0.2.10");
+      assertThat(captured.get().getContextPath()).isEqualTo("/proxy");
+      assertThat(captured.get().getHeader("Forwarded")).isNull();
+      assertThat(captured.get().getHeader("X-Forwarded-For")).isNull();
+    }
+
+    @Test
+    void should_applyXForwardedHeaders_when_standardHeaderIsAbsent() throws Exception {
+      var request = new MockHttpServletRequest("GET", "/resource");
+      request.addHeader("X-Forwarded-Proto", "https");
+      request.addHeader("X-Forwarded-Host", "example.org");
+      request.addHeader("X-Forwarded-Port", "8443");
+      var captured = new AtomicReference<HttpServletRequest>();
+
+      new ForwardedHeaderConfiguration()
+          .forwardedHeaderFilter()
+          .getFilter()
+          .doFilter(
+              request,
+              new MockHttpServletResponse(),
+              (filtered, ignored) -> captured.set((HttpServletRequest) filtered));
+
+      assertThat(captured.get().getScheme()).isEqualTo("https");
+      assertThat(captured.get().getServerName()).isEqualTo("example.org");
+      assertThat(captured.get().getServerPort()).isEqualTo(8443);
+    }
+
+    @Test
+    void should_returnBadRequest_when_forwardedPortIsInvalid() throws Exception {
+      var request = new MockHttpServletRequest("GET", "/resource");
+      request.addHeader("X-Forwarded-Port", "invalid");
+      var response = new MockHttpServletResponse();
+      var chain = Mockito.mock(FilterChain.class);
+
+      new ForwardedHeaderConfiguration()
+          .forwardedHeaderFilter()
+          .getFilter()
+          .doFilter(request, response, chain);
+
+      assertThat(response.getStatus()).isEqualTo(400);
+      Mockito.verifyNoInteractions(chain);
     }
   }
 

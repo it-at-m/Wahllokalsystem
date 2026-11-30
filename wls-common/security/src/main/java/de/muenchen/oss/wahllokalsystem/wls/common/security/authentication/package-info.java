@@ -1,4 +1,4 @@
-@NonNullApi
+@NullMarked
 package de.muenchen.oss.wahllokalsystem.wls.common.security.authentication;
 
-import org.springframework.lang.NonNullApi;
+import org.jspecify.annotations.NullMarked;

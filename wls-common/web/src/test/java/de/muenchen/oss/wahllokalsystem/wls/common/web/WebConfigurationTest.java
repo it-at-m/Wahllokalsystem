@@ -1,5 +1,6 @@
 package de.muenchen.oss.wahllokalsystem.wls.common.web;
 
+import static java.util.Objects.requireNonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter.NfcRequestFilter;
@@ -10,7 +11,9 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockFilterConfig;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -28,7 +31,7 @@ class WebConfigurationTest {
       var response = new MockHttpServletResponse();
       var chain = Mockito.mock(FilterChain.class);
 
-      registration.getFilter().doFilter(request, response, chain);
+      requireNonNull(registration.getFilter()).doFilter(request, response, chain);
 
       assertThat(registration.getUrlPatterns()).containsExactly("/*");
       assertThat(response.getHeader(HttpHeaders.CACHE_CONTROL))
@@ -41,9 +44,7 @@ class WebConfigurationTest {
       var response = new MockHttpServletResponse();
       response.setHeader(HttpHeaders.CACHE_CONTROL, "public");
 
-      new CacheControlConfiguration()
-          .cacheControlFilter()
-          .getFilter()
+      requireNonNull(new CacheControlConfiguration().cacheControlFilter().getFilter())
           .doFilter(new MockHttpServletRequest(), response, Mockito.mock(FilterChain.class));
 
       assertThat(response.getHeader(HttpHeaders.CACHE_CONTROL)).isEqualTo("public");
@@ -54,36 +55,59 @@ class WebConfigurationTest {
   class ForwardedHeaders {
     @Test
     void should_registerFilter_when_configurationIsCreated() {
-      var registration = new ForwardedHeaderConfiguration().forwardedHeaderFilter();
+      var registration = new ForwardedHeaderConfiguration().forwardedHeaderFilter(false);
       assertThat(registration.getFilter()).isInstanceOf(ForwardedHeaderFilter.class);
       assertThat(registration.getUrlPatterns()).containsExactly("/*");
     }
 
     @Test
-    void should_applyForwardedAndFallbackHeaders_when_bothHeaderFamiliesArePresent()
-        throws Exception {
-      var request = new MockHttpServletRequest("GET", "/resource");
-      request.addHeader("Forwarded", "host=example.org");
-      request.addHeader("X-Forwarded-Ssl", "on");
-      request.addHeader("X-Forwarded-For", "192.0.2.10");
-      request.addHeader("X-Forwarded-Prefix", "/proxy");
-      var response = new MockHttpServletResponse();
-      var captured = new AtomicReference<HttpServletRequest>();
+    void should_useXForwardedHeadersAndPrefix_when_noFormatIsConfigured() {
+      new ApplicationContextRunner()
+          .withUserConfiguration(ForwardedHeaderConfiguration.class)
+          .run(
+              context -> {
+                var request = new MockHttpServletRequest("GET", "/resource");
+                request.addHeader("Forwarded", "proto=http;host=ignored.example");
+                request.addHeader("X-Forwarded-Proto", "https");
+                request.addHeader("X-Forwarded-Host", "example.org");
+                request.addHeader("X-Forwarded-Prefix", "/proxy");
+                var captured = new AtomicReference<HttpServletRequest>();
 
-      new ForwardedHeaderConfiguration()
-          .forwardedHeaderFilter()
-          .getFilter()
-          .doFilter(
-              request,
-              response,
-              (filtered, ignored) -> captured.set((HttpServletRequest) filtered));
+                requireNonNull(context.getBean(FilterRegistrationBean.class).getFilter())
+                    .doFilter(
+                        request,
+                        new MockHttpServletResponse(),
+                        (filtered, ignored) -> captured.set((HttpServletRequest) filtered));
 
-      assertThat(captured.get().getScheme()).isEqualTo("https");
-      assertThat(captured.get().getServerName()).isEqualTo("example.org");
-      assertThat(captured.get().getRemoteAddr()).isEqualTo("192.0.2.10");
-      assertThat(captured.get().getContextPath()).isEqualTo("/proxy");
-      assertThat(captured.get().getHeader("Forwarded")).isNull();
-      assertThat(captured.get().getHeader("X-Forwarded-For")).isNull();
+                assertThat(captured.get().getScheme()).isEqualTo("https");
+                assertThat(captured.get().getServerName()).isEqualTo("example.org");
+                assertThat(captured.get().getContextPath()).isEqualTo("/proxy");
+              });
+    }
+
+    @Test
+    void should_useStandardForwardedHeaderAndPrefix_when_configured() {
+      new ApplicationContextRunner()
+          .withUserConfiguration(ForwardedHeaderConfiguration.class)
+          .withPropertyValues("service.config.forwarded.use-standard-header=true")
+          .run(
+              context -> {
+                var request = new MockHttpServletRequest("GET", "/resource");
+                request.addHeader("Forwarded", "proto=https;host=standard.example");
+                request.addHeader("X-Forwarded-Host", "ignored.example");
+                request.addHeader("X-Forwarded-Prefix", "/proxy");
+                var captured = new AtomicReference<HttpServletRequest>();
+
+                requireNonNull(context.getBean(FilterRegistrationBean.class).getFilter())
+                    .doFilter(
+                        request,
+                        new MockHttpServletResponse(),
+                        (filtered, ignored) -> captured.set((HttpServletRequest) filtered));
+
+                assertThat(captured.get().getScheme()).isEqualTo("https");
+                assertThat(captured.get().getServerName()).isEqualTo("standard.example");
+                assertThat(captured.get().getContextPath()).isEqualTo("/proxy");
+              });
     }
 
     @Test
@@ -94,9 +118,7 @@ class WebConfigurationTest {
       request.addHeader("X-Forwarded-Port", "8443");
       var captured = new AtomicReference<HttpServletRequest>();
 
-      new ForwardedHeaderConfiguration()
-          .forwardedHeaderFilter()
-          .getFilter()
+      requireNonNull(new ForwardedHeaderConfiguration().forwardedHeaderFilter(false).getFilter())
           .doFilter(
               request,
               new MockHttpServletResponse(),
@@ -114,9 +136,7 @@ class WebConfigurationTest {
       var response = new MockHttpServletResponse();
       var chain = Mockito.mock(FilterChain.class);
 
-      new ForwardedHeaderConfiguration()
-          .forwardedHeaderFilter()
-          .getFilter()
+      requireNonNull(new ForwardedHeaderConfiguration().forwardedHeaderFilter(false).getFilter())
           .doFilter(request, response, chain);
 
       assertThat(response.getStatus()).isEqualTo(400);
@@ -150,7 +170,8 @@ class WebConfigurationTest {
           new UnicodeConfiguration().nfcRequestFilterRegistration(new NfcRequestFilter());
       var filterConfig = new MockFilterConfig();
       registration.getInitParameters().forEach(filterConfig::addInitParameter);
-      registration.getFilter().init(filterConfig);
+      var filter = requireNonNull(registration.getFilter());
+      filter.init(filterConfig);
       var request = new MockHttpServletRequest();
       request.setContentType("application/json");
       request.setCharacterEncoding(StandardCharsets.UTF_8.name());
@@ -158,7 +179,7 @@ class WebConfigurationTest {
       var response = new MockHttpServletResponse();
       var chain = Mockito.mock(FilterChain.class);
 
-      registration.getFilter().doFilter(request, response, chain);
+      filter.doFilter(request, response, chain);
 
       var captured = org.mockito.ArgumentCaptor.forClass(HttpServletRequest.class);
       Mockito.verify(chain).doFilter(captured.capture(), Mockito.eq(response));

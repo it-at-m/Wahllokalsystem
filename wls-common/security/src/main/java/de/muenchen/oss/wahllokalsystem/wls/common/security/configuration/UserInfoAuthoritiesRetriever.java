@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
@@ -64,7 +65,8 @@ public class UserInfoAuthoritiesRetriever {
    * @return die {@link GrantedAuthority}s gem. Claim "authorities" des /userinfo Endpoints
    */
   public Collection<SimpleGrantedAuthority> loadAuthorities(Jwt jwt) {
-    ValueWrapper valueWrapper = this.cache.get(jwt.getSubject());
+    String subject = Objects.requireNonNull(jwt.getSubject(), "JWT subject must not be null");
+    ValueWrapper valueWrapper = this.cache.get(subject);
     if (valueWrapper != null) {
       // value present in cache
       @SuppressWarnings("unchecked")
@@ -74,11 +76,10 @@ public class UserInfoAuthoritiesRetriever {
       return authorities;
     }
 
-    log.debug("Fetching user-info for token subject: {}", jwt.getSubject());
+    log.debug("Fetching user-info for token subject: {}", subject);
     Collection<SimpleGrantedAuthority> authorities = new ArrayList<>();
     try {
-      @SuppressWarnings("unchecked")
-      Map<String, Object> map =
+      Map<?, ?> map =
           restClient
               .get()
               .uri(this.userInfoUri)
@@ -87,17 +88,17 @@ public class UserInfoAuthoritiesRetriever {
               .body(Map.class);
 
       log.debug("Response from user-info Endpoint: {}", map);
-      if (map.containsKey(CLAIM_AUTHORITIES)) {
+      if (Objects.requireNonNull(map, "User-info response must not be null")
+          .containsKey(CLAIM_AUTHORITIES)) {
         authorities = asAuthorities(map.get(CLAIM_AUTHORITIES));
       }
       log.debug("Resolved Authorities (from /userinfo Endpoint): {}", authorities);
       // store
-      this.cache.put(jwt.getSubject(), authorities);
+      this.cache.put(subject, authorities);
     } catch (Exception e) {
       log.error(
-          String.format(
-              "Could not fetch user details from %s - user is granted NO authorities",
-              this.userInfoUri),
+          "Could not fetch user details from {} - user is granted NO authorities",
+          this.userInfoUri,
           e);
     }
 
@@ -106,7 +107,7 @@ public class UserInfoAuthoritiesRetriever {
 
   private static List<SimpleGrantedAuthority> asAuthorities(Object object) {
     List<SimpleGrantedAuthority> authorities = new ArrayList<>();
-    if (object instanceof Collection collectionWithAuthorities) {
+    if (object instanceof Collection<?> collectionWithAuthorities) {
       object = collectionWithAuthorities.toArray(new Object[0]);
     }
     if (ObjectUtils.isArray(object)) {

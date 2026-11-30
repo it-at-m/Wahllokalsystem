@@ -5,7 +5,6 @@
 package de.muenchen.oss.wahllokalsystem.wls.common.security.configuration;
 
 import de.muenchen.oss.wahllokalsystem.wls.common.security.filter.UserMdcFilter;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -26,14 +25,12 @@ import org.springframework.web.client.RestClient;
 @Import(RestClientAutoConfiguration.class)
 public class SecurityConfiguration {
 
-  @Autowired private RestClient.Builder restClientBuilder;
-
   @Value("${security.oauth2.resource.user-info-uri}")
   private String userInfoUri;
 
   @Bean
-  public SecurityFilterChain filterChain(HttpSecurity http, UserMdcFilter userMdcFilter)
-      throws Exception {
+  public SecurityFilterChain filterChain(
+      HttpSecurity http, UserMdcFilter userMdcFilter, RestClient.Builder restClientBuilder) {
     http.authorizeHttpRequests(
             (requests) ->
                 requests

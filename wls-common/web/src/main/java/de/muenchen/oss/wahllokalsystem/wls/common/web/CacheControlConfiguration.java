@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.NonNull;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -52,7 +53,9 @@ public class CacheControlConfiguration {
      */
     @Override
     protected void doFilterInternal(
-        HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+        @NonNull HttpServletRequest request,
+        HttpServletResponse response,
+        @NonNull FilterChain filterChain)
         throws ServletException, IOException {
 
       final String cacheControlHeaderValue = response.getHeader(HttpHeaders.CACHE_CONTROL);

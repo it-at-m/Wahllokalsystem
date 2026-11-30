@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.web.client.RestClient;
@@ -27,7 +28,7 @@ public class WlsResponseErrorHandler implements RestClient.ResponseSpec.ErrorHan
   private final ObjectMapper mapper;
 
   @Override
-  public void handle(final HttpRequest request, final ClientHttpResponse response)
+  public void handle(final @NonNull HttpRequest request, final @NonNull ClientHttpResponse response)
       throws WlsException {
     final WlsException createdException;
     try {

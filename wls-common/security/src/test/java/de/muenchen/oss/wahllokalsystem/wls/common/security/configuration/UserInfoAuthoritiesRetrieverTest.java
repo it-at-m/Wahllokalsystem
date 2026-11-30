@@ -8,7 +8,6 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,6 +46,15 @@ class UserInfoAuthoritiesRetrieverTest {
   class LoadAuthorities {
 
     @Test
+    void should_rejectJwt_when_subjectIsMissing() {
+      val token = Jwt.withTokenValue(TOKEN).header("alg", "none").claim("other", "value").build();
+
+      Assertions.assertThatNullPointerException()
+          .isThrownBy(() -> unitUnderTest.loadAuthorities(token))
+          .withMessage("JWT subject must not be null");
+    }
+
+    @Test
     void should_loadAuthorities_when_userInfoContainsACollection() {
       server
           .expect(requestTo(USER_INFO_URI))
@@ -67,12 +75,13 @@ class UserInfoAuthoritiesRetrieverTest {
     void should_loadAuthorities_when_userInfoContainsAnArray() {
       val client = Mockito.mock(RestClient.class);
       val builder = Mockito.mock(RestClient.Builder.class);
-      val request = Mockito.mock(RestClient.RequestHeadersUriSpec.class);
+      RestClient.RequestHeadersUriSpec<?> request =
+          Mockito.mock(RestClient.RequestHeadersUriSpec.class);
       val response = Mockito.mock(RestClient.ResponseSpec.class);
       Mockito.when(builder.build()).thenReturn(client);
       Mockito.doReturn(request).when(client).get();
       Mockito.doReturn(request).when(request).uri(USER_INFO_URI);
-      Mockito.doReturn(request).when(request).headers(Mockito.<Consumer<HttpHeaders>>any());
+      Mockito.doReturn(request).when(request).headers(Mockito.any());
       Mockito.when(request.retrieve()).thenReturn(response);
       Mockito.when(response.body(Map.class))
           .thenReturn(Map.of("authorities", new String[] {"auth1", "auth2"}));
@@ -141,6 +150,22 @@ class UserInfoAuthoritiesRetrieverTest {
 
       Assertions.assertThat(authorities).isEqualTo(List.of(new SimpleGrantedAuthority("auth1")));
       Assertions.assertThat(cachedAuthorities).isSameAs(authorities);
+      server.verify();
+    }
+
+    @Test
+    void should_fetchAuthoritiesSeparately_when_subjectsDiffer() {
+      server
+          .expect(requestTo(USER_INFO_URI))
+          .andRespond(withSuccess("{\"authorities\":[\"auth1\"]}", MediaType.APPLICATION_JSON));
+      server
+          .expect(requestTo(USER_INFO_URI))
+          .andRespond(withSuccess("{\"authorities\":[\"auth2\"]}", MediaType.APPLICATION_JSON));
+
+      Assertions.assertThat(unitUnderTest.loadAuthorities(jwt("subject")))
+          .containsExactly(new SimpleGrantedAuthority("auth1"));
+      Assertions.assertThat(unitUnderTest.loadAuthorities(jwt("other-subject")))
+          .containsExactly(new SimpleGrantedAuthority("auth2"));
       server.verify();
     }
   }

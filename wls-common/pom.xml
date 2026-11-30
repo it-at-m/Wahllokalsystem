@@ -40,6 +40,7 @@
         <module>security</module>
         <module>testing</module>
         <module>swagger</module>
+        <module>web</module>
     </modules>
 
     <dependencyManagement>

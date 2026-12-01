@@ -7,12 +7,7 @@ package de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import java.text.Normalizer;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -58,7 +53,7 @@ public class NfcHelper {
    * @see Normalizer#normalize(CharSequence, Normalizer.Form)
    */
   public static StringBuffer nfcConverter(final StringBuffer in) {
-    return new StringBuffer(nfcConverter(in.toString()));
+    return new StringBuffer(Objects.requireNonNull(nfcConverter(in.toString())));
   }
 
   /**

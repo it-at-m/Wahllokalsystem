@@ -7,7 +7,6 @@ package de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
 
 /** ServletInputStream, der von einem Puffer ließt. */
 public class NfcServletInputStream extends ServletInputStream {
@@ -20,7 +19,7 @@ public class NfcServletInputStream extends ServletInputStream {
   }
 
   @Override
-  public int read() throws IOException {
+  public int read() {
     return buffer.read();
   }
 

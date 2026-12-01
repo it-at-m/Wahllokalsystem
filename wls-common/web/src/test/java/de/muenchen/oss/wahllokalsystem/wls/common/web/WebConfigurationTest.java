@@ -148,9 +148,7 @@ class WebConfigurationTest {
       new ApplicationContextRunner()
           .withUserConfiguration(NfcRequestFilter.class)
           .run(
-              context -> {
-                assertThat(context).hasSingleBean(NfcRequestFilter.class);
-              });
+              context -> assertThat(context).hasSingleBean(NfcRequestFilter.class));
     }
 
     @Test

@@ -147,8 +147,7 @@ class WebConfigurationTest {
     void should_registerNfcFilter_when_filterIsImported() {
       new ApplicationContextRunner()
           .withUserConfiguration(NfcRequestFilter.class)
-          .run(
-              context -> assertThat(context).hasSingleBean(NfcRequestFilter.class));
+          .run(context -> assertThat(context).hasSingleBean(NfcRequestFilter.class));
     }
 
     @Test

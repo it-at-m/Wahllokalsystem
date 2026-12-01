@@ -54,6 +54,21 @@ class SecurityConfigurationTest {
   }
 
   @Test
+  void should_returnUnauthorized_when_bearerTokenHasNoSubject() throws Exception {
+    var jwt =
+        Jwt.withTokenValue("token-without-subject")
+            .header("alg", "none")
+            .claim("other", "value")
+            .build();
+    Mockito.when(jwtDecoder.decode("token-without-subject")).thenReturn(jwt);
+
+    api.perform(get("/protected").header(HttpHeaders.AUTHORIZATION, "Bearer token-without-subject"))
+        .andExpect(status().isUnauthorized());
+
+    userInfoServer.server().verify();
+  }
+
+  @Test
   void should_allowProtectedEndpoint_when_validBearerTokenIsProvided() throws Exception {
     var jwt = Jwt.withTokenValue("token").header("alg", "none").subject("user").build();
     Mockito.when(jwtDecoder.decode("token")).thenReturn(jwt);

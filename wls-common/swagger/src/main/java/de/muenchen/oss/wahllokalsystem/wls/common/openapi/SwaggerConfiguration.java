@@ -2,7 +2,6 @@ package de.muenchen.oss.wahllokalsystem.wls.common.openapi;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
@@ -17,7 +16,7 @@ public class SwaggerConfiguration {
   @Value("${info.application.version:unknown}")
   String version;
 
-  @Value("${wls.swagger.title:${info.application.name:WLS Service}}")
+  @Value("${service.swagger.title:${info.application.name:WLS Service}}")
   String title;
 
   @Bean
@@ -28,11 +27,7 @@ public class SwaggerConfiguration {
   @Bean
   OpenAPI customOpenAPI() {
     return new OpenAPI()
-        .info(
-            new Info()
-                .title(title)
-                .version(version)
-                .contact(new Contact().name("Your Name").email("Your E-Mail-Address")))
+        .info(new Info().title(title).version(version))
         .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
         .components(
             new Components()

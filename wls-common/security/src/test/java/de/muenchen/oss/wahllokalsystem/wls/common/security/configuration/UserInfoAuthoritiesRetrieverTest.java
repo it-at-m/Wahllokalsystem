@@ -20,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
@@ -49,9 +50,10 @@ class UserInfoAuthoritiesRetrieverTest {
     void should_rejectJwt_when_subjectIsMissing() {
       val token = Jwt.withTokenValue(TOKEN).header("alg", "none").claim("other", "value").build();
 
-      Assertions.assertThatNullPointerException()
+      Assertions.assertThatExceptionOfType(InvalidBearerTokenException.class)
           .isThrownBy(() -> unitUnderTest.loadAuthorities(token))
           .withMessage("JWT subject must not be null");
+      server.verify();
     }
 
     @Test

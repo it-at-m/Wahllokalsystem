@@ -3,6 +3,7 @@ package de.muenchen.oss.wahllokalsystem.wls.common.openapi;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.junit.jupiter.api.Test;
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -13,14 +14,20 @@ class SwaggerConfigurationTest {
   void should_configureOpenApi_when_applicationPropertiesAreProvided() {
     new ApplicationContextRunner()
         .withUserConfiguration(SwaggerConfiguration.class)
-        .withPropertyValues("wls.swagger.title=Example Service", "info.application.version=42")
+        .withPropertyValues("service.swagger.title=Example Service", "info.application.version=42")
         .run(
             context -> {
               var api = context.getBean(OpenAPI.class);
               assertThat(api.getInfo().getTitle()).isEqualTo("Example Service");
               assertThat(api.getInfo().getVersion()).isEqualTo("42");
+              assertThat(api.getInfo().getContact()).isNull();
+              assertThat(api.getComponents().getSecuritySchemes().get("bearerAuth").getType())
+                  .isEqualTo(SecurityScheme.Type.HTTP);
               assertThat(api.getComponents().getSecuritySchemes().get("bearerAuth").getScheme())
                   .isEqualTo("bearer");
+              assertThat(
+                      api.getComponents().getSecuritySchemes().get("bearerAuth").getBearerFormat())
+                  .isEqualTo("JWT");
               assertThat(api.getSecurity().getFirst()).containsKey("bearerAuth");
               assertThat(context.getBean(GroupedOpenApi.class).getGroup()).isEqualTo("public-apis");
             });

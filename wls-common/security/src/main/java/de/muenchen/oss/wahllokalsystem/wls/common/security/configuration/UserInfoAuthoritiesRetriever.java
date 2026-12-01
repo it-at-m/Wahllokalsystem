@@ -20,6 +20,7 @@ import org.springframework.cache.caffeine.CaffeineCache;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.client.RestClient;
 
@@ -65,7 +66,10 @@ public class UserInfoAuthoritiesRetriever {
    * @return die {@link GrantedAuthority}s gem. Claim "authorities" des /userinfo Endpoints
    */
   public Collection<SimpleGrantedAuthority> loadAuthorities(Jwt jwt) {
-    String subject = Objects.requireNonNull(jwt.getSubject(), "JWT subject must not be null");
+    String subject = jwt.getSubject();
+    if (subject == null) {
+      throw new InvalidBearerTokenException("JWT subject must not be null");
+    }
     ValueWrapper valueWrapper = this.cache.get(subject);
     if (valueWrapper != null) {
       // value present in cache

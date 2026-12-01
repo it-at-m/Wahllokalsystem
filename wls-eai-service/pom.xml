@@ -14,9 +14,6 @@
         <spring.boot.version>4.2.0</spring.boot.version>
         <spring.cloud.version>2026.0.0</spring.cloud.version>
         <logstash.encoder>9.0</logstash.encoder>
-        <apache.commons.collections4>4.6.0</apache.commons.collections4>
-        <apache.commons.io>2.22.0</apache.commons.io>
-        <apache.commons.lang3>3.22.0</apache.commons.lang3>
         <!-- SonarQube -->
         <sonar.scanner.version>5.9.0.7382</sonar.scanner.version>
         <!-- TestCoverage -->
@@ -251,22 +248,6 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- apache commons -->
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-collections4</artifactId>
-            <version>${apache.commons.collections4}</version>
-        </dependency>
-        <dependency>
-            <groupId>commons-io</groupId>
-            <artifactId>commons-io</artifactId>
-            <version>${apache.commons.io}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-lang3</artifactId>
-            <version>${apache.commons.lang3}</version>
-        </dependency>
         <!-- Configuration Processor -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

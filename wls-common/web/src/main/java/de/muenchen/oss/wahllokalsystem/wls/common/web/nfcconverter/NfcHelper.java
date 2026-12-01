@@ -1,6 +1,6 @@
 /*
  * Copyright (c): it@M - Dienstleister für Informations- und Telekommunikationstechnik
- * der Landeshauptstadt München, 2024
+ * der Landeshauptstadt München, 2026
  */
 package de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter;
 
@@ -11,12 +11,13 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.map.CaseInsensitiveMap;
+import org.springframework.util.LinkedCaseInsensitiveMap;
 
 /**
  * Hilfsklasse für das NFC-Normalisieren
@@ -101,6 +102,12 @@ public class NfcHelper {
         new Cookie(
             NfcHelper.nfcConverter(original.getName()),
             NfcHelper.nfcConverter(original.getValue()));
+    nfcCookie.setHttpOnly(original.isHttpOnly());
+    nfcCookie.setSecure(original.getSecure());
+    nfcCookie.setMaxAge(original.getMaxAge());
+    nfcCookie
+        .getAttributes()
+        .forEach((key, value) -> nfcCookie.setAttribute(nfcConverter(key), nfcConverter(value)));
     if (original.getDomain() != null) {
       nfcCookie.setDomain(NfcHelper.nfcConverter(original.getDomain()));
     }
@@ -118,7 +125,7 @@ public class NfcHelper {
    */
   public static Cookie[] nfcConverter(final Cookie[] original) {
     if (original == null) {
-      return null;
+      return new Cookie[0];
     }
     return Arrays.stream(original).map(NfcHelper::nfcConverter).toArray(Cookie[]::new);
   }
@@ -135,7 +142,7 @@ public class NfcHelper {
    */
   public static Map<String, List<String>> nfcConverterForHeadersFromOriginalRequest(
       final HttpServletRequest originalRequest) {
-    final Map<String, List<String>> converted = new CaseInsensitiveMap<>();
+    final Map<String, List<String>> converted = new LinkedCaseInsensitiveMap<>(Locale.ROOT);
     Collections.list(originalRequest.getHeaderNames())
         .forEach(
             nfdHeaderName -> {

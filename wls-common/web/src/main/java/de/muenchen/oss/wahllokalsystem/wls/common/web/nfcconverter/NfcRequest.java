@@ -1,6 +1,6 @@
 /*
  * Copyright (c): it@M - Dienstleister für Informations- und Telekommunikationstechnik
- * der Landeshauptstadt München, 2024
+ * der Landeshauptstadt München, 2026
  */
 package de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter;
 
@@ -14,15 +14,15 @@ import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.IteratorUtils;
-import org.apache.commons.io.IOUtils;
 
 /**
  * Wrapper für HttpServletRequest, der NFC-Konvertierung durchführt.
@@ -38,15 +38,8 @@ public class NfcRequest extends HttpServletRequestWrapper implements HttpServlet
 
   private Map<String, List<String>> headers;
 
-  @SuppressWarnings("unused")
-  private Set<String> contentTypes;
-
-  public NfcRequest(final HttpServletRequest request, final Set<String> contentTypes) {
+  public NfcRequest(final HttpServletRequest request) {
     super(request);
-    this.params = null;
-    this.cookies = null;
-    this.headers = null;
-    this.contentTypes = contentTypes;
   }
 
   private void convert() {
@@ -61,29 +54,27 @@ public class NfcRequest extends HttpServletRequestWrapper implements HttpServlet
   @Override
   public Cookie[] getCookies() {
     convert();
-    return this.cookies;
+    return Arrays.copyOf(this.cookies, this.cookies.length);
   }
 
   @Override
   public String getHeader(final String name) {
     convert();
     final List<String> values = headers.get(NfcHelper.nfcConverter(name));
-    return (values == null) ? null : values.get(0);
+    return (values == null) ? null : values.getFirst();
   }
 
   @Override
   public Enumeration<String> getHeaders(final String name) {
     convert();
     final List<String> values = this.headers.get(NfcHelper.nfcConverter(name));
-    return (values == null)
-        ? Collections.emptyEnumeration()
-        : IteratorUtils.asEnumeration(values.iterator());
+    return (values == null) ? Collections.emptyEnumeration() : Collections.enumeration(values);
   }
 
   @Override
   public Enumeration<String> getHeaderNames() {
     convert();
-    return IteratorUtils.asEnumeration(this.headers.keySet().iterator());
+    return Collections.enumeration(this.headers.keySet());
   }
 
   @Override
@@ -154,13 +145,13 @@ public class NfcRequest extends HttpServletRequestWrapper implements HttpServlet
   @Override
   public Map<String, String[]> getParameterMap() {
     convert();
-    return this.params;
+    return Map.copyOf(this.params);
   }
 
   @Override
   public Enumeration<String> getParameterNames() {
     convert();
-    return IteratorUtils.asEnumeration(this.params.keySet().iterator());
+    return Collections.enumeration(this.params.keySet());
   }
 
   @Override
@@ -195,15 +186,17 @@ public class NfcRequest extends HttpServletRequestWrapper implements HttpServlet
   @Override
   public ServletInputStream getInputStream() throws IOException {
     final String encoding = getOriginalRequest().getCharacterEncoding();
+    final Charset charset = encoding == null ? StandardCharsets.UTF_8 : Charset.forName(encoding);
 
-    String content = null;
+    final String content;
     try (final InputStream is = getOriginalRequest().getInputStream()) {
-      content = new String(IOUtils.toByteArray(is), encoding);
+      content = new String(is.readAllBytes(), charset);
     }
 
     log.debug("Converting InputStream data to NFC.");
     final String nfcConvertedContent = NfcHelper.nfcConverter(content);
-    return new NfcServletInputStream(new ByteArrayInputStream(nfcConvertedContent.getBytes()));
+    return new NfcServletInputStream(
+        new ByteArrayInputStream(nfcConvertedContent.getBytes(StandardCharsets.UTF_8)));
   }
 
   private HttpServletRequest getOriginalRequest() {

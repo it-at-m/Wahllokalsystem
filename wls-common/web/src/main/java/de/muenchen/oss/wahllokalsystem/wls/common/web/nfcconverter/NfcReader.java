@@ -1,14 +1,16 @@
 /*
  * Copyright (c): it@M - Dienstleister für Informations- und Telekommunikationstechnik
- * der Landeshauptstadt München, 2024
+ * der Landeshauptstadt München, 2026
  */
 package de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter;
 
 import java.io.CharArrayReader;
 import java.io.IOException;
 import java.io.Reader;
+import java.io.StringWriter;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.IOUtils;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Wrapper für Reader der eine NFC-Konvertierung durchführt.
@@ -25,16 +27,12 @@ import org.apache.commons.io.IOUtils;
  * </ul>
  */
 @Slf4j
+@RequiredArgsConstructor
 public class NfcReader extends Reader {
 
   private final Reader original;
 
   private CharArrayReader converted;
-
-  public NfcReader(final Reader original) {
-    this.original = original;
-    this.converted = null;
-  }
 
   private void convert() {
     if (converted != null) {
@@ -43,10 +41,11 @@ public class NfcReader extends Reader {
 
     log.debug("Converting Reader data to NFC.");
     try {
-      final String nfdContent = IOUtils.toString(original);
+      final StringWriter writer = new StringWriter();
+      original.transferTo(writer);
+      final String nfdContent = writer.toString();
       final String nfcConvertedContent = NfcHelper.nfcConverter(nfdContent);
       converted = new CharArrayReader(nfcConvertedContent.toCharArray());
-
     } catch (final IOException e) {
       throw new RuntimeException(e);
     }
@@ -59,7 +58,7 @@ public class NfcReader extends Reader {
   }
 
   @Override
-  public int read(char[] cbuf, int off, int len) throws IOException {
+  public int read(final char @NonNull [] cbuf, int off, int len) throws IOException {
     convert();
     return converted.read(cbuf, off, len);
   }

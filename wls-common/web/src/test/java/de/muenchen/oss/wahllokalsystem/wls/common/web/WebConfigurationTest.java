@@ -12,10 +12,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
-import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.http.HttpHeaders;
-import org.springframework.mock.web.MockFilterConfig;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.filter.ForwardedHeaderFilter;
@@ -26,14 +24,13 @@ class WebConfigurationTest {
   class CacheControl {
     @Test
     void should_addCacheControlHeader_when_headerIsMissing() throws Exception {
-      var registration = new CacheControlConfiguration().cacheControlFilter();
+      var filter = new CacheControlFilter();
       var request = new MockHttpServletRequest();
       var response = new MockHttpServletResponse();
       var chain = Mockito.mock(FilterChain.class);
 
-      requireNonNull(registration.getFilter()).doFilter(request, response, chain);
+      filter.doFilter(request, response, chain);
 
-      assertThat(registration.getUrlPatterns()).containsExactly("/*");
       assertThat(response.getHeader(HttpHeaders.CACHE_CONTROL))
           .isEqualTo("no-cache, no-store, must-revalidate");
       Mockito.verify(chain).doFilter(request, response);
@@ -44,7 +41,7 @@ class WebConfigurationTest {
       var response = new MockHttpServletResponse();
       response.setHeader(HttpHeaders.CACHE_CONTROL, "public");
 
-      requireNonNull(new CacheControlConfiguration().cacheControlFilter().getFilter())
+      new CacheControlFilter()
           .doFilter(new MockHttpServletRequest(), response, Mockito.mock(FilterChain.class));
 
       assertThat(response.getHeader(HttpHeaders.CACHE_CONTROL)).isEqualTo("public");
@@ -147,33 +144,20 @@ class WebConfigurationTest {
   @Nested
   class Unicode {
     @Test
-    void should_registerNfcFilter_when_configurationIsImported() {
-      new WebApplicationContextRunner()
-          .withUserConfiguration(UnicodeConfiguration.class)
+    void should_registerNfcFilter_when_filterIsImported() {
+      new ApplicationContextRunner()
+          .withUserConfiguration(NfcRequestFilter.class)
           .run(
               context -> {
                 assertThat(context).hasSingleBean(NfcRequestFilter.class);
-                var registration =
-                    context
-                        .getBean(UnicodeConfiguration.class)
-                        .nfcRequestFilterRegistration(context.getBean(NfcRequestFilter.class));
-                assertThat(registration.getUrlPatterns()).containsExactly("/*");
-                assertThat(registration.getInitParameters().get("contentTypes"))
-                    .isEqualTo("text/plain; application/json; application/hal+json; text/html");
-                assertThat(registration.isAsyncSupported()).isFalse();
               });
     }
 
     @Test
     void should_normalizeBody_when_registeredFilterHandlesJson() throws Exception {
-      var registration =
-          new UnicodeConfiguration().nfcRequestFilterRegistration(new NfcRequestFilter());
-      var filterConfig = new MockFilterConfig();
-      registration.getInitParameters().forEach(filterConfig::addInitParameter);
-      var filter = requireNonNull(registration.getFilter());
-      filter.init(filterConfig);
+      var filter = new NfcRequestFilter();
       var request = new MockHttpServletRequest();
-      request.setContentType("application/json");
+      request.setContentType("application/json;charset=UTF-8");
       request.setCharacterEncoding(StandardCharsets.UTF_8.name());
       request.setContent("\"a\u0308\"".getBytes(StandardCharsets.UTF_8));
       var response = new MockHttpServletResponse();

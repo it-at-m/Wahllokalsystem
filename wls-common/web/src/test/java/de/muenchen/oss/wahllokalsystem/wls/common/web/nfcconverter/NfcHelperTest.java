@@ -7,6 +7,7 @@ package de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jakarta.servlet.http.Cookie;
 import java.util.Arrays;
@@ -92,6 +93,20 @@ class NfcHelperTest {
   }
 
   @Test
+  void should_preserveSecurityAttributes_when_convertingCookie() {
+    final Cookie original = createNfdCookie();
+    original.setHttpOnly(true);
+    original.setSecure(true);
+    original.setMaxAge(60);
+
+    final Cookie converted = NfcHelper.nfcConverter(original);
+
+    assertTrue(converted.isHttpOnly());
+    assertTrue(converted.getSecure());
+    assertEquals(60, converted.getMaxAge());
+  }
+
+  @Test
   void should_convertCorrectly_when_givenCookieWithoutDomain() {
     final Cookie cookieToConvert = createNfdCookie();
     cookieToConvert.setDomain(null);
@@ -119,7 +134,7 @@ class NfcHelperTest {
 
   @Test
   void should_convertCorrectly_when_givenArrayOfNullCookies() {
-    assertNull(NfcHelper.nfcConverter((Cookie[]) null));
+    assertArrayEquals(new Cookie[0], NfcHelper.nfcConverter((Cookie[]) null));
   }
 
   private static Cookie createNfdCookie() {

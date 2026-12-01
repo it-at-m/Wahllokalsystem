@@ -7,9 +7,9 @@ package de.muenchen.oss.wahllokalsystem.eaiservice;
 import de.muenchen.oss.wahllokalsystem.wls.common.openapi.SwaggerConfiguration;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.configuration.NoSecurityConfiguration;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.configuration.SecurityConfiguration;
-import de.muenchen.oss.wahllokalsystem.wls.common.web.CacheControlConfiguration;
+import de.muenchen.oss.wahllokalsystem.wls.common.web.CacheControlFilter;
 import de.muenchen.oss.wahllokalsystem.wls.common.web.ForwardedHeaderConfiguration;
-import de.muenchen.oss.wahllokalsystem.wls.common.web.UnicodeConfiguration;
+import de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter.NfcRequestFilter;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
@@ -24,9 +24,9 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
     })
 @EnableJpaRepositories(basePackages = {"de.muenchen.oss.wahllokalsystem.eaiservice"})
 @Import({
-  CacheControlConfiguration.class,
+  CacheControlFilter.class,
   ForwardedHeaderConfiguration.class,
-  UnicodeConfiguration.class,
+  NfcRequestFilter.class,
   SecurityConfiguration.class,
   NoSecurityConfiguration.class,
   SwaggerConfiguration.class

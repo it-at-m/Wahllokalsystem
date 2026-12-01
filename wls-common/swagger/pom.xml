@@ -29,7 +29,7 @@
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-common</artifactId>
-            <version>3.2.1</version>
+            <version>${springdoc.version}</version>
         </dependency>
         <!-- Tests -->
         <dependency>

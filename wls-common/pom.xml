@@ -24,7 +24,21 @@
         <argLine></argLine>
         <spring.boot.version>4.2.0</spring.boot.version>
         <spring.cloud.version>2026.0.0</spring.cloud.version>
+        <archunit.version>1.5.1</archunit.version>
+        <checkstyle.version>13.11.0</checkstyle.version>
+        <google.java.format.version>1.35.0</google.java.format.version>
+        <itm.java.codeformat.version>1.0.10</itm.java.codeformat.version>
+        <springdoc.version>3.2.1</springdoc.version>
+        <central.publishing.maven.plugin.version>0.12.0</central.publishing.maven.plugin.version>
+        <maven.checkstyle.plugin.version>3.6.0</maven.checkstyle.plugin.version>
         <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
+        <maven.dependency.plugin.version>3.10.0</maven.dependency.plugin.version>
+        <maven.gpg.plugin.version>3.2.8</maven.gpg.plugin.version>
+        <maven.javadoc.plugin.version>3.12.0</maven.javadoc.plugin.version>
+        <maven.release.plugin.version>3.3.1</maven.release.plugin.version>
+        <maven.source.plugin.version>3.4.0</maven.source.plugin.version>
+        <maven.surefire.plugin.version>3.6.1</maven.surefire.plugin.version>
+        <spotless.maven.plugin.version>3.12.0</spotless.maven.plugin.version>
         <!-- Version muss mit der in den spring-boot-dependencies bereitgestellten Lombok-Version übereinstimmen -->
         <org.projectlombok.lombok.version>1.18.48</org.projectlombok.lombok.version>
         <org.mapstruct.version>1.6.3</org.mapstruct.version>
@@ -138,12 +152,12 @@
                 <plugin>
                     <groupId>com.diffplug.spotless</groupId>
                     <artifactId>spotless-maven-plugin</artifactId>
-                    <version>3.12.0</version>
+                    <version>${spotless.maven.plugin.version}</version>
                     <dependencies>
                         <dependency>
                             <groupId>de.muenchen.oss</groupId>
                             <artifactId>itm-java-codeformat</artifactId>
-                            <version>1.0.10</version>
+                            <version>${itm.java.codeformat.version}</version>
                         </dependency>
                     </dependencies>
                     <configuration>
@@ -158,7 +172,7 @@
                             <trimTrailingWhitespace />
                             <endWithNewline />
                             <googleJavaFormat>
-                                <version>1.35.0</version>
+                                <version>${google.java.format.version}</version>
                             </googleJavaFormat>
                             <formatAnnotations />
                         </java>
@@ -174,7 +188,7 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-checkstyle-plugin</artifactId>
-                    <version>3.6.0</version>
+                    <version>${maven.checkstyle.plugin.version}</version>
                     <configuration>
                         <configLocation>checkstyle.xml</configLocation>
                         <excludeGeneratedSources>true</excludeGeneratedSources>
@@ -190,7 +204,7 @@
                         <dependency>
                             <groupId>com.puppycrawl.tools</groupId>
                             <artifactId>checkstyle</artifactId>
-                            <version>13.11.0</version>
+                            <version>${checkstyle.version}</version>
                         </dependency>
                     </dependencies>
                 </plugin>
@@ -199,17 +213,17 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-release-plugin</artifactId>
-                    <version>3.3.1</version>
+                    <version>${maven.release.plugin.version}</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-gpg-plugin</artifactId>
-                    <version>3.2.8</version>
+                    <version>${maven.gpg.plugin.version}</version>
                 </plugin>
                 <plugin>
                     <groupId>org.sonatype.central</groupId>
                     <artifactId>central-publishing-maven-plugin</artifactId>
-                    <version>0.12.0</version>
+                    <version>${central.publishing.maven.plugin.version}</version>
                 </plugin>
             </plugins>
         </pluginManagement>
@@ -218,7 +232,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.6.1</version>
+                <version>${maven.surefire.plugin.version}</version>
                 <configuration>
                     <argLine>@{argLine} -Xshare:off -javaagent:"${org.mockito:mockito-core:jar}"</argLine>
                 </configuration>
@@ -226,7 +240,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
-                <version>3.10.0</version>
+                <version>${maven.dependency.plugin.version}</version>
                 <executions>
                     <execution>
                         <id>resolve-test-agent</id>
@@ -274,7 +288,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-javadoc-plugin</artifactId>
-                <version>3.12.0</version>
+                <version>${maven.javadoc.plugin.version}</version>
                 <executions>
                     <execution>
                         <id>attach-javadocs</id>
@@ -294,7 +308,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-source-plugin</artifactId>
-                <version>3.4.0</version>
+                <version>${maven.source.plugin.version}</version>
                 <executions>
                     <execution>
                         <id>attach-sources</id>

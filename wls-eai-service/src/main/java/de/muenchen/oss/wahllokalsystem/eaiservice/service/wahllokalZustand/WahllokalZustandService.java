@@ -7,9 +7,9 @@ import de.muenchen.oss.wahllokalsystem.eaiservice.service.IDConverter;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 
 @Service
 @RequiredArgsConstructor
@@ -30,12 +30,12 @@ public class WahllokalZustandService {
   @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_SaveWahllokalZustand')")
   public void setWahllokalZustandLastSeen(
       final String wahlbezirkID, final String teamID, final LocalDateTime timestamp) {
-    if (!StringUtils.hasText(wahlbezirkID)) {
+    if (StringUtils.isBlank(wahlbezirkID)) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.SAVEWAHLLOKALZUSTAND_WAHLBEZIRKID_FEHLT);
     }
 
-    if (!StringUtils.hasText(teamID)) {
+    if (StringUtils.isBlank(teamID)) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.SAVEWAHLLOKALZUSTAND_TEAMID_FEHLT);
     }
@@ -53,12 +53,12 @@ public class WahllokalZustandService {
   @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_SaveWahllokalZustand')")
   public void setWahllokalZustandLetzteAbmeldung(
       final String wahlbezirkID, final String teamID, final LocalDateTime timestamp) {
-    if (!StringUtils.hasText(wahlbezirkID)) {
+    if (StringUtils.isBlank(wahlbezirkID)) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.SAVEWAHLLOKALZUSTAND_WAHLBEZIRKID_FEHLT);
     }
 
-    if (!StringUtils.hasText(teamID)) {
+    if (StringUtils.isBlank(teamID)) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.SAVEWAHLLOKALZUSTAND_TEAMID_FEHLT);
     }

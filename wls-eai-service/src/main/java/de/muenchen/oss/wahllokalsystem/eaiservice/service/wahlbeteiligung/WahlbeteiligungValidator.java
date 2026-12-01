@@ -4,8 +4,8 @@ import de.muenchen.oss.wahllokalsystem.eaiservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahlbeteiligung.dto.WahlbeteiligungsMeldungDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -19,12 +19,12 @@ public class WahlbeteiligungValidator {
           ExceptionConstants.DATENALLGEMEIN_PARAMETER_FEHLEN);
     }
 
-    if (!StringUtils.hasText(wahlbeteiligungToSet.wahlbezirkID())) {
+    if (StringUtils.isBlank(wahlbeteiligungToSet.wahlbezirkID())) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.SAVEWAHLBETEILIGUNG_WAHLBEZIRKID_FEHLT);
     }
 
-    if (!StringUtils.hasText(wahlbeteiligungToSet.wahlID())) {
+    if (StringUtils.isBlank(wahlbeteiligungToSet.wahlID())) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.SAVEWAHLBETEILIGUNG_WAHLID_FEHLT);
     }

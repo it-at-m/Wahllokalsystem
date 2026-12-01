@@ -4,8 +4,8 @@ import de.muenchen.oss.wahllokalsystem.eaiservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -44,7 +44,7 @@ public class WahldatenValidator {
   }
 
   public void validGetWahlberechtigteParameterOrThrow(final String wahlbezirkID) {
-    if (!StringUtils.hasText(wahlbezirkID)) {
+    if (StringUtils.isBlank(wahlbezirkID)) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.LOADWAHLBERECHTIGTE_SUCHKRITERIEN_UNVOLLSTAENDIG);
     }

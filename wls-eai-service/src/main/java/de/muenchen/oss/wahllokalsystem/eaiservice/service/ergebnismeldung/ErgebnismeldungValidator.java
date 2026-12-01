@@ -4,8 +4,8 @@ import de.muenchen.oss.wahllokalsystem.eaiservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.ergebnismeldung.dto.ErgebnismeldungDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -19,12 +19,12 @@ public class ErgebnismeldungValidator {
           ExceptionConstants.DATENALLGEMEIN_PARAMETER_FEHLEN);
     }
 
-    if (!StringUtils.hasText(ergebnismeldungToSet.wahlbezirkID())) {
+    if (StringUtils.isBlank(ergebnismeldungToSet.wahlbezirkID())) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.SAVEWAHLERGEBNISMELDUNG_WAHLBEZIRKID_FEHLT);
     }
 
-    if (!StringUtils.hasText(ergebnismeldungToSet.wahlID())) {
+    if (StringUtils.isBlank(ergebnismeldungToSet.wahlID())) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.SAVEWAHLERGEBNISMELDUNG_WAHLID_FEHLT);
     }

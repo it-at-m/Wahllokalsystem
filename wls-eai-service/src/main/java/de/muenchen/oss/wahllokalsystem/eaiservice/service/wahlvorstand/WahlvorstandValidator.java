@@ -4,8 +4,8 @@ import de.muenchen.oss.wahllokalsystem.eaiservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahlvorstand.dto.WahlvorstandsaktualisierungDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -14,7 +14,7 @@ public class WahlvorstandValidator {
   private final ExceptionFactory exceptionFactory;
 
   public void validateWahlbezirkIDOrThrow(final String wahlbezirkID) {
-    if (!StringUtils.hasText(wahlbezirkID)) {
+    if (StringUtils.isBlank(wahlbezirkID)) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.LOADWAHLVORSTAND_SUCHKRITERIEN_UNVOLLSTAENDIG);
     }
@@ -27,7 +27,7 @@ public class WahlvorstandValidator {
           ExceptionConstants.DATENALLGEMEIN_PARAMETER_FEHLEN);
     }
 
-    if (!StringUtils.hasText(saveAnwesenheitData.wahlbezirkID())) {
+    if (StringUtils.isBlank(saveAnwesenheitData.wahlbezirkID())) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.SAVEANWESENHEIT_BEZIRKID_FEHLT);
     }
@@ -39,7 +39,7 @@ public class WahlvorstandValidator {
 
     if (saveAnwesenheitData.mitglieder() != null
         && saveAnwesenheitData.mitglieder().stream()
-            .anyMatch(mitglied -> !StringUtils.hasText(mitglied.identifikator()))) {
+            .anyMatch(mitglied -> StringUtils.isBlank(mitglied.identifikator()))) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.SAVEANWESENHEIT_IDENTIFIKATOR_FEHLT);
     }

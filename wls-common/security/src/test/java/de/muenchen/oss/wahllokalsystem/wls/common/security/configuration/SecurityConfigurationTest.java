@@ -35,7 +35,7 @@ import org.springframework.web.client.RestClient;
 @AutoConfigureMockMvc
 class SecurityConfigurationTest {
   @Autowired MockMvc api;
-  @Autowired JwtDecoder jwtDecoder;
+  @Autowired JwtDecoder mockedJwtDecoder;
   @Autowired UserInfoServer userInfoServer;
 
   @BeforeEach
@@ -67,7 +67,7 @@ class SecurityConfigurationTest {
             .header("alg", "none")
             .claim("other", "value")
             .build();
-    Mockito.when(jwtDecoder.decode("token-without-subject")).thenReturn(jwt);
+    Mockito.when(mockedJwtDecoder.decode("token-without-subject")).thenReturn(jwt);
 
     api.perform(get("/protected").header(HttpHeaders.AUTHORIZATION, "Bearer token-without-subject"))
         .andExpect(status().isUnauthorized());
@@ -78,7 +78,7 @@ class SecurityConfigurationTest {
   @Test
   void should_allowProtectedEndpoint_when_validBearerTokenIsProvided() throws Exception {
     var jwt = Jwt.withTokenValue("token").header("alg", "none").subject("user").build();
-    Mockito.when(jwtDecoder.decode("token")).thenReturn(jwt);
+    Mockito.when(mockedJwtDecoder.decode("token")).thenReturn(jwt);
     userInfoServer
         .server()
         .expect(requestTo("http://localhost/userinfo"))

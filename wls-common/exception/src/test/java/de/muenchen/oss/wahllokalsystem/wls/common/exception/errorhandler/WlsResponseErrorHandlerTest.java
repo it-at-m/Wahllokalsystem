@@ -1,5 +1,12 @@
 package de.muenchen.oss.wahllokalsystem.wls.common.exception.errorhandler;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
+
+import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.FachlicheWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.InfrastrukturelleWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.SicherheitsWlsException;
@@ -16,6 +23,7 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -25,9 +33,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpResponse;
-import org.springframework.test.web.client.MockRestServiceServer;
-import org.springframework.test.web.client.match.MockRestRequestMatchers;
-import org.springframework.test.web.client.response.MockRestResponseCreators;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -46,20 +51,27 @@ class WlsResponseErrorHandlerTest {
   @Nested
   class Handle {
 
+    @RegisterExtension
+    static WireMockExtension server =
+        WireMockExtension.newInstance().options(wireMockConfig().dynamicPort()).build();
+
     @Test
     void should_returnBody_when_restClientReceivesSuccessfulResponse() {
       val builder = RestClient.builder();
       builder.defaultStatusHandler(
           HttpStatusCode::isError, new WlsResponseErrorHandler(JsonMapper.builder().build()));
-      val server = MockRestServiceServer.bindTo(builder).build();
       val client = builder.build();
-      val url = "https://example.org/resource";
-      server
-          .expect(MockRestRequestMatchers.requestTo(url))
-          .andRespond(MockRestResponseCreators.withSuccess("ok", MediaType.TEXT_PLAIN));
+      val url = server.baseUrl() + "/resource";
+      server.stubFor(
+          get(urlEqualTo("/resource"))
+              .willReturn(
+                  aResponse()
+                      .withStatus(HttpStatus.OK.value())
+                      .withHeader("Content-Type", MediaType.TEXT_PLAIN_VALUE)
+                      .withBody("ok")));
 
       Assertions.assertThat(client.get().uri(url).retrieve().body(String.class)).isEqualTo("ok");
-      server.verify();
+      server.verify(1, getRequestedFor(urlEqualTo("/resource")));
     }
 
     @Test
@@ -67,15 +79,15 @@ class WlsResponseErrorHandlerTest {
       val builder = RestClient.builder();
       builder.defaultStatusHandler(
           HttpStatusCode::isError, new WlsResponseErrorHandler(JsonMapper.builder().build()));
-      val server = MockRestServiceServer.bindTo(builder).build();
       val client = builder.build();
-      val url = "https://example.org/resource";
-      server
-          .expect(MockRestRequestMatchers.requestTo(url))
-          .andRespond(
-              MockRestResponseCreators.withStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-                  .contentType(MediaType.APPLICATION_JSON)
-                  .body("not json"));
+      val url = server.baseUrl() + "/resource";
+      server.stubFor(
+          get(urlEqualTo("/resource"))
+              .willReturn(
+                  aResponse()
+                      .withStatus(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                      .withHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE)
+                      .withBody("not json")));
 
       Assertions.assertThatThrownBy(() -> client.get().uri(url).retrieve().body(String.class))
           .isInstanceOf(TechnischeWlsException.class)
@@ -86,7 +98,7 @@ class WlsResponseErrorHandlerTest {
                     .isEqualTo(ExceptionKonstanten.CODE_ALLGEMEIN_UNBEKANNT);
                 Assertions.assertThat(wlsException.getCause()).isNotNull();
               });
-      server.verify();
+      server.verify(1, getRequestedFor(urlEqualTo("/resource")));
     }
 
     @Test
@@ -94,18 +106,18 @@ class WlsResponseErrorHandlerTest {
       val builder = RestClient.builder();
       builder.defaultStatusHandler(
           HttpStatusCode::isError, new WlsResponseErrorHandler(JsonMapper.builder().build()));
-      val server = MockRestServiceServer.bindTo(builder).build();
       val client = builder.build();
-      val url = "https://example.org/resource";
-      server
-          .expect(MockRestRequestMatchers.requestTo(url))
-          .andRespond(
-              MockRestResponseCreators.withStatus(HttpStatus.BAD_REQUEST)
-                  .contentType(MediaType.APPLICATION_JSON)
-                  .body(
-                      """
-                                                    {"category":"F","code":"code","service":"serviceName","message":"message"}
-                                                    """));
+      val url = server.baseUrl() + "/resource";
+      server.stubFor(
+          get(urlEqualTo("/resource"))
+              .willReturn(
+                  aResponse()
+                      .withStatus(HttpStatus.BAD_REQUEST.value())
+                      .withHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE)
+                      .withBody(
+                          """
+                                                            {"category":"F","code":"code","service":"serviceName","message":"message"}
+                                                            """)));
 
       val exceptionThrown =
           Assertions.catchThrowableOfType(
@@ -115,7 +127,7 @@ class WlsResponseErrorHandlerTest {
       assertAllWlsExceptionsAreSetExceptCategory(
           exceptionThrown,
           new WlsExceptionDTO(WlsExceptionCategory.F, "code", "serviceName", "message"));
-      server.verify();
+      server.verify(1, getRequestedFor(urlEqualTo("/resource")));
     }
 
     @Test

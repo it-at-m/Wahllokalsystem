@@ -4,6 +4,7 @@
  */
 package de.muenchen.oss.wahllokalsystem.wls.common.security.configuration;
 
+import de.muenchen.oss.wahllokalsystem.wls.common.security.Profiles;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.filter.UserMdcFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
@@ -19,7 +20,7 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 import org.springframework.web.client.RestClient;
 
 /** Common resource-server security configuration, activated by an explicit import. */
-@Profile("!no-security")
+@Profile(Profiles.NOT + Profiles.NO_SECURITY)
 @EnableWebSecurity
 @EnableMethodSecurity(securedEnabled = true)
 @Import(RestClientAutoConfiguration.class)

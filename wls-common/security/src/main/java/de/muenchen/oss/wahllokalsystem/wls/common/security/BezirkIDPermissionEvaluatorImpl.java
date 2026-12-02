@@ -12,7 +12,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
 @Component(value = "bezirkIdPermissionEvaluator")
-@Profile("!" + Profiles.NO_BEZIRKS_ID_CHECK)
+@Profile(Profiles.NOT + Profiles.NO_BEZIRKS_ID_CHECK)
 @RequiredArgsConstructor
 public class BezirkIDPermissionEvaluatorImpl implements BezirkIDPermissionEvaluator {
 

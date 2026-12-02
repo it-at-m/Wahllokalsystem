@@ -76,8 +76,7 @@ public class SecurityConfiguration {
 
   @Bean
   @Order(1)
-  public SecurityFilterChain authorizationServerSecurityFilterChain(HttpSecurity http)
-      throws Exception {
+  public SecurityFilterChain authorizationServerSecurityFilterChain(HttpSecurity http) {
     OAuth2AuthorizationServerConfigurer authorizationServer =
         new OAuth2AuthorizationServerConfigurer();
     http.securityMatcher(authorizationServer.getEndpointsMatcher())
@@ -99,8 +98,7 @@ public class SecurityConfiguration {
 
   @Bean
   @Order(2)
-  public SecurityFilterChain filterChain(HttpSecurity http, UserMdcFilter userMdcFilter)
-      throws Exception {
+  public SecurityFilterChain filterChain(HttpSecurity http, UserMdcFilter userMdcFilter) {
     http.with(wlsFormLoginConfigurer, Customizer.withDefaults());
 
     http.authorizeHttpRequests(

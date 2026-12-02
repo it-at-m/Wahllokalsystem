@@ -22,8 +22,7 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 public class NoSecurityConfiguration {
 
   @Bean
-  public SecurityFilterChain filterChain(HttpSecurity http, SessionRegistry sessionRegistry)
-      throws Exception {
+  public SecurityFilterChain filterChain(HttpSecurity http, SessionRegistry sessionRegistry) {
     // @formatter:off
     http.headers(
             customizer -> customizer.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))

@@ -48,7 +48,7 @@ class WlsFormLoginConfigurer<H extends HttpSecurityBuilder<H>>
   }
 
   @Override
-  public void init(H http) throws Exception {
+  public void init(H http) {
     super.init(http);
 
     loginPage("/login");

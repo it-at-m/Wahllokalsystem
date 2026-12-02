@@ -18,7 +18,6 @@ import java.time.format.DateTimeParseException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -121,7 +120,7 @@ public class InfomanagementServiceClient implements WelcomeClient, LoginTimeClie
   }
 
   private String getValueOrDefault(final KonfigurationDTO konfigurationDTO) {
-    if (StringUtils.isBlank(konfigurationDTO.getWert())) {
+    if (konfigurationDTO.getWert() == null || konfigurationDTO.getWert().isBlank()) {
       return konfigurationDTO.getStandardwert();
     } else {
       return konfigurationDTO.getWert();

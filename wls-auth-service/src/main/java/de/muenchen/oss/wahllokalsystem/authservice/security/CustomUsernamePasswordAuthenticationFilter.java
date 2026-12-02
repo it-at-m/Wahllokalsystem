@@ -13,7 +13,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -204,7 +203,9 @@ public class CustomUsernamePasswordAuthenticationFilter
     SavedRequest savedRequest =
         (SavedRequest) request.getSession().getAttribute(SPRING_SECURITY_SAVED_REQUEST);
 
-    if (savedRequest == null || StringUtils.isEmpty(savedRequest.getRedirectUrl())) {
+    if (savedRequest == null
+        || savedRequest.getRedirectUrl() == null
+        || savedRequest.getRedirectUrl().isEmpty()) {
       return false;
     }
 

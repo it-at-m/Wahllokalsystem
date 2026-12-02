@@ -9,7 +9,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -56,7 +55,7 @@ public class CacheControlConfiguration {
         throws ServletException, IOException {
 
       final String cacheControlHeaderValue = response.getHeader(HttpHeaders.CACHE_CONTROL);
-      if (StringUtils.isBlank(cacheControlHeaderValue)) {
+      if (cacheControlHeaderValue == null || cacheControlHeaderValue.isBlank()) {
         response.addHeader(HttpHeaders.CACHE_CONTROL, CACHE_CONTROL_HEADER_VALUES);
       }
 

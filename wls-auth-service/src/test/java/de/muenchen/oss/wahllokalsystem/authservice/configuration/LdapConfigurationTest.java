@@ -1,6 +1,5 @@
 package de.muenchen.oss.wahllokalsystem.authservice.configuration;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import de.muenchen.oss.wahllokalsystem.authservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.authservice.TestConstants;
 import de.muenchen.oss.wahllokalsystem.authservice.domain.Authority;
@@ -25,9 +24,9 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.http.client.ClientHttpRequestFactorySettings;
+import org.springframework.boot.http.client.HttpRedirects;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -42,6 +41,7 @@ import org.springframework.security.oauth2.server.authorization.client.Registere
 import org.springframework.security.oauth2.server.authorization.settings.ClientSettings;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(
     classes = MicroServiceApplication.class,
@@ -68,8 +68,7 @@ class LdapConfigurationTest {
   @Value("${service.config.oauth2.clients.wahllokalgui.id}")
   String wahllokalGui;
 
-  TestRestTemplate restTemplate =
-      new TestRestTemplate().withRedirects(ClientHttpRequestFactorySettings.Redirects.DONT_FOLLOW);
+  TestRestTemplate restTemplate = new TestRestTemplate().withRedirects(HttpRedirects.DONT_FOLLOW);
 
   @BeforeEach
   void setup() {
@@ -141,7 +140,7 @@ class LdapConfigurationTest {
                     .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                     .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
                     .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
-                    .redirectUri("http://127.0.0.1:8080/oauth2/code/sso")
+                    .redirectUri("http://127.0.0.1:" + port + "/oauth2/code/sso")
                     .postLogoutRedirectUri("http://localhost:8080/")
                     .scope(OidcScopes.OPENID)
                     .clientSettings(
@@ -168,10 +167,13 @@ class LdapConfigurationTest {
                       + "response_type=code&client_id="
                       + clientID
                       + "&scope=openid&redirect_uri="
-                      + redirectURI));
+                      + redirectURI
+                      + "&code_challenge=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&code_challenge_method=S256"));
       val restrictedResourceResponse =
           restTemplate.exchange(restrictedResourceRequest, String.class);
       Assertions.assertThat(restrictedResourceResponse.getStatusCode()).isEqualTo(HttpStatus.FOUND);
+      Assertions.assertThat(restrictedResourceResponse.getHeaders().getLocation().getPath())
+          .isEqualTo("/login");
 
       val restrictedResourceRequestSessionID = getSessionID(restrictedResourceResponse);
 

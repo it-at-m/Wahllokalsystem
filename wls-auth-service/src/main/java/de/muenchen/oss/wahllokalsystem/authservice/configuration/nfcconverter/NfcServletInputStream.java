@@ -8,7 +8,6 @@ import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import org.apache.commons.lang3.NotImplementedException;
 
 /** ServletInputStream, der von einem Puffer ließt. */
 public class NfcServletInputStream extends ServletInputStream {
@@ -36,6 +35,6 @@ public class NfcServletInputStream extends ServletInputStream {
 
   @Override
   public void setReadListener(final ReadListener listener) {
-    throw new NotImplementedException("Not implemented");
+    throw new UnsupportedOperationException("Not implemented");
   }
 }

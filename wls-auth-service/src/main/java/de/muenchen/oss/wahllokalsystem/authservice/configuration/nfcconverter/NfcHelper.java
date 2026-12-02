@@ -12,11 +12,11 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.map.CaseInsensitiveMap;
 
 /**
  * Hilfsklasse für das NFC-Normalisieren
@@ -135,7 +135,7 @@ public class NfcHelper {
    */
   public static Map<String, List<String>> nfcConverterForHeadersFromOriginalRequest(
       final HttpServletRequest originalRequest) {
-    final Map<String, List<String>> converted = new CaseInsensitiveMap<>();
+    final Map<String, List<String>> converted = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
     Collections.list(originalRequest.getHeaderNames())
         .forEach(
             nfdHeaderName -> {

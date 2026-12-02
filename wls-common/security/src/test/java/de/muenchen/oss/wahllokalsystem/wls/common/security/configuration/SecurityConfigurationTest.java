@@ -49,6 +49,13 @@ class SecurityConfigurationTest {
   }
 
   @Test
+  void should_returnUnauthorized_when_noAdditionalPublicEndpointsAreConfigured() throws Exception {
+    api.perform(get("/businessActions/loginCheck/123")).andExpect(status().isUnauthorized());
+    api.perform(get("/businessActions/konfigurationUnauthorized/key"))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
   void should_allowHealthEndpoint_when_requestIsAnonymous() throws Exception {
     api.perform(get("/actuator/health")).andExpect(status().isOk());
   }
@@ -115,7 +122,13 @@ class SecurityConfigurationTest {
 
   @RestController
   static class TestController {
-    @GetMapping({"/protected", "/actuator/health"})
+    @GetMapping({
+      "/protected",
+      "/actuator/health",
+      "/businessActions/loginCheck/{id}",
+      "/businessActions/konfigurationUnauthorized/{key}",
+      "/unrelated"
+    })
     String endpoint() {
       return "ok";
     }

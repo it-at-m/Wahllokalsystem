@@ -119,7 +119,7 @@ class WlsResponseErrorHandlerTest {
     }
 
     @Test
-    void should_createFachlicheWlsException_when_responseContainsJson() throws Exception {
+    void should_createWlsException_when_responseContainsWlsExceptionDTOJson() throws Exception {
       val body =
           """
                     {"category":"F","code":"code","service":"serviceName","message":"message"}

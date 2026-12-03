@@ -35,7 +35,7 @@
         <org.projectlombok.mapstructbinding.version>0.2.0</org.projectlombok.mapstructbinding.version>
         <org.springdoc.version>3.2.1</org.springdoc.version>
         <org.mapstruct.version>1.6.3</org.mapstruct.version>
-        <wls.common.version>1.9.1-SNAPSHOT</wls.common.version>
+        <wls.common.version>2.0.0</wls.common.version>
         <com.tngtech.archunit.version>1.5.1</com.tngtech.archunit.version>
     </properties>
 

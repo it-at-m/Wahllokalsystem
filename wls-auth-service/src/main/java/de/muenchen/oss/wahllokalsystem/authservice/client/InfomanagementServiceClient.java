@@ -21,6 +21,7 @@ import lombok.val;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 @Profile(Profiles.NOT + Profiles.DUMMY_CLIENTS)
@@ -120,7 +121,7 @@ public class InfomanagementServiceClient implements WelcomeClient, LoginTimeClie
   }
 
   private String getValueOrDefault(final KonfigurationDTO konfigurationDTO) {
-    if (konfigurationDTO.getWert() == null || konfigurationDTO.getWert().isBlank()) {
+    if (!StringUtils.hasText(konfigurationDTO.getWert())) {
       return konfigurationDTO.getStandardwert();
     } else {
       return konfigurationDTO.getWert();

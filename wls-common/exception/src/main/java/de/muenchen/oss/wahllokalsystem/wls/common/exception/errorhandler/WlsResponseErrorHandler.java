@@ -1,6 +1,5 @@
 package de.muenchen.oss.wahllokalsystem.wls.common.exception.errorhandler;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.FachlicheWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.InfrastrukturelleWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.SicherheitsWlsException;
@@ -14,20 +13,24 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.jspecify.annotations.NonNull;
+import org.springframework.http.HttpRequest;
 import org.springframework.http.client.ClientHttpResponse;
-import org.springframework.lang.NonNull;
-import org.springframework.web.client.DefaultResponseErrorHandler;
+import org.springframework.util.StringUtils;
+import org.springframework.web.client.RestClient;
+import tools.jackson.databind.ObjectMapper;
 
 @Slf4j
 @RequiredArgsConstructor
 @Getter
 @Setter
-public class WlsResponseErrorHandler extends DefaultResponseErrorHandler {
+public class WlsResponseErrorHandler implements RestClient.ResponseSpec.ErrorHandler {
 
   private final ObjectMapper mapper;
 
   @Override
-  public void handleError(@NonNull final ClientHttpResponse response) throws WlsException {
+  public void handle(final @NonNull HttpRequest request, final @NonNull ClientHttpResponse response)
+      throws WlsException {
     final WlsException createdException;
     try {
       val wlsExceptionDTO = mapper.readValue(response.getBody(), WlsExceptionDTO.class);
@@ -59,7 +62,7 @@ public class WlsResponseErrorHandler extends DefaultResponseErrorHandler {
     sb.append("\nWegen: ").append(cause.getClass());
 
     val message = cause.getMessage();
-    if (!message.isBlank()) {
+    if (StringUtils.hasText(message)) {
       sb.append(" mit:\n").append(message);
     }
 

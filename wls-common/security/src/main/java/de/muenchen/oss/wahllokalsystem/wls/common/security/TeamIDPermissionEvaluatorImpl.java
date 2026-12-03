@@ -11,7 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
 @Component(TeamIDPermissionEvaluatorImpl.COMPONENT_NAME)
-@Profile("!" + Profiles.NO_BEZIRKS_ID_CHECK)
+@Profile(Profiles.NOT + Profiles.NO_BEZIRKS_ID_CHECK)
 @RequiredArgsConstructor
 @Slf4j
 public class TeamIDPermissionEvaluatorImpl implements TeamIDPermissionEvaluator {

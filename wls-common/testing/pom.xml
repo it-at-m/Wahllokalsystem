@@ -6,10 +6,6 @@
         <artifactId>parent</artifactId>
         <version>1.9.1-SNAPSHOT</version>
     </parent>
-    <properties>
-        <wls.common.version>1.9.1-SNAPSHOT</wls.common.version>
-    </properties>
-
     <artifactId>testing</artifactId>
     <name>wls-common-testing</name>
     <description>Übergreifende Aspekte für das Testing</description>
@@ -62,8 +58,8 @@
         </dependency>
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
-            <artifactId>archunit-junit5-api</artifactId>
-            <version>1.5.1</version>
+            <artifactId>archunit</artifactId>
+            <version>${archunit.version}</version>
         </dependency>
         <dependency>
             <groupId>jakarta.persistence</groupId>
@@ -73,6 +69,16 @@
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- This class contains intentionally invalid examples for MethodRulesTest. -->
+                    <excludes>
+                        <exclude>**/ModifiersExampleTest.java</exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
                 <artifactId>spotless-maven-plugin</artifactId>

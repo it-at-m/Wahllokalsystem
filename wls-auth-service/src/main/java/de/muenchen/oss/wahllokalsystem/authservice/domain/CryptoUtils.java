@@ -63,9 +63,8 @@ public class CryptoUtils {
         return new String(finalized);
       } catch (IllegalBlockSizeException | BadPaddingException e) {
         log.error(
-            "Unable to decrypt the value due to "
-                + e.getClass().getSimpleName()
-                + ". Using direct object reference!",
+            "Unable to decrypt the value due to {}. Using direct object reference!",
+            e.getClass().getSimpleName(),
             e);
         throw TechnischeWlsException.withCode(ExceptionConstants.CRYPTO_EXCEPTION_CODE)
             .inService(formatter.getId())

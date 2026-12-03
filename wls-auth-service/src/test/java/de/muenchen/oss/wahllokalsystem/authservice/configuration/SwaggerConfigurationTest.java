@@ -46,6 +46,7 @@ class SwaggerConfigurationTest {
 
     Assertions.assertThat(openApiDoc.getInfo().getVersion()).isNotNull();
     Assertions.assertThat(openApiDoc.getInfo().getVersion()).isEqualTo(version);
+    Assertions.assertThat(openApiDoc.getInfo().getTitle()).isEqualTo("Auth Service");
   }
 
   @Data
@@ -56,6 +57,7 @@ class SwaggerConfigurationTest {
     @Data
     private static class Info {
       private String version;
+      private String title;
     }
   }
 }

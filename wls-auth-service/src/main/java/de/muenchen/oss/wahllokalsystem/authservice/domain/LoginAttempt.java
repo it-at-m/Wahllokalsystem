@@ -21,7 +21,7 @@ import org.hibernate.annotations.NaturalId;
 public class LoginAttempt extends BaseEntity {
 
   @NaturalId
-  @NotNull @Pattern(regexp = "[a-zA-Z0-9_\\.-]*") @Size(min = 1) @ToString.Include
+  @NotNull @Pattern(regexp = "[a-zA-Z0-9_.-]*") @Size(min = 1) @ToString.Include
   private String username;
 
   @NotNull @ToString.Include private int attempts;

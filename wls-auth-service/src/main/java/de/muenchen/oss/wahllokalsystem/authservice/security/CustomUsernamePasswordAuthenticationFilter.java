@@ -13,6 +13,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -77,7 +78,8 @@ public class CustomUsernamePasswordAuthenticationFilter
 
   @Override
   public Authentication attemptAuthentication(
-      HttpServletRequest request, HttpServletResponse response) throws AuthenticationException {
+      @NonNull HttpServletRequest request, @NonNull HttpServletResponse response)
+      throws AuthenticationException {
     val username = obtainUsername(request);
 
     log.debug("Checking if user {} is blocked", username);
@@ -115,9 +117,9 @@ public class CustomUsernamePasswordAuthenticationFilter
 
   @Override
   public void successfulAuthentication(
-      HttpServletRequest request,
-      HttpServletResponse response,
-      FilterChain chain,
+      @NonNull HttpServletRequest request,
+      @NonNull HttpServletResponse response,
+      @NonNull FilterChain chain,
       Authentication authResult)
       throws IOException, ServletException {
     val principal = (LdapUserDetails) authResult.getPrincipal();
@@ -141,7 +143,9 @@ public class CustomUsernamePasswordAuthenticationFilter
 
   @Override
   public void unsuccessfulAuthentication(
-      HttpServletRequest request, HttpServletResponse response, AuthenticationException failed)
+      HttpServletRequest request,
+      @NonNull HttpServletResponse response,
+      @NonNull AuthenticationException failed)
       throws IOException, ServletException {
     val username = request.getParameter("username");
     if (userService.doesUserExist(username) && failed instanceof BadCredentialsException) {
@@ -159,7 +163,7 @@ public class CustomUsernamePasswordAuthenticationFilter
       }
       super.unsuccessfulAuthentication(request, response, new BadCredentialsException(message));
     } else {
-      log.error("Authentication failed: " + failed.getMessage());
+      log.error("Authentication failed: {}", failed.getMessage());
       super.unsuccessfulAuthentication(request, response, failed);
     }
 

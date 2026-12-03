@@ -7,6 +7,7 @@ package de.muenchen.oss.wahllokalsystem.authservice.configuration.nfcconverter;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter.NfcRequestFilter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletResponse;
@@ -74,8 +75,6 @@ class NfcConverterTest {
   void should_executeFilter_when_contenttypeInWhitelist() throws ServletException, IOException {
     mockRequest("text/plain");
 
-    filter.setContentTypes("text/plain;text/html;application/json");
-
     filter.doFilter(req, resp, chain);
 
     //
@@ -108,8 +107,6 @@ class NfcConverterTest {
   @Test
   void should_skipFilter_when_contenttypeNotInWhitelist() throws ServletException, IOException {
     mockRequest("application/postscript");
-
-    filter.setContentTypes("text/plain;text/html");
 
     filter.doFilter(req, resp, chain);
 

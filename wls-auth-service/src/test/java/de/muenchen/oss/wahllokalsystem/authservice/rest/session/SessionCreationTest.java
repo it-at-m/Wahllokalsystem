@@ -4,7 +4,6 @@ import static de.muenchen.oss.wahllokalsystem.authservice.TestConstants.SPRING_T
 
 import de.muenchen.oss.wahllokalsystem.authservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.authservice.configuration.Profiles;
-import java.net.URI;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -17,18 +16,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.RequestEntity;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 @SpringBootTest(
     classes = {MicroServiceApplication.class},
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -41,8 +37,6 @@ class SessionCreationTest {
   private static final String TABLE_SESSION_ATTRIBUTES = "SPRING_SESSION_ATTRIBUTES";
   private static final String TABLE_SESSIONS = "SPRING_SESSION";
 
-  @LocalServerPort private int port;
-
   @Value("${spring.datasource.url}")
   String dataSourceUrl;
 
@@ -52,7 +46,7 @@ class SessionCreationTest {
   @Value("${spring.datasource.password}")
   String dataSourcePassword;
 
-  @Autowired TestRestTemplate testRestTemplate;
+  @Autowired RestTestClient restTestClient;
 
   private Connection conn;
 
@@ -96,12 +90,10 @@ class SessionCreationTest {
 
   @Test
   void should_createSession_when_callingLoginController() throws SQLException {
-    val formLoginRequest =
-        new RequestEntity<>(
-            HttpMethod.GET, URI.create("http://localhost:" + port + LOGIN_ENDPOINT));
-    val formLoginResponse = testRestTemplate.exchange(formLoginRequest, String.class);
+    val formLoginResponse =
+        restTestClient.get().uri(LOGIN_ENDPOINT).exchange().returnResult(String.class);
 
-    Assertions.assertThat(formLoginResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
+    Assertions.assertThat(formLoginResponse.getStatus()).isEqualTo(HttpStatus.OK);
 
     val sessionIdsFromDB = SessionTestUtils.getSessionIdsFromDatabase(conn);
     Assertions.assertThat(sessionIdsFromDB.size()).isEqualTo(1);
@@ -109,10 +101,7 @@ class SessionCreationTest {
 
   @Test
   void should_createCsrfSessionAttribute_when_callingLogin() throws SQLException {
-    val formLoginRequest =
-        new RequestEntity<>(
-            HttpMethod.GET, URI.create("http://localhost:" + port + LOGIN_ENDPOINT));
-    this.testRestTemplate.exchange(formLoginRequest, String.class);
+    restTestClient.get().uri(LOGIN_ENDPOINT).exchange().returnResult(String.class);
     val sessionAttributesFromDB = SessionTestUtils.getSessionAttributeBytesFromDb(conn);
     Assertions.assertThat(sessionAttributesFromDB.size()).isEqualTo(1);
     String firstAttributesKey = (String) sessionAttributesFromDB.keySet().toArray()[0];

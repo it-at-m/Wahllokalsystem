@@ -37,14 +37,12 @@ class WlsFormLoginConfigurer<H extends HttpSecurityBuilder<H>>
     return PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, loginProcessingUrl);
   }
 
-  public WlsFormLoginConfigurer<H> passwordParameter(String passwordParameter) {
+  public void passwordParameter(String passwordParameter) {
     getAuthenticationFilter().setPasswordParameter(passwordParameter);
-    return this;
   }
 
-  public WlsFormLoginConfigurer<H> usernameParameter(String usernameParameter) {
+  public void usernameParameter(String usernameParameter) {
     getAuthenticationFilter().setUsernameParameter(usernameParameter);
-    return this;
   }
 
   @Override

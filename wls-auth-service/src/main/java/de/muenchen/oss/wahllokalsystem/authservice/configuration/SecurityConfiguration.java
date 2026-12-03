@@ -23,7 +23,6 @@ import java.security.interfaces.RSAPublicKey;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -65,13 +64,6 @@ public class SecurityConfiguration {
 
   private final String LOGIN_PATH = "/login";
 
-  @Autowired private WlsFormLoginConfigurer<HttpSecurity> wlsFormLoginConfigurer;
-
-  @Autowired private UserService userService;
-
-  @Value("${service.config.oauth2.jwk.rsa.init.seed}")
-  String rsaKeyPairSeed;
-
   private final RSAConfigurationProperties rsaConfigurationProperties;
 
   @Bean
@@ -98,7 +90,11 @@ public class SecurityConfiguration {
 
   @Bean
   @Order(2)
-  public SecurityFilterChain filterChain(HttpSecurity http, UserMdcFilter userMdcFilter) {
+  public SecurityFilterChain filterChain(
+      HttpSecurity http,
+      UserMdcFilter userMdcFilter,
+      WlsFormLoginConfigurer<HttpSecurity> wlsFormLoginConfigurer,
+      UserService userService) {
     http.with(wlsFormLoginConfigurer, Customizer.withDefaults());
 
     http.authorizeHttpRequests(
@@ -142,7 +138,7 @@ public class SecurityConfiguration {
                     .logoutRequestMatcher(
                         PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/logout"))
                     .logoutSuccessHandler(
-                        (request, response, authentication) ->
+                        (_, _, authentication) ->
                             log.info(
                                 "logout successful for {}", AuthUtils.getUsername(authentication))))
         .securityContext(securityContext -> securityContext.requireExplicitSave(false));
@@ -166,8 +162,9 @@ public class SecurityConfiguration {
   }
 
   @Bean
-  public JWKSource<SecurityContext> jwkSource() {
-    KeyPair keyPair = getKeyPair();
+  public JWKSource<SecurityContext> jwkSource(
+      @Value("${service.config.oauth2.jwk.rsa.init.seed}") String rsaKeyPairSeed) {
+    KeyPair keyPair = getKeyPair(rsaKeyPairSeed);
     val rsaKey =
         new RSAKey.Builder((RSAPublicKey) keyPair.getPublic())
             .privateKey((RSAPrivateKey) keyPair.getPrivate())
@@ -177,7 +174,7 @@ public class SecurityConfiguration {
     return new ImmutableJWKSet<>(jwkSet);
   }
 
-  private KeyPair getKeyPair() {
+  private KeyPair getKeyPair(String rsaKeyPairSeed) {
     RSAPrivateKey privateKey;
     RSAPublicKey publicKey;
     if (rsaConfigurationProperties.getRsaKeySetting() == RSAKeySetting.STATIC_KEY) {
@@ -196,7 +193,7 @@ public class SecurityConfiguration {
                             ##  BESTIMMT                ##
                             ##############################""");
 
-      val keyPair = generateRsaKey();
+      val keyPair = generateRsaKey(rsaKeyPairSeed);
       publicKey = (RSAPublicKey) keyPair.getPublic();
       privateKey = (RSAPrivateKey) keyPair.getPrivate();
     } else {
@@ -208,7 +205,7 @@ public class SecurityConfiguration {
     return new KeyPair(publicKey, privateKey);
   }
 
-  private KeyPair generateRsaKey() {
+  private KeyPair generateRsaKey(String rsaKeyPairSeed) {
     KeyPair keyPair;
     try {
       KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");

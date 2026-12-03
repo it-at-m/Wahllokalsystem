@@ -35,7 +35,7 @@ import org.springframework.web.client.RestClient;
 @AutoConfigureMockMvc
 class SecurityConfigurationTest {
   @Autowired MockMvc api;
-  @Autowired JwtDecoder jwtDecoder;
+  @Autowired JwtDecoder mockedJwtDecoder;
   @Autowired UserInfoServer userInfoServer;
 
   @BeforeEach
@@ -46,6 +46,13 @@ class SecurityConfigurationTest {
   @Test
   void should_returnUnauthorized_when_requestIsAnonymous() throws Exception {
     api.perform(get("/protected")).andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void should_returnUnauthorized_when_noAdditionalPublicEndpointsAreConfigured() throws Exception {
+    api.perform(get("/businessActions/loginCheck/123")).andExpect(status().isUnauthorized());
+    api.perform(get("/businessActions/konfigurationUnauthorized/key"))
+        .andExpect(status().isUnauthorized());
   }
 
   @Test
@@ -60,7 +67,7 @@ class SecurityConfigurationTest {
             .header("alg", "none")
             .claim("other", "value")
             .build();
-    Mockito.when(jwtDecoder.decode("token-without-subject")).thenReturn(jwt);
+    Mockito.when(mockedJwtDecoder.decode("token-without-subject")).thenReturn(jwt);
 
     api.perform(get("/protected").header(HttpHeaders.AUTHORIZATION, "Bearer token-without-subject"))
         .andExpect(status().isUnauthorized());
@@ -71,7 +78,7 @@ class SecurityConfigurationTest {
   @Test
   void should_allowProtectedEndpoint_when_validBearerTokenIsProvided() throws Exception {
     var jwt = Jwt.withTokenValue("token").header("alg", "none").subject("user").build();
-    Mockito.when(jwtDecoder.decode("token")).thenReturn(jwt);
+    Mockito.when(mockedJwtDecoder.decode("token")).thenReturn(jwt);
     userInfoServer
         .server()
         .expect(requestTo("http://localhost/userinfo"))
@@ -115,7 +122,13 @@ class SecurityConfigurationTest {
 
   @RestController
   static class TestController {
-    @GetMapping({"/protected", "/actuator/health"})
+    @GetMapping({
+      "/protected",
+      "/actuator/health",
+      "/businessActions/loginCheck/{id}",
+      "/businessActions/konfigurationUnauthorized/{key}",
+      "/unrelated"
+    })
     String endpoint() {
       return "ok";
     }

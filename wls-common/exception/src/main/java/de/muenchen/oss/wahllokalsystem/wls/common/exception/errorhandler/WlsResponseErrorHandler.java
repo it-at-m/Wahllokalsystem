@@ -16,6 +16,7 @@ import lombok.val;
 import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.client.ClientHttpResponse;
+import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 
@@ -61,7 +62,7 @@ public class WlsResponseErrorHandler implements RestClient.ResponseSpec.ErrorHan
     sb.append("\nWegen: ").append(cause.getClass());
 
     val message = cause.getMessage();
-    if (message != null && !message.isBlank()) {
+    if (StringUtils.hasText(message)) {
       sb.append(" mit:\n").append(message);
     }
 

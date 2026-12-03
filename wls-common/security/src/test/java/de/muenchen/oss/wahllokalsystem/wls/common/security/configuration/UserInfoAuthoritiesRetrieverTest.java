@@ -13,6 +13,8 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -94,28 +96,31 @@ class UserInfoAuthoritiesRetrieverTest {
               new SimpleGrantedAuthority("auth1"), new SimpleGrantedAuthority("auth2"));
     }
 
-    @Test
-    void should_returnEmptyList_when_authoritiesHaveUnsupportedType() {
+    @ParameterizedTest
+    @ValueSource(strings = {"\"auth1;auth2\"", "true", "42", "{\"role\":\"auth1\"}"})
+    void should_returnEmptyList_when_authoritiesHaveUnsupportedType(String authorities) {
       server
           .expect(requestTo(USER_INFO_URI))
-          .andRespond(withSuccess("{\"authorities\":\"auth1;auth2\"}", MediaType.APPLICATION_JSON));
+          .andRespond(
+              withSuccess("{\"authorities\":" + authorities + "}", MediaType.APPLICATION_JSON));
+
+      Assertions.assertThat(unitUnderTest.loadAuthorities(jwt("subject"))).isEmpty();
+      server.verify();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{}", "{\"authorities\":null}"})
+    void should_returnEmptyList_when_authoritiesAreMissingOrNull(String userInfo) {
+      server
+          .expect(requestTo(USER_INFO_URI))
+          .andRespond(withSuccess(userInfo, MediaType.APPLICATION_JSON));
 
       Assertions.assertThat(unitUnderTest.loadAuthorities(jwt("subject"))).isEmpty();
       server.verify();
     }
 
     @Test
-    void should_returnEmptyList_when_noAuthoritiesArePresent() {
-      server
-          .expect(requestTo(USER_INFO_URI))
-          .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
-
-      Assertions.assertThat(unitUnderTest.loadAuthorities(jwt("subject"))).isEmpty();
-      server.verify();
-    }
-
-    @Test
-    void should_returnEmptyListAndRetry_when_userInfoReturnsAnError() {
+    void should_sendFreshRequest_when_previousUserInfoRequestFailed() {
       server
           .expect(requestTo(USER_INFO_URI))
           .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
@@ -130,7 +135,7 @@ class UserInfoAuthoritiesRetrieverTest {
     }
 
     @Test
-    void should_returnEmptyListAndRetry_when_userInfoBodyIsEmpty() {
+    void should_notCacheResponse_when_userInfoBodyIsEmpty() {
       server.expect(requestTo(USER_INFO_URI)).andRespond(withSuccess());
       server
           .expect(requestTo(USER_INFO_URI))

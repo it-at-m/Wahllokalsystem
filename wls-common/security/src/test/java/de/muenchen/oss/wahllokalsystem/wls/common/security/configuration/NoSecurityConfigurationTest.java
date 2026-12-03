@@ -4,6 +4,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import de.muenchen.oss.wahllokalsystem.wls.common.security.Profiles;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,7 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest(classes = SecurityConfigurationTest.TestApplication.class)
 @AutoConfigureMockMvc
-@ActiveProfiles("no-security")
+@ActiveProfiles(Profiles.NO_SECURITY)
 class NoSecurityConfigurationTest {
   @Autowired MockMvc api;
 

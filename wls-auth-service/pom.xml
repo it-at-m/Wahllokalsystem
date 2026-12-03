@@ -18,7 +18,7 @@
         <sonar.scanner.version>5.9.0.7382</sonar.scanner.version>
         <!-- TestCoverage -->
         <jacoco.version>0.8.16</jacoco.version>
-        <surefireArgLine></surefireArgLine>
+        <surefireArgLine/>
         <!-- Plugins -->
         <maven-scm-plugin.version>2.2.1</maven-scm-plugin.version>
         <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
@@ -29,7 +29,7 @@
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <springdoc-openapi-maven-plugin.version>1.5</springdoc-openapi-maven-plugin.version>
         <openapi-generator-maven-plugin.version>7.28.0</openapi-generator-maven-plugin.version>
-        <wro4j-maven-plugin.version>2.1.1</wro4j-maven-plugin.version>
+        <maven-antrun-plugin.version>3.1.0</maven-antrun-plugin.version>
         <itm-java-codeformat.version>1.0.10</itm-java-codeformat.version>
         <checkstyle.version>14.4.0</checkstyle.version>
         <jquery.version>3.7.1</jquery.version>
@@ -334,36 +334,12 @@
                 <directory>src/main/resources-non-filtered</directory>
             </resource>
         </resources>
-        <pluginManagement>
-            <plugins>
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-resources-plugin</artifactId>
-                    <version>${maven.resources.plugin.version}</version>
-                    <executions>
-                        <execution>
-                            <!-- Serves *only* to filter the wro.xml so it can get an absolute
-                                path for the project -->
-                            <id>copy-resources</id>
-                            <phase>validate</phase>
-                            <goals>
-                                <goal>copy-resources</goal>
-                            </goals>
-                            <configuration>
-                                <outputDirectory>${basedir}/target/wro</outputDirectory>
-                                <resources>
-                                    <resource>
-                                        <directory>src/main/wro</directory>
-                                        <filtering>true</filtering>
-                                    </resource>
-                                </resources>
-                            </configuration>
-                        </execution>
-                    </executions>
-                </plugin>
-            </plugins>
-        </pluginManagement>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>${maven.resources.plugin.version}</version>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
@@ -439,14 +415,35 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
                 <version>${maven-dependency-plugin.version}</version>
-                <executions><execution><goals><goal>properties</goal></goals></execution></executions>
+                <executions>
+                    <execution>
+                        <goals><goal>properties</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>unpack-jquery</id>
+                        <phase>generate-resources</phase>
+                        <goals><goal>unpack</goal></goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>org.webjars</groupId>
+                                    <artifactId>jquery</artifactId>
+                                    <version>${jquery.version}</version>
+                                    <includes>META-INF/resources/webjars/jquery/${jquery.version}/jquery.min.js</includes>
+                                    <outputDirectory>${project.build.directory}/jquery</outputDirectory>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${maven-surefire-plugin.version}</version>
                 <configuration>
-                    <argLine>@{surefireArgLine} -javaagent:"${org.mockito:mockito-core:jar}" -Dfile.encoding=${project.build.sourceEncoding}</argLine>
+                    <!-- Mockito appends to the bootstrap classpath, so CDS cannot be used by the test JVM. -->
+                    <argLine>@{surefireArgLine} -Xshare:off -javaagent:"${org.mockito:mockito-core:jar}" -Dfile.encoding=${project.build.sourceEncoding}</argLine>
                 </configuration>
             </plugin>
 
@@ -605,35 +602,26 @@
             </plugin>
 
 
+            <!-- Keep the existing wro asset URLs without invoking wro4j for plain CSS and minified jQuery. -->
             <plugin>
-                <groupId>ro.isdc.wro4j</groupId>
-                <artifactId>wro4j-maven-plugin</artifactId>
-                <version>${wro4j-maven-plugin.version}</version>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>${maven-antrun-plugin.version}</version>
                 <executions>
                     <execution>
+                        <id>copy-login-assets</id>
                         <phase>generate-resources</phase>
-                        <goals>
-                            <goal>run</goal>
-                        </goals>
+                        <goals><goal>run</goal></goals>
+                        <configuration>
+                            <target>
+                                <copy file="${project.basedir}/src/main/wro/style.css"
+                                      tofile="${project.build.directory}/generated-resources/public/css/wro.css"/>
+                                <copy file="${project.build.directory}/jquery/META-INF/resources/webjars/jquery/${jquery.version}/jquery.min.js"
+                                      tofile="${project.build.directory}/generated-resources/public/js/wro.js"/>
+                            </target>
+                        </configuration>
                     </execution>
                 </executions>
-                <configuration>
-                    <wroManagerFactory>ro.isdc.wro.maven.plugin.manager.factory.ConfigurableWroManagerFactory
-                    </wroManagerFactory>
-                    <cssDestinationFolder>${project.build.directory}/generated-resources/public/css
-                    </cssDestinationFolder>
-                    <jsDestinationFolder>${project.build.directory}/generated-resources/public/js</jsDestinationFolder>
-                    <wroFile>${project.build.directory}/wro/wro.xml</wroFile>
-                    <extraConfigFile>${basedir}/src/main/wro/wro.properties</extraConfigFile>
-                    <contextFolder>${basedir}/src/main/wro</contextFolder>
-                </configuration>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.webjars</groupId>
-                        <artifactId>jquery</artifactId>
-                        <version>${jquery.version}</version>
-                    </dependency>
-                </dependencies>
             </plugin>
         </plugins>
     </build>

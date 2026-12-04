@@ -4,6 +4,7 @@
  */
 package de.muenchen.oss.wahllokalsystem.eaiservice.configuration;
 
+import de.muenchen.oss.wahllokalsystem.wls.common.web.ForwardedHeaderConfiguration;
 import jakarta.servlet.http.HttpServletRequest;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Nested;

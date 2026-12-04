@@ -29,7 +29,9 @@ public class WlsUserTokenCustomizer implements OAuth2TokenCustomizer<JwtEncoding
             .claims(
                 claims -> {
                   val wahlbezirksArt = user.get().wahlbezirksArt();
-                  claims.put("wahlbezirksArt", wahlbezirksArt == null ? "" : wahlbezirksArt.name());
+                  if (wahlbezirksArt != null) {
+                    claims.put("wahlbezirksArt", wahlbezirksArt.name());
+                  }
                   claims.put("wahlbezirkID", user.get().wahlbezirkID());
                   claims.put("wahlbezirkid_wahlnummer", user.get().wbid_wahlnummer());
                   claims.put("teamID", user.get().teamID());

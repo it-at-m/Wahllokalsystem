@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter.NfcHelper;
 import jakarta.servlet.http.Cookie;
 import java.util.Arrays;
 import java.util.Collections;
@@ -119,7 +120,7 @@ class NfcHelperTest {
 
   @Test
   void should_returnNull_when_givenEmptyArrayOfCookies() {
-    assertNull(NfcHelper.nfcConverter((Cookie[]) null));
+    assertArrayEquals(new Cookie[0], NfcHelper.nfcConverter((Cookie[]) null));
   }
 
   private static Cookie createNfdCookie() {

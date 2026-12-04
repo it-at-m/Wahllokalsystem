@@ -23,13 +23,9 @@ import java.security.interfaces.RSAPublicKey;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
-import org.apache.commons.lang3.tuple.Pair;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.web.client.RestTemplateAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
@@ -39,7 +35,9 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
 import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
+import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -47,8 +45,6 @@ import org.springframework.security.oauth2.server.authorization.JdbcOAuth2Author
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService;
 import org.springframework.security.oauth2.server.authorization.client.JdbcRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configurers.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
@@ -62,28 +58,22 @@ import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
 @Profile("!no-security")
 @EnableWebSecurity
 @EnableMethodSecurity(securedEnabled = true)
-@Import(RestTemplateAutoConfiguration.class)
 @RequiredArgsConstructor
 @Slf4j
 public class SecurityConfiguration {
 
   private final String LOGIN_PATH = "/login";
 
-  @Autowired private WlsFormLoginConfigurer<HttpSecurity> wlsFormLoginConfigurer;
-
-  @Autowired private UserService userService;
-
-  @Value("${service.config.oauth2.jwk.rsa.init.seed}")
-  String rsaKeyPairSeed;
-
   private final RSAConfigurationProperties rsaConfigurationProperties;
 
   @Bean
   @Order(1)
-  public SecurityFilterChain authorizationServerSecurityFilterChain(HttpSecurity http)
-      throws Exception {
-    OAuth2AuthorizationServerConfiguration.applyDefaultSecurity(http);
-    http.getConfigurer(OAuth2AuthorizationServerConfigurer.class).oidc(Customizer.withDefaults());
+  public SecurityFilterChain authorizationServerSecurityFilterChain(HttpSecurity http) {
+    OAuth2AuthorizationServerConfigurer authorizationServer =
+        new OAuth2AuthorizationServerConfigurer();
+    http.securityMatcher(authorizationServer.getEndpointsMatcher())
+        .with(authorizationServer, server -> server.oidc(Customizer.withDefaults()))
+        .authorizeHttpRequests(requests -> requests.anyRequest().authenticated());
     http
         // Redirect to the login page when not authenticated from the
         // authorization endpoint
@@ -100,9 +90,12 @@ public class SecurityConfiguration {
 
   @Bean
   @Order(2)
-  public SecurityFilterChain filterChain(HttpSecurity http, UserMdcFilter userMdcFilter)
-      throws Exception {
-    http.apply(wlsFormLoginConfigurer);
+  public SecurityFilterChain filterChain(
+      HttpSecurity http,
+      UserMdcFilter userMdcFilter,
+      WlsFormLoginConfigurer<HttpSecurity> wlsFormLoginConfigurer,
+      UserService userService) {
+    http.with(wlsFormLoginConfigurer, Customizer.withDefaults());
 
     http.authorizeHttpRequests(
             (requests) ->
@@ -145,7 +138,7 @@ public class SecurityConfiguration {
                     .logoutRequestMatcher(
                         PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/logout"))
                     .logoutSuccessHandler(
-                        (request, response, authentication) ->
+                        (_, _, authentication) ->
                             log.info(
                                 "logout successful for {}", AuthUtils.getUsername(authentication))))
         .securityContext(securityContext -> securityContext.requireExplicitSave(false));
@@ -169,15 +162,19 @@ public class SecurityConfiguration {
   }
 
   @Bean
-  public JWKSource<SecurityContext> jwkSource() {
-    Pair<RSAPrivateKey, RSAPublicKey> keyPair = getKeyPair();
+  public JWKSource<SecurityContext> jwkSource(
+      @Value("${service.config.oauth2.jwk.rsa.init.seed}") String rsaKeyPairSeed) {
+    KeyPair keyPair = getKeyPair(rsaKeyPairSeed);
     val rsaKey =
-        new RSAKey.Builder(keyPair.getValue()).privateKey(keyPair.getKey()).keyID("keyID").build();
+        new RSAKey.Builder((RSAPublicKey) keyPair.getPublic())
+            .privateKey((RSAPrivateKey) keyPair.getPrivate())
+            .keyID("keyID")
+            .build();
     JWKSet jwkSet = new JWKSet(rsaKey);
     return new ImmutableJWKSet<>(jwkSet);
   }
 
-  private Pair<RSAPrivateKey, RSAPublicKey> getKeyPair() {
+  private KeyPair getKeyPair(String rsaKeyPairSeed) {
     RSAPrivateKey privateKey;
     RSAPublicKey publicKey;
     if (rsaConfigurationProperties.getRsaKeySetting() == RSAKeySetting.STATIC_KEY) {
@@ -196,16 +193,19 @@ public class SecurityConfiguration {
                             ##  BESTIMMT                ##
                             ##############################""");
 
-      val keyPair = generateRsaKey();
+      val keyPair = generateRsaKey(rsaKeyPairSeed);
       publicKey = (RSAPublicKey) keyPair.getPublic();
       privateKey = (RSAPrivateKey) keyPair.getPrivate();
     } else {
       throw new IllegalStateException("RSA settings not supported");
     }
-    return Pair.of(privateKey, publicKey);
+    if (publicKey == null || privateKey == null) {
+      throw new IllegalStateException("Both RSA keys must be configured");
+    }
+    return new KeyPair(publicKey, privateKey);
   }
 
-  private KeyPair generateRsaKey() {
+  private KeyPair generateRsaKey(String rsaKeyPairSeed) {
     KeyPair keyPair;
     try {
       KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");

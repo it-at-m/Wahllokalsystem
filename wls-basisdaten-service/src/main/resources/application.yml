@@ -31,11 +31,15 @@ spring:
     properties:
       hibernate:
         generate_statistics: false # when true, enable logger org.hibernate.engine.internal.StatisticalLoggingSessionEventListener with debug
-
   servlet:
     multipart:
       max-file-size: 5MB
-
+  web:
+    error:
+      include-exception: false
+      include-stacktrace: never
+      whitelabel:
+        enabled: false
 security:
   # possible values: none, all, changing (With changing, only changing requests such as POST, PUT, DELETE are logged)
   logging.requests: all
@@ -45,11 +49,6 @@ security:
 server:
   shutdown: "graceful"
   port: 8080
-  error:
-    include-exception: false
-    include-stacktrace: never
-    whitelabel:
-      enabled: false
   max-http-request-header-size: 32KB
 
 # Config for spring actuator endpoints
@@ -63,10 +62,12 @@ management:
         prometheus: metrics
     access:
       default: none
-  endpoint:
-    health.enabled: true
-    info.enabled: true
-    prometheus.enabled: true
+    health:
+      access: unrestricted
+    info:
+      access: unrestricted
+    prometheus:
+        access: unrestricted
   health:
     db:
       enabled: false

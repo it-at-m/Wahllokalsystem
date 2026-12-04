@@ -5,7 +5,6 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.configuration;
 
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.configuration.nfcconverter.NfcRequestFilter;
-import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,7 +28,7 @@ public class UnicodeConfiguration {
   private static final String NFC_WHITE_LIST =
       "text/plain; application/json; application/hal+json; text/html";
 
-  private static final String[] NFC_URLS = ArrayUtils.toArray("/*");
+  private static final String[] NFC_URLS = {"/*"};
 
   @Bean
   public FilterRegistrationBean<NfcRequestFilter> nfcRequestFilterRegistration(

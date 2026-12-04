@@ -35,6 +35,13 @@ class ReferendumvorlagenValidatorTest {
     }
 
     @Test
+    void should_throwNoException_when_idsContainOnlyWhitespace() {
+      val model = initValidModel().wahlID(" ").wahlbezirkID("\t").build();
+      Assertions.assertThatNoException()
+          .isThrownBy(() -> unitUnderTest.validReferumvorlageReferenceModelOrThrow(model));
+    }
+
+    @Test
     void should_throwException_when_modelIsNull() {
       Mockito.when(
               exceptionFactory.createFachlicheWlsException(

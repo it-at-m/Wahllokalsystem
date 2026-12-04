@@ -18,6 +18,7 @@ import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.StringReader;
+import java.io.StringWriter;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
@@ -27,9 +28,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.apache.commons.collections4.list.UnmodifiableList;
-import org.apache.commons.collections4.map.UnmodifiableMap;
-import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -91,14 +89,16 @@ class NfcConverterTest {
     assertEquals(VALUE_NFC, reqCaptor.getValue().getParameter(NAME_NFC));
     assertEquals(VALUE_NFC, reqCaptor.getValue().getHeader(NAME_NFC));
     assertEquals(VALUE_NFC, reqCaptor.getValue().getCookies()[0].getValue());
-    assertEquals(VALUE_NFC, IOUtils.toString(reqCaptor.getValue().getReader()));
+    var readerOutput = new StringWriter();
+    reqCaptor.getValue().getReader().transferTo(readerOutput);
+    assertEquals(VALUE_NFC, readerOutput.toString());
 
     //
     // Prüfen, das Multipart-Requests nicht angefasst werden.
     //
     assertArrayEquals(
         VALUE_NFD.getBytes(UTF8),
-        IOUtils.toByteArray(reqCaptor.getValue().getPart(NAME_NFD).getInputStream()));
+        reqCaptor.getValue().getPart(NAME_NFD).getInputStream().readAllBytes());
   }
 
   //
@@ -124,14 +124,16 @@ class NfcConverterTest {
     assertEquals(VALUE_NFD, reqCaptor.getValue().getParameter(NAME_NFD));
     assertEquals(VALUE_NFD, reqCaptor.getValue().getHeader(NAME_NFD));
     assertEquals(VALUE_NFD, reqCaptor.getValue().getCookies()[0].getValue());
-    assertEquals(VALUE_NFD, IOUtils.toString(reqCaptor.getValue().getReader()));
+    var readerOutput = new StringWriter();
+    reqCaptor.getValue().getReader().transferTo(readerOutput);
+    assertEquals(VALUE_NFD, readerOutput.toString());
 
     //
     // Prüfen, das Multipart-Requests nicht angefasst werden.
     //
     assertArrayEquals(
         VALUE_NFD.getBytes(UTF8),
-        IOUtils.toByteArray(reqCaptor.getValue().getPart(NAME_NFD).getInputStream()));
+        reqCaptor.getValue().getPart(NAME_NFD).getInputStream().readAllBytes());
   }
 
   private void mockRequest(final String contentType) throws IOException, ServletException {
@@ -140,17 +142,17 @@ class NfcConverterTest {
 
     Map<String, String[]> baseMapParams = new HashMap<>();
     baseMapParams.put(NAME_NFD, new String[] {VALUE_NFD, VALUE2_NFD});
-    final Map<String, String[]> params = UnmodifiableMap.unmodifiableMap(baseMapParams);
+    final Map<String, String[]> params = Collections.unmodifiableMap(baseMapParams);
     Mockito.when(req.getParameter(NAME_NFD)).thenReturn(params.get(NAME_NFD)[0]);
     Mockito.when(req.getParameterMap()).thenReturn(params);
     Map<String, String> baseMapHeaders = new HashMap<>();
     baseMapHeaders.put(NAME_NFD, VALUE_NFD);
-    final Map<String, String> headers = UnmodifiableMap.unmodifiableMap(baseMapHeaders);
+    final Map<String, String> headers = Collections.unmodifiableMap(baseMapHeaders);
     Mockito.when(req.getHeaderNames()).thenReturn(Collections.enumeration(headers.keySet()));
     Mockito.when(req.getHeader(NAME_NFD)).thenReturn(headers.get(NAME_NFD));
     List<String> baseListvalues = new ArrayList<>();
     baseListvalues.add(VALUE_NFD);
-    final UnmodifiableList<String> values = new UnmodifiableList<>(baseListvalues);
+    final List<String> values = Collections.unmodifiableList(baseListvalues);
     Mockito.when(req.getHeaders(NAME_NFD)).thenReturn(Collections.enumeration(values));
     Mockito.when(req.getCookies()).thenReturn(mockCookies());
 
@@ -174,7 +176,7 @@ class NfcConverterTest {
         .thenReturn(new ByteArrayInputStream(VALUE_NFD.getBytes(UTF8)));
     List<Part> baseListParts = new ArrayList<>();
     baseListParts.add(part);
-    final UnmodifiableList<Part> parts = new UnmodifiableList<>(baseListParts);
+    final List<Part> parts = Collections.unmodifiableList(baseListParts);
     return parts;
   }
 }

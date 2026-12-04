@@ -1,6 +1,5 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.wahlen;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.TestConstants;
@@ -18,7 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 import lombok.val;
-import org.apache.commons.lang3.ArrayUtils;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -29,15 +27,16 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
+import org.wiremock.spring.EnableWireMock;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(classes = MicroServiceApplication.class)
 @ActiveProfiles(TestConstants.SPRING_TEST_PROFILE)
-@AutoConfigureWireMock
+@EnableWireMock
 public class WahlenServiceSecurityTest {
 
   @Autowired WahlenService wahlenService;
@@ -87,10 +86,11 @@ public class WahlenServiceSecurityTest {
       val eaiWahlen = createWahlModels();
 
       SecurityUtils.runWith(
-          ArrayUtils.addAll(
-              argumentsAccessor.get(0, String[].class),
-              Authorities.REPOSITORY_READ_WAHLTAG,
-              Authorities.REPOSITORY_WRITE_WAHLTAG));
+          Stream.concat(
+                  java.util.Arrays.stream(argumentsAccessor.get(0, String[].class)),
+                  Stream.of(
+                      Authorities.REPOSITORY_READ_WAHLTAG, Authorities.REPOSITORY_WRITE_WAHLTAG))
+              .toArray(String[]::new));
       WireMock.stubFor(
           WireMock.get(
                   "/wahldaten/wahlen?forDate="
@@ -143,11 +143,10 @@ public class WahlenServiceSecurityTest {
       val mockedListOfEntities = createWahlEntities();
       wahlRepository.saveAll(mockedListOfEntities);
 
-      SecurityUtils.runWith(ArrayUtils.addAll(argumentsAccessor.get(0, String[].class)));
-      Assertions.assertThatThrownBy(
-              () ->
-                  wahlenService.getExistingWahlenOrderedByReihenfolge(
-                      searchingForWahltag.getWahltagID()))
+      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
+      Assertions.assertThatThrownBy(() ->
+              wahlenService.getExistingWahlenOrderedByReihenfolge(
+                  searchingForWahltag.getWahltagID()))
           .isInstanceOf(AccessDeniedException.class);
     }
 
@@ -213,7 +212,7 @@ public class WahlenServiceSecurityTest {
     void should_throwTechnischeWlsException_when_repoAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) {
       SecurityUtils.runWith(
-          ArrayUtils.add(
+          org.springframework.util.ObjectUtils.addObjectToArray(
               argumentsAccessor.get(0, String[].class), Authorities.SERVICE_RESET_WAHLEN));
       Assertions.assertThatThrownBy(() -> wahlenService.resetWahlen())
           .isInstanceOf(TechnischeWlsException.class);

@@ -45,44 +45,39 @@ public class BasisdatenValidator {
       forEveryBasistrutkturdatenCorespondingAtLeastOneWahlOneWahlbezirkAndOneStimmzettelgebiet(
           BasisdatenModel basisdatenModel) {
     return basisdatenModel.basisstrukturdaten().stream()
-        .allMatch(
-            (bsd) ->
-                basisdatenModel.wahlen().stream()
-                        .anyMatch(wahl -> wahl.wahlID().equals(bsd.wahlID()))
-                    && basisdatenModel.wahlbezirke().stream()
-                        .anyMatch(wbz -> wbz.wahlbezirkID().equals(bsd.wahlbezirkID()))
-                    && basisdatenModel.stimmzettelgebiete().stream()
-                        .anyMatch(szg -> szg.identifikator().equals(bsd.stimmzettelgebietID())));
+        .allMatch(bsd ->
+            basisdatenModel.wahlen().stream().anyMatch(wahl -> wahl.wahlID().equals(bsd.wahlID()))
+                && basisdatenModel.wahlbezirke().stream()
+                    .anyMatch(wbz -> wbz.wahlbezirkID().equals(bsd.wahlbezirkID()))
+                && basisdatenModel.stimmzettelgebiete().stream()
+                    .anyMatch(szg -> szg.identifikator().equals(bsd.stimmzettelgebietID())));
   }
 
   private boolean forEveryWahlCorespondingAtLeastOneBasistrutkturdatenAndOneWahlbezirk(
       BasisdatenModel basisdatenModel) {
     return basisdatenModel.wahlen().stream()
-        .allMatch(
-            (wahl) ->
-                basisdatenModel.basisstrukturdaten().stream()
-                        .anyMatch(bsd -> bsd.wahlID().equals(wahl.wahlID()))
-                    && basisdatenModel.wahlbezirke().stream()
-                        .anyMatch(wbz -> wbz.wahlID().equals(wahl.wahlID())));
+        .allMatch(wahl ->
+            basisdatenModel.basisstrukturdaten().stream()
+                    .anyMatch(bsd -> bsd.wahlID().equals(wahl.wahlID()))
+                && basisdatenModel.wahlbezirke().stream()
+                    .anyMatch(wbz -> wbz.wahlID().equals(wahl.wahlID())));
   }
 
   private boolean forEveryWahlbezirkCorespondingAtLeastOneBasistrutkturdatenAndOneWahl(
       BasisdatenModel basisdatenModel) {
     return basisdatenModel.wahlbezirke().stream()
-        .allMatch(
-            (wbz) ->
-                basisdatenModel.basisstrukturdaten().stream()
-                        .anyMatch(bsd -> bsd.wahlbezirkID().equals(wbz.wahlbezirkID()))
-                    && basisdatenModel.wahlen().stream()
-                        .anyMatch(w -> w.wahlID().equals(wbz.wahlID())));
+        .allMatch(wbz ->
+            basisdatenModel.basisstrukturdaten().stream()
+                    .anyMatch(bsd -> bsd.wahlbezirkID().equals(wbz.wahlbezirkID()))
+                && basisdatenModel.wahlen().stream()
+                    .anyMatch(w -> w.wahlID().equals(wbz.wahlID())));
   }
 
   private boolean forEveryStimmzettelgebietCorespondingAtLeastOneBasistrutkturdaten(
       BasisdatenModel basisdatenModel) {
     return basisdatenModel.stimmzettelgebiete().stream()
-        .allMatch(
-            (szg) ->
-                basisdatenModel.basisstrukturdaten().stream()
-                    .anyMatch((bsd) -> bsd.stimmzettelgebietID().equals(szg.identifikator())));
+        .allMatch(szg ->
+            basisdatenModel.basisstrukturdaten().stream()
+                .anyMatch(bsd -> bsd.stimmzettelgebietID().equals(szg.identifikator())));
   }
 }

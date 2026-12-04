@@ -1,7 +1,5 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.wahltermindaten;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.TestConstants;
@@ -30,7 +28,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 import lombok.val;
-import org.apache.commons.lang3.ArrayUtils;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,7 +39,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -51,6 +47,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
+import org.wiremock.spring.EnableWireMock;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(
     classes = {
@@ -58,7 +57,7 @@ import org.springframework.test.context.ActiveProfiles;
       WahltermindatenServiceSecurityTest.TestConfiguration.class
     })
 @ActiveProfiles({TestConstants.SPRING_TEST_PROFILE})
-@AutoConfigureWireMock
+@EnableWireMock
 public class WahltermindatenServiceSecurityTest {
 
   @Configuration
@@ -115,9 +114,13 @@ public class WahltermindatenServiceSecurityTest {
     @Test
     void should_throwNoException_when_allRequiredAuthoritiesArePresent() throws Exception {
       SecurityUtils.runWith(
-          ArrayUtils.addAll(
-              Authorities.ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_CATCHED_ON_MISSING,
-              Authorities.ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_NOT_CATCHED_ON_MISSING));
+          Stream.concat(
+                  java.util.Arrays.stream(
+                      Authorities.ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_CATCHED_ON_MISSING),
+                  java.util.Arrays.stream(
+                      Authorities
+                          .ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_NOT_CATCHED_ON_MISSING))
+              .toArray(String[]::new));
 
       val wahltagID = "wahltagID";
       val stimmzettelgebietID = "sgzID";
@@ -143,9 +146,11 @@ public class WahltermindatenServiceSecurityTest {
     void should_throwAccessDeniedException_when_oneRequiredAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) throws Exception {
       SecurityUtils.runWith(
-          ArrayUtils.addAll(
-              Authorities.ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_CATCHED_ON_MISSING,
-              argumentsAccessor.get(0, String[].class)));
+          Stream.concat(
+                  java.util.Arrays.stream(
+                      Authorities.ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_CATCHED_ON_MISSING),
+                  java.util.Arrays.stream(argumentsAccessor.get(0, String[].class)))
+              .toArray(String[]::new));
 
       val wahltagID = "wahltagID";
       val wahlID = "wahlID";
@@ -166,9 +171,12 @@ public class WahltermindatenServiceSecurityTest {
     void should_notThrowAccessDeniedException_when_oneRequiredAuthorityIsMissingThatGotCatched(
         final ArgumentsAccessor argumentsAccessor) throws Exception {
       SecurityUtils.runWith(
-          ArrayUtils.addAll(
-              Authorities.ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_NOT_CATCHED_ON_MISSING,
-              argumentsAccessor.get(0, String[].class)));
+          Stream.concat(
+                  java.util.Arrays.stream(
+                      Authorities
+                          .ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_NOT_CATCHED_ON_MISSING),
+                  java.util.Arrays.stream(argumentsAccessor.get(0, String[].class)))
+              .toArray(String[]::new));
 
       val wahltagID = "wahltagID";
       val wahlID = "wahlID";
@@ -219,9 +227,11 @@ public class WahltermindatenServiceSecurityTest {
     void should_throwAccessDeniedException_when_oneRequiredAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) throws Exception {
       SecurityUtils.runWith(
-          ArrayUtils.addAll(
-              Authorities.ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_CATCHED_ON_MISSING,
-              argumentsAccessor.get(0, String[].class)));
+          Stream.concat(
+                  java.util.Arrays.stream(
+                      Authorities.ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_CATCHED_ON_MISSING),
+                  java.util.Arrays.stream(argumentsAccessor.get(0, String[].class)))
+              .toArray(String[]::new));
 
       val wahltagID = "wahltagID";
       val wahlID = "wahlID";
@@ -243,8 +253,7 @@ public class WahltermindatenServiceSecurityTest {
     }
   }
 
-  private void setupWireMockForWahltagClient(final String wahltagID)
-      throws JsonProcessingException {
+  private void setupWireMockForWahltagClient(final String wahltagID) throws JacksonException {
     val wahltagClientResponse =
         Set.of(new WahltagDTO().identifikator(wahltagID).tag(LocalDate.now()).nummer("0"));
     WireMock.stubFor(
@@ -258,7 +267,7 @@ public class WahltermindatenServiceSecurityTest {
 
   private void setupWireMockForWahldatenClient(
       final String wahlID, final String wahlbezirkID, final String stimmzettelgebietID)
-      throws JsonProcessingException {
+      throws JacksonException {
     val wahltagDate = LocalDate.now();
     val wahlclientResponse =
         new BasisdatenDTO()
@@ -304,7 +313,7 @@ public class WahltermindatenServiceSecurityTest {
 
   private void setupWireMockForWahlvorschlaege(
       final String wahlID, final String wahlbezirkID, final String stimmzettelgebietID)
-      throws JsonProcessingException {
+      throws JacksonException {
     val wahlvorschlaege =
         new WahlvorschlaegeDTO()
             .wahlID(wahlID)
@@ -331,7 +340,7 @@ public class WahltermindatenServiceSecurityTest {
   }
 
   private void setupWireMockForReferendumvorlagen(final String stimmzettelgebietID)
-      throws JsonProcessingException {
+      throws JacksonException {
     val referendumvorlagen =
         new ReferendumvorlagenDTO()
             .stimmzettelgebietID(stimmzettelgebietID)

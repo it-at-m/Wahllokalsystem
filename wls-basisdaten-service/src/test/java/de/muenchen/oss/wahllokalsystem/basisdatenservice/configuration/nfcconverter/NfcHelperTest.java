@@ -9,11 +9,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 class NfcHelperTest {
 
@@ -108,18 +111,30 @@ class NfcHelperTest {
     final Cookie[] nfdCookies = Collections.nCopies(3, createNfdCookie()).toArray(new Cookie[3]);
     final Cookie[] nfcCookies = NfcHelper.nfcConverter(nfdCookies);
     Arrays.asList(nfcCookies)
-        .forEach(
-            nfcCookie -> {
-              assertEquals(NfcConverterTest.TOKEN, nfcCookie.getName());
-              assertEquals(Arrays.toString(NFC_OUTPUT_EXPECTED), nfcCookie.getValue());
-              assertEquals(THIRD_NFC, nfcCookie.getDomain());
-              assertEquals(THIRD_NFC, nfcCookie.getPath());
-            });
+        .forEach(nfcCookie -> {
+          assertEquals(NfcConverterTest.TOKEN, nfcCookie.getName());
+          assertEquals(Arrays.toString(NFC_OUTPUT_EXPECTED), nfcCookie.getValue());
+          assertEquals(THIRD_NFC, nfcCookie.getDomain());
+          assertEquals(THIRD_NFC, nfcCookie.getPath());
+        });
   }
 
   @Test
   void should_returnNull_when_nfcConverterIsGivenCookieArrayWithNull() {
     assertNull(NfcHelper.nfcConverter((Cookie[]) null));
+  }
+
+  @Test
+  void should_normalizeHeadersAndIgnoreCase_when_givenRequestHeaders() {
+    HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
+    Mockito.when(request.getHeaderNames()).thenReturn(Collections.enumeration(List.of("X-Test")));
+    Mockito.when(request.getHeaders("X-Test"))
+        .thenReturn(Collections.enumeration(List.of(FIRST_NFD, SECOND_NFD)));
+
+    var headers = NfcHelper.nfcConverterForHeadersFromOriginalRequest(request);
+
+    assertEquals(List.of(FIRST_NFC, SECOND_NFC), headers.get("x-test"));
+    assertEquals(List.of(FIRST_NFC, SECOND_NFC), headers.get("X-TEST"));
   }
 
   private static Cookie createNfdCookie() {

@@ -3,7 +3,7 @@ spring:
   datasource:
     username: sa
     password:
-    url: jdbc:h2:mem:wls-basisdaten-service
+    url: jdbc:h2:mem:wls-basisdaten-service;MODE=LEGACY
   flyway:
     enabled: true
   jpa:

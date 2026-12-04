@@ -41,11 +41,10 @@ public class NachlieferungsbezirkeRepositoryTest {
     val result = repository.findByWahltagIdUndWahlbezirkId_WahltagID(wahltagID);
 
     Assertions.assertThat(result.size()).isEqualTo(2);
-    result.forEach(
-        nachlieferungsbezirk -> {
-          Assertions.assertThat(nachlieferungsbezirk.getWahltagIdUndWahlbezirkId().getWahltagID())
-              .isEqualTo(wahltagID);
-        });
+    result.forEach(nachlieferungsbezirk -> {
+      Assertions.assertThat(nachlieferungsbezirk.getWahltagIdUndWahlbezirkId().getWahltagID())
+          .isEqualTo(wahltagID);
+    });
   }
 
   @Test

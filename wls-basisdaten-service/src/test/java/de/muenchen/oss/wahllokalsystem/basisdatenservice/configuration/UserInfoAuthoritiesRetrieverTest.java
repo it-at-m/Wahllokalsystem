@@ -12,22 +12,26 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.web.client.RestTemplateBuilder;
-import org.springframework.boot.web.client.RestTemplateCustomizer;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 @ExtendWith(MockitoExtension.class)
 class UserInfoAuthoritiesRetrieverTest {
 
   private static final String RESPONSEBODY_MAP_KEY_CLAIM_AUTHORITIES = "authorities";
 
-  @Mock RestTemplate restTemplate;
+  @Mock RestClient restClient;
+
+  @Mock RestClient.RequestHeadersUriSpec requestUriSpec;
+
+  @Mock RestClient.RequestHeadersSpec requestHeadersSpec;
+
+  @Mock RestClient.ResponseSpec responseSpec;
+
+  @Mock RestClient.Builder restClientBuilder;
 
   @Mock ResponseEntity<Map> responseEntity;
 
@@ -39,15 +43,14 @@ class UserInfoAuthoritiesRetrieverTest {
 
   @BeforeEach
   void setup() {
-    val restTemplateBuilder =
-        new RestTemplateBuilder(new RestTemplateCustomizer[0]) {
-          @Override
-          public RestTemplate build() {
-            return restTemplate;
-          }
-        };
-
-    unitUnderTest = new UserInfoAuthoritiesRetriever(userInfoUri, restTemplateBuilder);
+    Mockito.when(restClientBuilder.build()).thenReturn(restClient);
+    Mockito.when(restClient.get()).thenReturn(requestUriSpec);
+    Mockito.when(requestUriSpec.uri(userInfoUri)).thenReturn(requestHeadersSpec);
+    Mockito.when(
+            requestHeadersSpec.header(Mockito.eq(HttpHeaders.AUTHORIZATION), Mockito.anyString()))
+        .thenReturn(requestHeadersSpec);
+    Mockito.when(requestHeadersSpec.retrieve()).thenReturn(responseSpec);
+    unitUnderTest = new UserInfoAuthoritiesRetriever(userInfoUri, restClientBuilder);
   }
 
   @Nested
@@ -56,10 +59,6 @@ class UserInfoAuthoritiesRetrieverTest {
     @Test
     void should_buildAuthoritiesFromTemplateResponse_when_givenCollectionOfAuthorities() {
       val jwtTokenValue = "myTokenValue";
-
-      val expectedRequestHeaders = new HttpHeaders();
-      expectedRequestHeaders.set(HttpHeaders.AUTHORIZATION, "Bearer " + jwtTokenValue);
-      val expectedRequestEntity = new HttpEntity<>(expectedRequestHeaders);
 
       val authority1 = "auth1";
       val authority2 = "auth2";
@@ -71,9 +70,7 @@ class UserInfoAuthoritiesRetrieverTest {
 
       Mockito.when(jwt.getSubject()).thenReturn("subject");
       Mockito.when(jwt.getTokenValue()).thenReturn(jwtTokenValue);
-      Mockito.when(
-              restTemplate.exchange(userInfoUri, HttpMethod.GET, expectedRequestEntity, Map.class))
-          .thenReturn(responseEntity);
+      Mockito.when(responseSpec.toEntity(Map.class)).thenReturn(responseEntity);
       Mockito.when(responseEntity.getBody()).thenReturn(responseEntityBody);
 
       val expectedAuthorities =
@@ -92,10 +89,6 @@ class UserInfoAuthoritiesRetrieverTest {
     void should_buildAuthoritiesFromTemplateResponse_when_givenArrayAsAuthorities() {
       val jwtTokenValue = "myTokenValue";
 
-      val expectedRequestHeaders = new HttpHeaders();
-      expectedRequestHeaders.set(HttpHeaders.AUTHORIZATION, "Bearer " + jwtTokenValue);
-      val expectedRequestEntity = new HttpEntity<>(expectedRequestHeaders);
-
       val authority1 = "auth1";
       val authority2 = "auth2";
       val authority3 = "auth3";
@@ -106,9 +99,7 @@ class UserInfoAuthoritiesRetrieverTest {
 
       Mockito.when(jwt.getSubject()).thenReturn("subject");
       Mockito.when(jwt.getTokenValue()).thenReturn(jwtTokenValue);
-      Mockito.when(
-              restTemplate.exchange(userInfoUri, HttpMethod.GET, expectedRequestEntity, Map.class))
-          .thenReturn(responseEntity);
+      Mockito.when(responseSpec.toEntity(Map.class)).thenReturn(responseEntity);
       Mockito.when(responseEntity.getBody()).thenReturn(responseEntityBody);
 
       val expctedAuthorities =
@@ -128,10 +119,6 @@ class UserInfoAuthoritiesRetrieverTest {
         should_buildAuthoritiesFromTemplateResponse_when_givenUnhandledDataStructureAsAuthorities() {
       val jwtTokenValue = "myTokenValue";
 
-      val expectedRequestHeaders = new HttpHeaders();
-      expectedRequestHeaders.set(HttpHeaders.AUTHORIZATION, "Bearer " + jwtTokenValue);
-      val expectedRequestEntity = new HttpEntity<>(expectedRequestHeaders);
-
       val claimAuthorityValues = "list;of;claims;as;CSV;that;is;not;supported";
 
       val responseEntityBody = new HashMap<String, Object>();
@@ -139,9 +126,7 @@ class UserInfoAuthoritiesRetrieverTest {
 
       Mockito.when(jwt.getSubject()).thenReturn("subject");
       Mockito.when(jwt.getTokenValue()).thenReturn(jwtTokenValue);
-      Mockito.when(
-              restTemplate.exchange(userInfoUri, HttpMethod.GET, expectedRequestEntity, Map.class))
-          .thenReturn(responseEntity);
+      Mockito.when(responseSpec.toEntity(Map.class)).thenReturn(responseEntity);
       Mockito.when(responseEntity.getBody()).thenReturn(responseEntityBody);
 
       val authorities = unitUnderTest.loadAuthorities(jwt);
@@ -153,17 +138,11 @@ class UserInfoAuthoritiesRetrieverTest {
     void should_buildAuthoritiesFromTemplateResponse_when_withoutAuthoritiesClaim() {
       val jwtTokenValue = "myTokenValue";
 
-      val expectedRequestHeaders = new HttpHeaders();
-      expectedRequestHeaders.set(HttpHeaders.AUTHORIZATION, "Bearer " + jwtTokenValue);
-      val expectedRequestEntity = new HttpEntity<>(expectedRequestHeaders);
-
       val responseEntityBody = new HashMap<String, Object>();
 
       Mockito.when(jwt.getSubject()).thenReturn("subject");
       Mockito.when(jwt.getTokenValue()).thenReturn(jwtTokenValue);
-      Mockito.when(
-              restTemplate.exchange(userInfoUri, HttpMethod.GET, expectedRequestEntity, Map.class))
-          .thenReturn(responseEntity);
+      Mockito.when(responseSpec.toEntity(Map.class)).thenReturn(responseEntity);
       Mockito.when(responseEntity.getBody()).thenReturn(responseEntityBody);
 
       val authorities = unitUnderTest.loadAuthorities(jwt);
@@ -175,15 +154,9 @@ class UserInfoAuthoritiesRetrieverTest {
     void should_returnNoAuthorities_when_errorDuringTemplate() {
       val jwtTokenValue = "myTokenValue";
 
-      val expectedRequestHeaders = new HttpHeaders();
-      expectedRequestHeaders.set(HttpHeaders.AUTHORIZATION, "Bearer " + jwtTokenValue);
-      val expectedRequestEntity = new HttpEntity<>(expectedRequestHeaders);
-
       Mockito.when(jwt.getSubject()).thenReturn("subject");
       Mockito.when(jwt.getTokenValue()).thenReturn(jwtTokenValue);
-      Mockito.when(
-              restTemplate.exchange(userInfoUri, HttpMethod.GET, expectedRequestEntity, Map.class))
-          .thenThrow(new RuntimeException("sth happend"));
+      Mockito.when(responseSpec.toEntity(Map.class)).thenThrow(new RuntimeException("sth happend"));
 
       val authorities = unitUnderTest.loadAuthorities(jwt);
 
@@ -196,10 +169,6 @@ class UserInfoAuthoritiesRetrieverTest {
       val jwtTokenValue = "myTokenValue";
       val jwtForCachMethodCall = Mockito.mock(Jwt.class);
 
-      val expectedRequestHeaders = new HttpHeaders();
-      expectedRequestHeaders.set(HttpHeaders.AUTHORIZATION, "Bearer " + jwtTokenValue);
-      val expectedRequestEntity = new HttpEntity<>(expectedRequestHeaders);
-
       val authority1 = "auth1";
       val authority2 = "auth2";
       val authority3 = "auth3";
@@ -211,9 +180,7 @@ class UserInfoAuthoritiesRetrieverTest {
       Mockito.when(jwt.getSubject()).thenReturn(jwtSubject);
       Mockito.when(jwtForCachMethodCall.getSubject()).thenReturn(jwtSubject);
       Mockito.when(jwt.getTokenValue()).thenReturn(jwtTokenValue);
-      Mockito.when(
-              restTemplate.exchange(userInfoUri, HttpMethod.GET, expectedRequestEntity, Map.class))
-          .thenReturn(responseEntity);
+      Mockito.when(responseSpec.toEntity(Map.class)).thenReturn(responseEntity);
       Mockito.when(responseEntity.getBody()).thenReturn(responseEntityBody);
 
       val expectedAuthorities =
@@ -230,8 +197,9 @@ class UserInfoAuthoritiesRetrieverTest {
       Assertions.assertThat(authorities).containsAll(expectedAuthorities);
       Assertions.assertThat(authoritiesThatShouldComeFromCache).isSameAs(authorities);
 
-      Mockito.verify(restTemplate, Mockito.times(1))
-          .exchange(userInfoUri, HttpMethod.GET, expectedRequestEntity, Map.class);
+      Mockito.verify(requestHeadersSpec)
+          .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtTokenValue);
+      Mockito.verify(restClient, Mockito.times(1)).get();
     }
   }
 }

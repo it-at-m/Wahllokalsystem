@@ -29,10 +29,16 @@ class WahlvorschlaegeValidatorTest {
     @Test
     void should_notThrowException_when_givenValidIDs() {
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
-                      new BezirkUndWahlID("wahlID", "wahlbezirkID")));
+          .isThrownBy(() ->
+              unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
+                  new BezirkUndWahlID("wahlID", "wahlbezirkID")));
+    }
+
+    @Test
+    void should_notThrowException_when_idsContainOnlyWhitespace() {
+      Assertions.assertThatNoException()
+          .isThrownBy(() ->
+              unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(new BezirkUndWahlID(" ", "\t")));
     }
 
     @Test
@@ -53,10 +59,9 @@ class WahlvorschlaegeValidatorTest {
                   ExceptionConstants.SUCHKRITERIEN_UNVOLLSTAENDIG))
           .thenReturn(mockedFachlicheWlsException);
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
-                      new BezirkUndWahlID(null, "wahlbezirkID")))
+          .isThrownBy(() ->
+              unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
+                  new BezirkUndWahlID(null, "wahlbezirkID")))
           .isSameAs(mockedFachlicheWlsException);
     }
 
@@ -67,10 +72,9 @@ class WahlvorschlaegeValidatorTest {
                   ExceptionConstants.SUCHKRITERIEN_UNVOLLSTAENDIG))
           .thenReturn(mockedFachlicheWlsException);
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
-                      new BezirkUndWahlID("", "wahlbezirkID")))
+          .isThrownBy(() ->
+              unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
+                  new BezirkUndWahlID("", "wahlbezirkID")))
           .isSameAs(mockedFachlicheWlsException);
     }
 
@@ -81,10 +85,8 @@ class WahlvorschlaegeValidatorTest {
                   ExceptionConstants.SUCHKRITERIEN_UNVOLLSTAENDIG))
           .thenReturn(mockedFachlicheWlsException);
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
-                      new BezirkUndWahlID("wahlID", null)))
+          .isThrownBy(() ->
+              unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(new BezirkUndWahlID("wahlID", null)))
           .isSameAs(mockedFachlicheWlsException);
     }
 
@@ -95,10 +97,8 @@ class WahlvorschlaegeValidatorTest {
                   ExceptionConstants.SUCHKRITERIEN_UNVOLLSTAENDIG))
           .thenReturn(mockedFachlicheWlsException);
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
-                      new BezirkUndWahlID("wahlID", "")))
+          .isThrownBy(() ->
+              unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(new BezirkUndWahlID("wahlID", "")))
           .isSameAs(mockedFachlicheWlsException);
     }
   }

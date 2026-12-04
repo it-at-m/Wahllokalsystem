@@ -1,6 +1,5 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.referendumvorlagen;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.TestConstants;
@@ -15,7 +14,6 @@ import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.Set;
 import java.util.stream.Stream;
 import lombok.val;
-import org.apache.commons.lang3.ArrayUtils;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
@@ -27,15 +25,16 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.wiremock.spring.EnableWireMock;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(classes = MicroServiceApplication.class)
 @ActiveProfiles(TestConstants.SPRING_TEST_PROFILE)
-@AutoConfigureWireMock
+@EnableWireMock
 public class ReferendumvorlagenServiceSecurityTest {
 
   @Autowired ReferendumvorlagenService referendumvorlagenService;
@@ -80,10 +79,9 @@ public class ReferendumvorlagenServiceSecurityTest {
                       .withBody(objectMapper.writeValueAsBytes(eaiReferendumvorschlage))));
 
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  referendumvorlagenService.getReferendumvorlagen(
-                      new ReferendumvorlagenReferenceModel(wahlID, wahlbezirkID)));
+          .isThrownBy(() ->
+              referendumvorlagenService.getReferendumvorlagen(
+                  new ReferendumvorlagenReferenceModel(wahlID, wahlbezirkID)));
       // we have to check is data is stores because access denied exceptions are caught too
       SecurityUtils.runWith(Authorities.REPOSITORY_READ_REFERENDUMVORLAGEN);
       Assertions.assertThat(referendumvorlagenRepository.count()).isEqualTo(1);
@@ -102,10 +100,9 @@ public class ReferendumvorlagenServiceSecurityTest {
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  referendumvorlagenService.getReferendumvorlagen(
-                      new ReferendumvorlagenReferenceModel(wahlID, wahlbezirkID)))
+      Assertions.assertThatThrownBy(() ->
+              referendumvorlagenService.getReferendumvorlagen(
+                  new ReferendumvorlagenReferenceModel(wahlID, wahlbezirkID)))
           .isInstanceOf(AccessDeniedException.class);
       // we have to check is data is stores because access denied exceptions are caught too
       SecurityUtils.runWith(Authorities.REPOSITORY_READ_REFERENDUMVORLAGEN);
@@ -133,10 +130,9 @@ public class ReferendumvorlagenServiceSecurityTest {
                       .withStatus(HttpStatus.OK.value())
                       .withBody(objectMapper.writeValueAsBytes(eaiReferendumvorschlage))));
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  referendumvorlagenService.getReferendumvorlagen(
-                      new ReferendumvorlagenReferenceModel(wahlID, wahlbezirkID)))
+      Assertions.assertThatThrownBy(() ->
+              referendumvorlagenService.getReferendumvorlagen(
+                  new ReferendumvorlagenReferenceModel(wahlID, wahlbezirkID)))
           .isInstanceOf(AccessDeniedException.class);
       // we have to check is data is stores because access denied exceptions are caught too
       SecurityUtils.runWith(Authorities.REPOSITORY_READ_REFERENDUMVORLAGEN);
@@ -150,18 +146,18 @@ public class ReferendumvorlagenServiceSecurityTest {
           .thenReturn(false);
       SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_REFERENDUMVORLAGEN);
       Assertions.assertThatExceptionOfType(AccessDeniedException.class)
-          .isThrownBy(
-              () ->
-                  referendumvorlagenService.getReferendumvorlagen(
-                      new ReferendumvorlagenReferenceModel("wahlID", "wahlbezirkID")))
+          .isThrownBy(() ->
+              referendumvorlagenService.getReferendumvorlagen(
+                  new ReferendumvorlagenReferenceModel("wahlID", "wahlbezirkID")))
           .withMessageStartingWith("Access Denied");
     }
 
     private static Stream<Arguments> getMissingRepositoryAuthoritiesVariations() {
       val serviceAuthoritiesWithoutCaughtExceptionsOfMissingAuthorities =
-          ArrayUtils.removeElements(
-              Authorities.ALL_AUTHORITIES_GET_REFERENDUMVORLAGEN,
-              Authorities.REPOSITORY_WRITE_REFERENDUMVORLAGEN);
+          Stream.of(Authorities.ALL_AUTHORITIES_GET_REFERENDUMVORLAGEN)
+              .filter(
+                  authority -> !authority.equals(Authorities.REPOSITORY_WRITE_REFERENDUMVORLAGEN))
+              .toArray(String[]::new);
       return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
           serviceAuthoritiesWithoutCaughtExceptionsOfMissingAuthorities);
     }

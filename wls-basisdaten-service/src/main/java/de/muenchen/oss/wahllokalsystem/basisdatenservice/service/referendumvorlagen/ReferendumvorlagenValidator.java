@@ -3,8 +3,8 @@ package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.referendumvorl
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -15,8 +15,8 @@ public class ReferendumvorlagenValidator {
   public void validReferumvorlageReferenceModelOrThrow(
       final ReferendumvorlagenReferenceModel referendumvorlagenReferenceModel) {
     if (referendumvorlagenReferenceModel == null
-        || StringUtils.isEmpty(referendumvorlagenReferenceModel.wahlID())
-        || StringUtils.isEmpty(referendumvorlagenReferenceModel.wahlbezirkID())) {
+        || !StringUtils.hasLength(referendumvorlagenReferenceModel.wahlID())
+        || !StringUtils.hasLength(referendumvorlagenReferenceModel.wahlbezirkID())) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.GETREFERENDUMVORLAGEN_PARAMETER_UNVOLLSTAENDIG);
     }

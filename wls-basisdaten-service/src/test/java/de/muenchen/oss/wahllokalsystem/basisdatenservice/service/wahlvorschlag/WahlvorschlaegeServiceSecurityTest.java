@@ -1,6 +1,5 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.wahlvorschlag;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.TestConstants;
@@ -15,7 +14,6 @@ import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.Set;
 import java.util.stream.Stream;
 import lombok.val;
-import org.apache.commons.lang3.ArrayUtils;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
@@ -27,15 +25,16 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.wiremock.spring.EnableWireMock;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(classes = MicroServiceApplication.class)
 @ActiveProfiles(TestConstants.SPRING_TEST_PROFILE)
-@AutoConfigureWireMock
+@EnableWireMock
 public class WahlvorschlaegeServiceSecurityTest {
 
   @Autowired WahlvorschlaegeService wahlvorschlaegeService;
@@ -75,10 +74,8 @@ public class WahlvorschlaegeServiceSecurityTest {
                       .withBody(objectMapper.writeValueAsBytes(eaiWahlvorschlaege))));
 
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  wahlvorschlaegeService.getWahlvorschlaege(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID)));
+          .isThrownBy(() ->
+              wahlvorschlaegeService.getWahlvorschlaege(new BezirkUndWahlID(wahlID, wahlbezirkID)));
     }
 
     @ParameterizedTest(name = "{index} - {1} missing")
@@ -103,10 +100,8 @@ public class WahlvorschlaegeServiceSecurityTest {
                       .withBody(objectMapper.writeValueAsBytes(eaiWahlvorschlaege))));
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  wahlvorschlaegeService.getWahlvorschlaege(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID)))
+          .isThrownBy(() ->
+              wahlvorschlaegeService.getWahlvorschlaege(new BezirkUndWahlID(wahlID, wahlbezirkID)))
           .isInstanceOf(AccessDeniedException.class);
     }
 
@@ -124,9 +119,9 @@ public class WahlvorschlaegeServiceSecurityTest {
 
     private static Stream<Arguments> getMissingAuthoritiesVariations() {
       return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          ArrayUtils.removeElements(
-              Authorities.ALL_AUTHORITIES_GET_WAHLVORSCHLAEGE,
-              Authorities.REPOSITORY_WRITE_WAHLVORSCHLAEGE));
+          Stream.of(Authorities.ALL_AUTHORITIES_GET_WAHLVORSCHLAEGE)
+              .filter(authority -> !authority.equals(Authorities.REPOSITORY_WRITE_WAHLVORSCHLAEGE))
+              .toArray(String[]::new));
     }
 
     private WahlvorschlaegeDTO createClientWahlvorschlaegeDTO() {

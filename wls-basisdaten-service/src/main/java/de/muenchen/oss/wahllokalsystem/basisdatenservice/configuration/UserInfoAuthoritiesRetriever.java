@@ -13,18 +13,15 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.cache.Cache;
 import org.springframework.cache.Cache.ValueWrapper;
 import org.springframework.cache.caffeine.CaffeineCache;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.util.ObjectUtils;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 /**
  * Retriever, der einen OIDC /userinfo Endpoint aufruft (mit JWT Bearer Auth) und dort die
@@ -39,18 +36,18 @@ public class UserInfoAuthoritiesRetriever {
   private static final String CLAIM_AUTHORITIES = "authorities";
 
   private final String userInfoUri;
-  private final RestTemplate restTemplate;
+  private final RestClient restClient;
   private final Cache cache;
 
   /**
    * Erzeugt eine neue Instanz.
    *
    * @param userInfoUri userinfo Endpoint URI
-   * @param restTemplateBuilder ein {@link RestTemplateBuilder}
+   * @param restClientBuilder ein {@link RestClient.Builder}
    */
-  public UserInfoAuthoritiesRetriever(String userInfoUri, RestTemplateBuilder restTemplateBuilder) {
+  public UserInfoAuthoritiesRetriever(String userInfoUri, RestClient.Builder restClientBuilder) {
     this.userInfoUri = userInfoUri;
-    this.restTemplate = restTemplateBuilder.build();
+    this.restClient = restClientBuilder.build();
     this.cache =
         new CaffeineCache(
             NAME_AUTHENTICATION_CACHE,
@@ -79,15 +76,17 @@ public class UserInfoAuthoritiesRetriever {
     }
 
     log.debug("Fetching user-info for token subject: {}", jwt.getSubject());
-    final HttpHeaders headers = new HttpHeaders();
-    headers.set(HttpHeaders.AUTHORIZATION, "Bearer " + jwt.getTokenValue());
-    final HttpEntity<String> entity = new HttpEntity<>(headers);
-
     Collection<SimpleGrantedAuthority> authorities = new ArrayList<>();
     try {
       @SuppressWarnings("unchecked")
       Map<String, Object> map =
-          restTemplate.exchange(this.userInfoUri, HttpMethod.GET, entity, Map.class).getBody();
+          restClient
+              .get()
+              .uri(this.userInfoUri)
+              .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwt.getTokenValue())
+              .retrieve()
+              .toEntity(Map.class)
+              .getBody();
 
       log.debug("Response from user-info Endpoint: {}", map);
       if (map.containsKey(CLAIM_AUTHORITIES)) {

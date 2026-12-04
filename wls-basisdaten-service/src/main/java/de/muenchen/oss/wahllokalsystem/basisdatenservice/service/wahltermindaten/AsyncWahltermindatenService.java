@@ -50,22 +50,18 @@ public class AsyncWahltermindatenService {
 
     val currentAuthentication = SecurityContextHolder.getContext().getAuthentication();
     basisdaten.wahlen().parallelStream()
-        .filter(
-            wahl ->
-                !WahlartModel.VE.equals(wahl.wahlart()) && !WahlartModel.BEB.equals(wahl.wahlart()))
-        .forEach(
-            wahl ->
-                basisdaten.wahlbezirke().parallelStream()
-                    .forEach(
-                        wahlbezirk -> {
-                          if (wahl.wahlID().equals(wahlbezirk.wahlID())) {
-                            SecurityContextHolder.getContext()
-                                .setAuthentication(currentAuthentication);
-                            loadAndPersistWahlvorschlaege(
-                                wahl.wahlID(), wahlbezirk.wahlbezirkID(), wahlbezirk.nummer());
-                            SecurityContextHolder.getContext().setAuthentication(null);
-                          }
-                        }));
+        .filter(wahl ->
+            !WahlartModel.VE.equals(wahl.wahlart()) && !WahlartModel.BEB.equals(wahl.wahlart()))
+        .forEach(wahl ->
+            basisdaten.wahlbezirke().parallelStream()
+                .forEach(wahlbezirk -> {
+                  if (wahl.wahlID().equals(wahlbezirk.wahlID())) {
+                    SecurityContextHolder.getContext().setAuthentication(currentAuthentication);
+                    loadAndPersistWahlvorschlaege(
+                        wahl.wahlID(), wahlbezirk.wahlbezirkID(), wahlbezirk.nummer());
+                    SecurityContextHolder.getContext().setAuthentication(null);
+                  }
+                }));
   }
 
   private void loadAndPersistWahlvorschlaege(String wahlID, String wahlbezirk, String nummer) {
@@ -87,10 +83,8 @@ public class AsyncWahltermindatenService {
 
   private void initReferendumvorlagen(final BasisdatenModel basisdaten) {
     if (basisdaten.wahlen().stream()
-        .anyMatch(
-            wahl ->
-                WahlartModel.VE.equals(wahl.wahlart())
-                    || WahlartModel.BEB.equals(wahl.wahlart()))) {
+        .anyMatch(wahl ->
+            WahlartModel.VE.equals(wahl.wahlart()) || WahlartModel.BEB.equals(wahl.wahlart()))) {
       asyncProgress.setReferendumVorlagenTotal(
           basisdaten.wahlen().size() * basisdaten.wahlbezirke().size());
     }
@@ -98,22 +92,18 @@ public class AsyncWahltermindatenService {
     val currentAuthentication = SecurityContextHolder.getContext().getAuthentication();
 
     basisdaten.wahlen().parallelStream()
-        .filter(
-            wahl ->
-                WahlartModel.VE.equals(wahl.wahlart()) || WahlartModel.BEB.equals(wahl.wahlart()))
-        .forEach(
-            wahl ->
-                basisdaten.wahlbezirke().parallelStream()
-                    .forEach(
-                        wahlbezirk -> {
-                          if (wahl.wahlID().equals(wahlbezirk.wahlID())) {
-                            SecurityContextHolder.getContext()
-                                .setAuthentication(currentAuthentication);
-                            loadAndPersistReferendumvorlagen(
-                                wahl.wahlID(), wahlbezirk.wahlbezirkID(), wahlbezirk.nummer());
-                            SecurityContextHolder.getContext().setAuthentication(null);
-                          }
-                        }));
+        .filter(wahl ->
+            WahlartModel.VE.equals(wahl.wahlart()) || WahlartModel.BEB.equals(wahl.wahlart()))
+        .forEach(wahl ->
+            basisdaten.wahlbezirke().parallelStream()
+                .forEach(wahlbezirk -> {
+                  if (wahl.wahlID().equals(wahlbezirk.wahlID())) {
+                    SecurityContextHolder.getContext().setAuthentication(currentAuthentication);
+                    loadAndPersistReferendumvorlagen(
+                        wahl.wahlID(), wahlbezirk.wahlbezirkID(), wahlbezirk.nummer());
+                    SecurityContextHolder.getContext().setAuthentication(null);
+                  }
+                }));
   }
 
   private void loadAndPersistReferendumvorlagen(String wahlID, String wahlbezirk, String nummer) {

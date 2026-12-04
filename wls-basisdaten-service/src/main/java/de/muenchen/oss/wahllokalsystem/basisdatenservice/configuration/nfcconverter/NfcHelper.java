@@ -11,12 +11,13 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.map.CaseInsensitiveMap;
+import org.springframework.util.LinkedCaseInsensitiveMap;
 
 /**
  * Hilfsklasse für das NFC-Normalisieren
@@ -82,9 +83,8 @@ public class NfcHelper {
    */
   public static Map<String, String[]> nfcConverter(final Map<String, String[]> original) {
     final HashMap<String, String[]> nfcConverted = new HashMap<>(original.size());
-    original.forEach(
-        (nfdKey, nfdValueArray) ->
-            nfcConverted.put(nfcConverter(nfdKey), nfcConverter(nfdValueArray)));
+    original.forEach((nfdKey, nfdValueArray) ->
+        nfcConverted.put(nfcConverter(nfdKey), nfcConverter(nfdValueArray)));
     return nfcConverted;
   }
 
@@ -135,17 +135,16 @@ public class NfcHelper {
    */
   public static Map<String, List<String>> nfcConverterForHeadersFromOriginalRequest(
       final HttpServletRequest originalRequest) {
-    final Map<String, List<String>> converted = new CaseInsensitiveMap<>();
+    final Map<String, List<String>> converted = new LinkedCaseInsensitiveMap<>(Locale.ROOT);
     Collections.list(originalRequest.getHeaderNames())
-        .forEach(
-            nfdHeaderName -> {
-              final String nfcHeaderName = NfcHelper.nfcConverter(nfdHeaderName);
-              final List<String> nfcHeaderEntries =
-                  Collections.list(originalRequest.getHeaders(nfdHeaderName)).stream()
-                      .map(NfcHelper::nfcConverter)
-                      .collect(Collectors.toList());
-              converted.put(nfcHeaderName, nfcHeaderEntries);
-            });
+        .forEach(nfdHeaderName -> {
+          final String nfcHeaderName = NfcHelper.nfcConverter(nfdHeaderName);
+          final List<String> nfcHeaderEntries =
+              Collections.list(originalRequest.getHeaders(nfdHeaderName)).stream()
+                  .map(NfcHelper::nfcConverter)
+                  .collect(Collectors.toList());
+          converted.put(nfcHeaderName, nfcHeaderEntries);
+        });
     return converted;
   }
 }

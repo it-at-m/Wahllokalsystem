@@ -21,8 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.IteratorUtils;
-import org.apache.commons.io.IOUtils;
 
 /**
  * Wrapper für HttpServletRequest, der NFC-Konvertierung durchführt.
@@ -75,15 +73,13 @@ public class NfcRequest extends HttpServletRequestWrapper implements HttpServlet
   public Enumeration<String> getHeaders(final String name) {
     convert();
     final List<String> values = this.headers.get(NfcHelper.nfcConverter(name));
-    return (values == null)
-        ? Collections.emptyEnumeration()
-        : IteratorUtils.asEnumeration(values.iterator());
+    return (values == null) ? Collections.emptyEnumeration() : Collections.enumeration(values);
   }
 
   @Override
   public Enumeration<String> getHeaderNames() {
     convert();
-    return IteratorUtils.asEnumeration(this.headers.keySet().iterator());
+    return Collections.enumeration(this.headers.keySet());
   }
 
   @Override
@@ -160,7 +156,7 @@ public class NfcRequest extends HttpServletRequestWrapper implements HttpServlet
   @Override
   public Enumeration<String> getParameterNames() {
     convert();
-    return IteratorUtils.asEnumeration(this.params.keySet().iterator());
+    return Collections.enumeration(this.params.keySet());
   }
 
   @Override
@@ -198,7 +194,7 @@ public class NfcRequest extends HttpServletRequestWrapper implements HttpServlet
 
     String content = null;
     try (final InputStream is = getOriginalRequest().getInputStream()) {
-      content = new String(IOUtils.toByteArray(is), encoding);
+      content = new String(is.readAllBytes(), encoding);
     }
 
     log.debug("Converting InputStream data to NFC.");

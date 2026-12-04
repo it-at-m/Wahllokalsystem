@@ -47,19 +47,18 @@ class WahlvorschlaegeRepositoryTest {
       val wahlIDToDelete = "wahlID";
 
       val wahlvorschlaegeToKeep =
-          transactionTemplate.execute(
-              status -> {
-                wahlvorschlaegeRepository.save(
-                    createWahlvorschlaegeWithKandidatenWithBezirkAndWahlID(
-                        "wahlbezirk1", wahlIDToDelete));
-                wahlvorschlaegeRepository.save(
-                    createWahlvorschlaegeWithKandidatenWithBezirkAndWahlID(
-                        "wahlbezirk2", wahlIDToDelete));
+          transactionTemplate.execute(status -> {
+            wahlvorschlaegeRepository.save(
+                createWahlvorschlaegeWithKandidatenWithBezirkAndWahlID(
+                    "wahlbezirk1", wahlIDToDelete));
+            wahlvorschlaegeRepository.save(
+                createWahlvorschlaegeWithKandidatenWithBezirkAndWahlID(
+                    "wahlbezirk2", wahlIDToDelete));
 
-                return wahlvorschlaegeRepository.save(
-                    createWahlvorschlaegeWithKandidatenWithBezirkAndWahlID(
-                        "wahlbezirk1", "wahlIDToKeep"));
-              });
+            return wahlvorschlaegeRepository.save(
+                createWahlvorschlaegeWithKandidatenWithBezirkAndWahlID(
+                    "wahlbezirk1", "wahlIDToKeep"));
+          });
 
       wahlvorschlaegeRepository.deleteAllByBezirkUndWahlID_WahlID(wahlIDToDelete);
 
@@ -71,10 +70,9 @@ class WahlvorschlaegeRepositoryTest {
           .isEqualTo(wahlvorschlaegeToKeep.getWahlvorschlaege().size());
       wahlvorschlaegeToKeep
           .getWahlvorschlaege()
-          .forEach(
-              wahlvorschlag ->
-                  Assertions.assertThat(wahlvorschlagRepository.existsById(wahlvorschlag.getId()))
-                      .isTrue());
+          .forEach(wahlvorschlag ->
+              Assertions.assertThat(wahlvorschlagRepository.existsById(wahlvorschlag.getId()))
+                  .isTrue());
 
       val expectedCountKandidaten =
           wahlvorschlaegeToKeep.getWahlvorschlaege().stream()
@@ -84,9 +82,8 @@ class WahlvorschlaegeRepositoryTest {
       Assertions.assertThat(kandidatRepository.count()).isEqualTo(expectedCountKandidaten);
       wahlvorschlaegeToKeep.getWahlvorschlaege().stream()
           .flatMap(wahlvorschlag -> wahlvorschlag.getKandidaten().stream())
-          .forEach(
-              kandidat ->
-                  Assertions.assertThat(kandidatRepository.existsById(kandidat.getId())).isTrue());
+          .forEach(kandidat ->
+              Assertions.assertThat(kandidatRepository.existsById(kandidat.getId())).isTrue());
     }
 
     private Wahlvorschlaege createWahlvorschlaegeWithKandidatenWithBezirkAndWahlID(

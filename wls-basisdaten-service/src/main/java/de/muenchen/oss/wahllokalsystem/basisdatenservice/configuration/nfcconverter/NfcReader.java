@@ -7,8 +7,8 @@ package de.muenchen.oss.wahllokalsystem.basisdatenservice.configuration.nfcconve
 import java.io.CharArrayReader;
 import java.io.IOException;
 import java.io.Reader;
+import java.io.StringWriter;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.IOUtils;
 
 /**
  * Wrapper für Reader der eine NFC-Konvertierung durchführt.
@@ -43,7 +43,9 @@ public class NfcReader extends Reader {
 
     log.debug("Converting Reader data to NFC.");
     try {
-      final String nfdContent = IOUtils.toString(original);
+      final StringWriter writer = new StringWriter();
+      original.transferTo(writer);
+      final String nfdContent = writer.toString();
       final String nfcConvertedContent = NfcHelper.nfcConverter(nfdContent);
       converted = new CharArrayReader(nfcConvertedContent.toCharArray());
 

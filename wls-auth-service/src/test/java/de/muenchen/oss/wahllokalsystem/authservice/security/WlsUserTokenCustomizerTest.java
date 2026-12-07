@@ -103,7 +103,7 @@ class WlsUserTokenCustomizerTest {
     }
 
     @Test
-    void should_omitWahlbezirkArt_when_userHasNoWahlbezirkArt() {
+    void should_addNullWahlbezirkArt_when_userHasNoWahlbezirkArt() {
       val username = "username";
       val jwtContext =
           JwtEncodingContext.with(JwsHeader.with(MacAlgorithm.HS256), JwtClaimsSet.builder())
@@ -122,7 +122,9 @@ class WlsUserTokenCustomizerTest {
 
       jwtContext
           .getClaims()
-          .claims(claims -> Assertions.assertThat(claims).doesNotContainKey("wahlbezirksArt"));
+          .claims(
+              claims ->
+                  Assertions.assertThat(claims).contains(Assertions.entry("wahlbezirksArt", null)));
     }
 
     @Test

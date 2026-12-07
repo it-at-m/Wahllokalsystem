@@ -3,6 +3,8 @@ package de.muenchen.oss.wahllokalsystem.authservice.configuration;
 import static de.muenchen.oss.wahllokalsystem.authservice.TestConstants.SPRING_TEST_PROFILE;
 
 import de.muenchen.oss.wahllokalsystem.authservice.MicroServiceApplication;
+import de.muenchen.oss.wahllokalsystem.wls.common.openapi.SwaggerConfiguration;
+import de.muenchen.oss.wahllokalsystem.wls.common.swagger.SwaggerDefaultConfiguration;
 import lombok.Data;
 import lombok.val;
 import org.assertj.core.api.Assertions;
@@ -12,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.ApplicationContext;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -30,8 +33,17 @@ class SwaggerConfigurationTest {
 
   @Autowired ObjectMapper objectMapper;
 
+  @Autowired ApplicationContext applicationContext;
+
   @Value("${info.application.version}")
   String version;
+
+  @Test
+  void should_registerCommonSwaggerConfigurationsOnce_when_applicationStarts() {
+    Assertions.assertThat(applicationContext.getBeansOfType(SwaggerConfiguration.class)).hasSize(1);
+    Assertions.assertThat(applicationContext.getBeansOfType(SwaggerDefaultConfiguration.class))
+        .hasSize(1);
+  }
 
   @Test
   void should_returnVersion_when_setInApiDoc() throws Exception {

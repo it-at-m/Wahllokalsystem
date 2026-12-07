@@ -1,7 +1,6 @@
 package de.muenchen.oss.wahllokalsystem.authservice.configuration;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import de.muenchen.oss.wahllokalsystem.authservice.service.UserService;
 import java.time.Instant;
@@ -49,7 +48,7 @@ class JwtUserInfoAuthenticationConverterTest {
       Mockito.when(userService.getUserDetails(username)).thenReturn(mockedUserDetails);
 
       val result = unitUnderTest.convert(jwt);
-      assertNotNull(result);
+
       assertThat(result).isInstanceOf(JwtAuthenticationToken.class);
       assertThat(result.getPrincipal()).isSameAs(jwt);
       assertThat(result.getAuthorities()).isEqualTo(mockedUserAuthorities);

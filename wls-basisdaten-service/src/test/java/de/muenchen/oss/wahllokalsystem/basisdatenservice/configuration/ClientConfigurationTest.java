@@ -11,6 +11,7 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -85,7 +86,7 @@ class ClientConfigurationTest {
           .setAuthentication(new TestingAuthenticationToken("user", jwt));
       server
           .expect(requestTo("/test"))
-          .andExpect(header("Authorization", "Bearer test-token"))
+          .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer test-token"))
           .andRespond(withSuccess());
 
       client.get().uri("/test").retrieve().toBodilessEntity();

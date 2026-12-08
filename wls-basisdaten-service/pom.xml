@@ -133,6 +133,11 @@
             <artifactId>swagger</artifactId>
             <version>${wls.common.version}</version>
         </dependency>
+        <dependency>
+            <groupId>de.muenchen.oss.wahllokalsystem.wls-common</groupId>
+            <artifactId>web</artifactId>
+            <version>${wls.common.version}</version>
+        </dependency>
         <!-- Other -->
         <dependency>
             <groupId>org.apache.httpcomponents.client5</groupId>

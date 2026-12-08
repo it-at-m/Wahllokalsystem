@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
@@ -53,6 +54,18 @@ class UnicodeConfigurationTest {
   @Autowired WahltagRepository wahltagRepository;
 
   @Test
+  void should_addCacheControlHeader_when_requestingEndpoint() {
+    restTestClient
+        .get()
+        .uri("/v3/api-docs")
+        .exchange()
+        .expectStatus()
+        .isOk()
+        .expectHeader()
+        .valueEquals(HttpHeaders.CACHE_CONTROL, "no-cache, no-store, must-revalidate");
+  }
+
+  @Test
   void should_testForNfcNormalization_when_givenComposedString() {
 
     // Persist entity with decomposed string
@@ -61,7 +74,8 @@ class UnicodeConfigurationTest {
     wahltagRepository.save(searchingForWahltag);
     // create a list of Wahl with only one Wahl containing the TEXT_ATTRIBUTE_DECOMPOSED as 'name'
     val wahlDTOList = createControllerListOfWahlDTO(searchingForWahltag);
-    Assertions.assertThat(wahlDTOList.get(0).name()).hasSize(TEXT_ATTRIBUTE_DECOMPOSED.length());
+    Assertions.assertThat(wahlDTOList.getFirst().name())
+        .hasSize(TEXT_ATTRIBUTE_DECOMPOSED.length());
     // store list of Wahl
     restTestClient
         .post()

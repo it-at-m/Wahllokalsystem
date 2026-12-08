@@ -44,6 +44,7 @@ security:
   # possible values: none, all, changing (With changing, only changing requests such as POST, PUT, DELETE are logged)
   logging.requests: all
   oauth2:
+    # Used by wls-common to retrieve authorities; this is not a Spring Boot resource-server property.
     resource.user-info-uri: http://host.docker.internal:8100/user
 
 server:
@@ -79,6 +80,7 @@ info.application.name: @project.artifactId@
 info.application.version: @project.version@
 
 service:
+  swagger.title: Basisdatenservice
   info:
     oid: WLS-BASISDATEN
   config:

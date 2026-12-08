@@ -8,6 +8,7 @@ import de.muenchen.oss.wahllokalsystem.authservice.service.UserService;
 import java.util.Collection;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import org.jspecify.annotations.NonNull;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
@@ -21,7 +22,7 @@ public class JwtUserInfoAuthenticationConverter
   private final UserService userService;
 
   @Override
-  public AbstractAuthenticationToken convert(Jwt source) {
+  public AbstractAuthenticationToken convert(@NonNull Jwt source) {
     return new JwtAuthenticationToken(source, loadAuthorities(source));
   }
 

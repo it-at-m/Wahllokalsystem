@@ -6,19 +6,19 @@ import de.muenchen.oss.wahllokalsystem.authservice.domain.LoginAttempt;
 import de.muenchen.oss.wahllokalsystem.authservice.domain.LoginAttemptRepository;
 import de.muenchen.oss.wahllokalsystem.authservice.domain.User;
 import de.muenchen.oss.wahllokalsystem.authservice.domain.UserRepository;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
-import org.apache.commons.collections4.IterableUtils;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -68,6 +68,7 @@ public class UserService {
   int sizeOfTeam;
 
   private static final int MAX_SIZE_OF_TEAM = 26;
+  private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
   private final UserRepository userRepository;
 
@@ -237,7 +238,10 @@ public class UserService {
     val persistedErfassungUsers = userRepository.saveAll(newErfassungUsers);
 
     return usersToCSVString(
-        IterableUtils.chainedIterable(persistedSchriftfuehrer, persistedErfassungUsers));
+        Stream.concat(
+                StreamSupport.stream(persistedSchriftfuehrer.spliterator(), false),
+                StreamSupport.stream(persistedErfassungUsers.spliterator(), false))
+            .toList());
   }
 
   @Transactional
@@ -260,14 +264,25 @@ public class UserService {
     val pinBuilder = new StringBuilder();
     for (int i = 0; i < anzahlPinBloecke; i++) {
       if (i != 0) pinBuilder.append('-');
-      pinBuilder.append(RandomStringUtils.secure().nextNumeric(countNumbersPin));
+      pinBuilder.append(randomCharacters(countNumbersPin, "0123456789"));
     }
     return pinBuilder.toString();
   }
 
   private String generateName(final String wahlbezirkNummer, final char teamChar) {
-    val randomPrefix = RandomStringUtils.secure().next(countCharsPrefix, prefixChars).toLowerCase();
+    val randomPrefix = randomCharacters(countCharsPrefix, prefixChars).toLowerCase();
     return randomPrefix + teamChar + "-" + wahlbezirkNummer;
+  }
+
+  private String randomCharacters(int count, String characters) {
+    if (count < 0 || (count > 0 && (characters == null || characters.isEmpty()))) {
+      throw new IllegalArgumentException("Invalid random character configuration");
+    }
+    val result = new StringBuilder(count);
+    for (int i = 0; i < count; i++) {
+      result.append(characters.charAt(SECURE_RANDOM.nextInt(characters.length())));
+    }
+    return result.toString();
   }
 
   private String usersToCSVString(Iterable<User> users) {

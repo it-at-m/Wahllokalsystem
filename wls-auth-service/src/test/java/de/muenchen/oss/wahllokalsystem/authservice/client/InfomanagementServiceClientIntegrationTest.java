@@ -128,6 +128,8 @@ class InfomanagementServiceClientIntegrationTest {
       var date = LocalDate.of(2026, 3, 8);
       var body = new KonfigurierterWahltagDTO().wahltag(date).wahltagID("id");
       var json = "{\"wahltag\":\"2026-03-08\",\"wahltagID\":\"id\"}";
+      var expectedRequestJson =
+          "{\"wahltag\":\"2026-03-08\",\"wahltagID\":\"id\",\"wahltagStatus\":null,\"nummer\":null}";
       RESPONSE.set(new StubResponse(200, json));
 
       var result =
@@ -139,17 +141,16 @@ class InfomanagementServiceClientIntegrationTest {
               .retrieve()
               .body(KonfigurierterWahltagDTO.class);
 
-      Assertions.assertThat(result).isNotNull();
-      Assertions.assertThat(result.getWahltag()).isEqualTo(date);
-      Assertions.assertThat(result.getWahltagID()).isEqualTo("id");
+      Assertions.assertThat(result).usingRecursiveComparison().isEqualTo(body);
       Assertions.assertThat(REQUESTS).hasSize(1);
       var request = REQUESTS.getFirst();
-      Assertions.assertThat(request.method()).isEqualTo("POST");
-      Assertions.assertThat(request.path()).isEqualTo("/date");
+      Assertions.assertThat(request)
+          .usingRecursiveComparison()
+          .ignoringFields("contentType", "body")
+          .isEqualTo(new RecordedRequest("POST", "/date", null, null, null));
       Assertions.assertThat(request.contentType()).startsWith(MediaType.APPLICATION_JSON_VALUE);
-      var requestJson = objectMapper.readTree(request.body());
-      Assertions.assertThat(requestJson.get("wahltag").asString()).isEqualTo("2026-03-08");
-      Assertions.assertThat(requestJson.get("wahltagID").asString()).isEqualTo("id");
+      Assertions.assertThat(objectMapper.readTree(request.body()))
+          .isEqualTo(objectMapper.readTree(expectedRequestJson));
     }
   }
 

@@ -30,7 +30,6 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
       "de.muenchen.oss.wahllokalsystem.wls.common.openapi",
       "de.muenchen.oss.wahllokalsystem.wls.common.web"
     },
-    // The shared security configurations are not annotated as components.
     includeFilters =
         @ComponentScan.Filter(
             type = FilterType.ASSIGNABLE_TYPE,

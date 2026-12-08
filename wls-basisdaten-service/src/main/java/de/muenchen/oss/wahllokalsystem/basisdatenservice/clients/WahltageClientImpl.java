@@ -31,7 +31,7 @@ public class WahltageClientImpl implements WahltageClient {
   public List<WahltagModel> getWahltage(LocalDate tag) throws WlsException {
     final Set<WahltagDTO> wahltageDTO;
     try {
-      wahltageDTO = (Set<WahltagDTO>) wahldatenControllerApi.loadWahltageSinceIncluding(tag);
+      wahltageDTO = wahldatenControllerApi.loadWahltageSinceIncluding(tag);
     } catch (final Exception exception) {
       log.warn("exception on loadwahltage from external", exception);
       throw exceptionFactory.createTechnischeWlsException(

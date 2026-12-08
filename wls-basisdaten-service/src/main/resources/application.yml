@@ -62,6 +62,7 @@ management:
         prometheus: metrics
     access:
       default: none
+  endpoint:
     health:
       access: unrestricted
     info:

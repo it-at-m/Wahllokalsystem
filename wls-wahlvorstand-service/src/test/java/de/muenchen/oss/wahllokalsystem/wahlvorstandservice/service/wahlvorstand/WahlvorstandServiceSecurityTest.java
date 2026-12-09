@@ -88,7 +88,7 @@ public class WahlvorstandServiceSecurityTest {
 
     private static Stream<Arguments> getMissingAuthoritiesVariations() {
       return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-              new String[] { Authorities.WLS_WAHLVORSTAND });
+          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 
@@ -141,7 +141,7 @@ public class WahlvorstandServiceSecurityTest {
 
     private static Stream<Arguments> getMissingAuthoritiesVariations() {
       return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-              new String[] { Authorities.WLS_WAHLVORSTAND });
+          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 
@@ -194,7 +194,7 @@ public class WahlvorstandServiceSecurityTest {
 
     private static Stream<Arguments> getMissingAuthoritiesVariations() {
       return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-              new String[] { Authorities.WLS_WAHLVORSTAND });
+          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 
@@ -235,8 +235,7 @@ public class WahlvorstandServiceSecurityTest {
     @MethodSource("getMissingServiceAuthoritiesVariations")
     void should_throwAccessDeniedException_when_serviceAuthoritiesMissing(
         final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(
-              argumentsAccessor.get(0, String[].class));
+      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
       val wahlbezirkID = "wahlbezirkID";
       val mockedWahlvorstandModel = TestDataFactory.CreateWahlvorstandModel.withData();
 
@@ -250,7 +249,7 @@ public class WahlvorstandServiceSecurityTest {
 
     private static Stream<Arguments> getMissingServiceAuthoritiesVariations() {
       return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-              new String[] { Authorities.WLS_WAHLVORSTAND });
+          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 }

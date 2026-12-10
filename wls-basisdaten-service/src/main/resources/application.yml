@@ -12,8 +12,7 @@ spring:
         - db-h2
         - dummy.clients
         - dummy.nobezirkid.check
-  # H2 needs legacy mode for the existing Flyway migrations; other profiles may override this URL.
-  datasource.url: jdbc:h2:mem:${random.uuid};MODE=LEGACY
+  datasource.url: jdbc:h2:mem:${random.uuid}
   flyway:
     locations:
       - classpath:db/migrations/{vendor}

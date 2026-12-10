@@ -33,7 +33,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
     classes = {MicroServiceApplication.class},
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = {
-      "spring.datasource.url=jdbc:h2:mem:testexample;DB_CLOSE_ON_EXIT=FALSE;MODE=LEGACY",
+      "spring.datasource.url=jdbc:h2:mem:testexample;DB_CLOSE_ON_EXIT=FALSE",
       "refarch.gracefulshutdown.pre-wait-seconds=0"
     })
 @ActiveProfiles(profiles = {SPRING_TEST_PROFILE, SPRING_NO_SECURITY_PROFILE})

@@ -17,19 +17,26 @@ public class WlsUserTokenCustomizer implements OAuth2TokenCustomizer<JwtEncoding
   @Override
   public void customize(JwtEncodingContext context) {
     if (OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
-      val user = userService.getUser(context.getPrincipal().getName());
+      val principal = context.getPrincipal();
+      if (principal == null) {
+        throw new IllegalStateException("Cannot customize an access token without a principal");
+      }
+      val username = principal.getName();
+      val user = userService.getUser(username);
       if (user.isPresent()) {
         context
             .getClaims()
             .claims(
                 claims -> {
-                  claims.put("wahlbezirksArt", user.get().wahlbezirksArt());
+                  val wahlbezirksArt = user.get().wahlbezirksArt();
+                  claims.put(
+                      "wahlbezirksArt", wahlbezirksArt != null ? wahlbezirksArt.name() : null);
                   claims.put("wahlbezirkID", user.get().wahlbezirkID());
                   claims.put("wahlbezirkid_wahlnummer", user.get().wbid_wahlnummer());
                   claims.put("teamID", user.get().teamID());
                 });
       } else {
-        log.warn("no user found with {}", context.getPrincipal().getName());
+        log.warn("no user found with {}", username);
       }
     }
   }

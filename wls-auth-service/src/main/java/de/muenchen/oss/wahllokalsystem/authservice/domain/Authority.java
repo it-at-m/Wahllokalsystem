@@ -22,7 +22,7 @@ import org.hibernate.annotations.NaturalId;
 @ToString(onlyExplicitlyIncluded = true)
 public class Authority extends BaseEntity {
 
-  @ToString.Exclude @NaturalId private String authority;
+  @NaturalId private String authority;
 
   @ManyToMany(
       cascade = {CascadeType.PERSIST, CascadeType.REFRESH},

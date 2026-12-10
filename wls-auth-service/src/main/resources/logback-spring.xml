@@ -24,10 +24,8 @@
         <logger name="de.muenchen.allgemein" level="debug" />
         <logger name="org.springframework.cache" level="trace" />
         <logger name="org.springframework.web" level="debug" />
-        <!-- use debug to see the users authorities -->
-        <logger name="de.muenchen.oss.wahllokalsystem.authservice.configuration.UserInfoAuthoritiesRetriever" level="debug" />
         <!-- use debug to see how headers and payload are nfc handled -->
-        <logger name="de.muenchen.oss.wahllokalsystem.authservice.configuration.nfcconverter" level="debug" />
+        <logger name="de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter" level="debug" />
         <!-- use debug to see sql queries logged -->
         <logger name="org.hibernate.SQL" level="debug" />
         <!-- requires spring.jpa.properties.hibernate.generate_statistics=true -->
@@ -40,9 +38,7 @@
         <!-- User, URL, Status -->
         <logger name="de.muenchen.oss.wahllokalsystem.authservice.security.RequestResponseLoggingFilter" level="debug" />
         <!-- Specific NfcHelper Filter for Payload (specific loglevel can be set) -->
-        <logger name="de.muenchen.oss.wahllokalsystem.authservice.configuration.nfcconverter.NfcHelper" level="debug" />
-        <!-- Logger for other Nfc Logging-Data -->
-        <logger name="de.muenchen.oss.wahllokalsystem.authservice.configuration.nfcconverter" level="debug" />
+        <logger name="de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter.NfcHelper" level="debug" />
 
         <!-- Logger usage -->
         <root level="info">
@@ -91,8 +87,6 @@
         <logger name="de.muenchen.oss.wahllokalsystem.authservice" level="warn" />
         <logger name="de.muenchen.allgemein" level="warn" />
         <logger name="org.springframework.web" level="warn" />
-        <!-- set to debug locally if needed to see authorities -->
-        <logger name="de.muenchen.oss.wahllokalsystem.authservice.configuration.UserInfoAuthoritiesRetriever" level="warn" />
         <!-- sql and hibernate statistics -->
         <logger name="org.hibernate.SQL" level="warn" />
         <logger name="org.hibernate.engine.internal.StatisticalLoggingSessionEventListener" level="warn" />
@@ -104,9 +98,9 @@
         <!-- User, URL, Status -->
         <logger name="de.muenchen.oss.wahllokalsystem.authservice.security.RequestResponseLoggingFilter" level="info" />
         <!-- Specific NfcHelper Filter for Payload (specific loglevel can be set) -->
-        <logger name="de.muenchen.oss.wahllokalsystem.authservice.configuration.nfcconverter.NfcHelper" level="warn" />
+        <logger name="de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter.NfcHelper" level="warn" />
         <!-- Logger for other Nfc Logging-Data -->
-        <logger name="de.muenchen.oss.wahllokalsystem.authservice.configuration.nfcconverter" level="warn" />
+        <logger name="de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter" level="warn" />
 
         <!-- Logger usage -->
         <root level="info">

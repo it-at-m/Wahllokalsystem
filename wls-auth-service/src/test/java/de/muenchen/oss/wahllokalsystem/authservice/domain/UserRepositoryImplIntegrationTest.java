@@ -8,7 +8,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import lombok.val;
-import org.apache.commons.collections4.IterableUtils;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
@@ -174,7 +173,7 @@ class UserRepositoryImplIntegrationTest {
           (User)
               entityManager
                   .createQuery("SELECT u FROM User u WHERE u.id = :id")
-                  .setParameter("id", IterableUtils.toList(savedUser).get(0).getId())
+                  .setParameter("id", savedUser.iterator().next().getId())
                   .getSingleResult();
 
       Assertions.assertThat(result.getUsername()).isEqualTo(USERNAME_ENCRYPTED);

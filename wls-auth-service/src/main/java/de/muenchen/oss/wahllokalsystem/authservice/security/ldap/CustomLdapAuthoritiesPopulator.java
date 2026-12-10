@@ -7,6 +7,7 @@ import java.util.Collections;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.jspecify.annotations.NonNull;
 import org.springframework.ldap.core.DirContextOperations;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -24,7 +25,7 @@ public class CustomLdapAuthoritiesPopulator implements LdapAuthoritiesPopulator 
   @Override
   @Transactional(readOnly = true)
   public Collection<? extends GrantedAuthority> getGrantedAuthorities(
-      DirContextOperations userData, String username) {
+      @NonNull DirContextOperations userData, @NonNull String username) {
     val userByUsername = userRepository.findByUsername(username);
     if (userByUsername.isPresent()) {
       log.info("Found authorities for user {}.", username);

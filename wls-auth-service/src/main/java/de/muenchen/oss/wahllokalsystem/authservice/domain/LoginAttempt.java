@@ -2,7 +2,6 @@ package de.muenchen.oss.wahllokalsystem.authservice.domain;
 
 import jakarta.persistence.Entity;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -21,7 +20,7 @@ import org.hibernate.annotations.NaturalId;
 public class LoginAttempt extends BaseEntity {
 
   @NaturalId
-  @NotNull @Pattern(regexp = "[a-zA-Z0-9_\\.-]*") @Size(min = 1) @ToString.Include
+  @NotNull @Size(min = 1) @ToString.Include
   private String username;
 
   @NotNull @ToString.Include private int attempts;

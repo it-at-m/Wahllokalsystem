@@ -1,6 +1,5 @@
 package de.muenchen.oss.wahllokalsystem.authservice.configuration;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import de.muenchen.oss.wahllokalsystem.authservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.authservice.TestConstants;
 import de.muenchen.oss.wahllokalsystem.authservice.domain.Authority;
@@ -12,6 +11,7 @@ import de.muenchen.oss.wahllokalsystem.authservice.domain.UserRepository;
 import de.muenchen.oss.wahllokalsystem.authservice.domain.Wahlbezirksart;
 import de.muenchen.oss.wahllokalsystem.authservice.service.ErrorMessageService;
 import java.net.URI;
+import java.net.http.HttpClient;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -25,15 +25,12 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.http.client.ClientHttpRequestFactorySettings;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.RequestEntity;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.core.oidc.OidcScopes;
@@ -41,7 +38,10 @@ import org.springframework.security.oauth2.server.authorization.client.Registere
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.settings.ClientSettings;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(
     classes = MicroServiceApplication.class,
@@ -68,8 +68,11 @@ class LdapConfigurationTest {
   @Value("${service.config.oauth2.clients.wahllokalgui.id}")
   String wahllokalGui;
 
-  TestRestTemplate restTemplate =
-      new TestRestTemplate().withRedirects(ClientHttpRequestFactorySettings.Redirects.DONT_FOLLOW);
+  RestTestClient restTestClient =
+      RestTestClient.bindToServer(
+              new JdkClientHttpRequestFactory(
+                  HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()))
+          .build();
 
   @BeforeEach
   void setup() {
@@ -141,7 +144,7 @@ class LdapConfigurationTest {
                     .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                     .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
                     .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
-                    .redirectUri("http://127.0.0.1:8080/oauth2/code/sso")
+                    .redirectUri("http://127.0.0.1:" + port + "/oauth2/code/sso")
                     .postLogoutRedirectUri("http://localhost:8080/")
                     .scope(OidcScopes.OPENID)
                     .clientSettings(
@@ -154,42 +157,41 @@ class LdapConfigurationTest {
       val redirectURI = "http%3A%2F%2F127.0.0.1%3A" + port + "%2Foauth2%2Fcode%2Fsso";
 
       // init request authorization
-      val restrictedResourceRequestHeaders = new HttpHeaders();
-      restrictedResourceRequestHeaders.set(
-          HttpHeaders.ACCEPT,
-          "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8");
-      val restrictedResourceRequest =
-          new RequestEntity<>(
-              restrictedResourceRequestHeaders,
-              HttpMethod.GET,
-              URI.create(
-                  getHost()
-                      + "/oauth2/authorize?"
-                      + "response_type=code&client_id="
-                      + clientID
-                      + "&scope=openid&redirect_uri="
-                      + redirectURI));
       val restrictedResourceResponse =
-          restTemplate.exchange(restrictedResourceRequest, String.class);
-      Assertions.assertThat(restrictedResourceResponse.getStatusCode()).isEqualTo(HttpStatus.FOUND);
+          restTestClient
+              .get()
+              .uri(
+                  URI.create(
+                      getHost()
+                          + "/oauth2/authorize?"
+                          + "response_type=code&client_id="
+                          + clientID
+                          + "&scope=openid&redirect_uri="
+                          + redirectURI
+                          + "&code_challenge=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&code_challenge_method=S256"))
+              .header(
+                  HttpHeaders.ACCEPT,
+                  "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8")
+              .exchange()
+              .returnResult(String.class);
+      Assertions.assertThat(restrictedResourceResponse.getStatus()).isEqualTo(HttpStatus.FOUND);
+      Assertions.assertThat(restrictedResourceResponse.getResponseHeaders().getLocation().getPath())
+          .isEqualTo("/login");
 
       val restrictedResourceRequestSessionID = getSessionID(restrictedResourceResponse);
 
       // Get Form and extract csrfToken
-      val formLoginRequestHeaders = new HttpHeaders();
-      formLoginRequestHeaders.add("Cookie", restrictedResourceRequestSessionID);
-      val formLoginRequest =
-          new RequestEntity<>(
-              formLoginRequestHeaders, HttpMethod.GET, URI.create(getHost() + "/login"));
-      val formLoginResponse = restTemplate.exchange(formLoginRequest, String.class);
-      Assertions.assertThat(formLoginResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
+      val formLoginResponse =
+          restTestClient
+              .get()
+              .uri(getHost() + "/login")
+              .header(HttpHeaders.COOKIE, restrictedResourceRequestSessionID)
+              .exchange()
+              .returnResult(String.class);
+      Assertions.assertThat(formLoginResponse.getStatus()).isEqualTo(HttpStatus.OK);
       val csrfToken = getCsrfToken(formLoginResponse);
 
       // Login with user and get jSessionID
-      val loginRequestHeaders = new HttpHeaders();
-      loginRequestHeaders.add("Content-Type", "application/x-www-form-urlencoded");
-      loginRequestHeaders.add("Cookie", restrictedResourceRequestSessionID);
-      loginRequestHeaders.add("referer", getHost() + "/login");
       val loginRequestBody =
           "username="
               + EMBEDDED_LDAP_USER
@@ -198,25 +200,25 @@ class LdapConfigurationTest {
               + "as"
               + "&_csrf="
               + csrfToken;
-      val loginRequest =
-          new RequestEntity<>(
-              loginRequestBody,
-              loginRequestHeaders,
-              HttpMethod.POST,
-              URI.create(getHost() + "/login"));
-      restTemplate.exchange(loginRequest, String.class);
+      restTestClient
+          .post()
+          .uri(getHost() + "/login")
+          .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+          .header(HttpHeaders.COOKIE, restrictedResourceRequestSessionID)
+          .header(HttpHeaders.REFERER, getHost() + "/login")
+          .body(loginRequestBody)
+          .exchange()
+          .returnResult(String.class);
 
-      val formLoginRequestHeadersAfterLoginFailure = new HttpHeaders();
-      formLoginRequestHeadersAfterLoginFailure.add("Cookie", restrictedResourceRequestSessionID);
-      val formLoginRequestAfterLoginFailure =
-          new RequestEntity<>(
-              formLoginRequestHeadersAfterLoginFailure,
-              HttpMethod.GET,
-              URI.create(getHost() + "/login?error"));
       val formLoginResponseAfterLoginFailure =
-          restTemplate.exchange(formLoginRequestAfterLoginFailure, String.class);
+          restTestClient
+              .get()
+              .uri(getHost() + "/login?error")
+              .header(HttpHeaders.COOKIE, restrictedResourceRequestSessionID)
+              .exchange()
+              .returnResult(String.class);
 
-      Assertions.assertThat(formLoginResponseAfterLoginFailure.getBody())
+      Assertions.assertThat(formLoginResponseAfterLoginFailure.getResponseBody())
           .contains(ErrorMessageService.INVALID_USERNAME_OR_PASSWORD);
     }
 
@@ -224,8 +226,8 @@ class LdapConfigurationTest {
       return "http://localhost:" + port;
     }
 
-    private String getSessionID(final ResponseEntity<?> response) {
-      val setCookieHeader = response.getHeaders().get("Set-Cookie");
+    private String getSessionID(final EntityExchangeResult<?> response) {
+      val setCookieHeader = response.getResponseHeaders().get("Set-Cookie");
       if (setCookieHeader == null) {
         return null;
       }
@@ -236,8 +238,8 @@ class LdapConfigurationTest {
       return cookieHeader.substring(0, cookieHeader.indexOf(";"));
     }
 
-    private String getCsrfToken(final ResponseEntity<String> response) {
-      val csrfTokenMatcher = csrfTokenPattern.matcher(response.getBody());
+    private String getCsrfToken(final EntityExchangeResult<String> response) {
+      val csrfTokenMatcher = csrfTokenPattern.matcher(response.getResponseBody());
       Assertions.assertThat(csrfTokenMatcher.find()).isTrue();
       return csrfTokenMatcher.group(1);
     }

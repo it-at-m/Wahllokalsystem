@@ -8,6 +8,7 @@ import static java.sql.Types.VARCHAR;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 import java.io.Serializable;
@@ -18,7 +19,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import lombok.val;
-import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.JdbcTypeCode;
 
 @MappedSuperclass
@@ -32,8 +32,7 @@ public abstract class BaseEntity implements Cloneable, Serializable {
 
   @Column(name = "id", length = 36)
   @Id
-  @GeneratedValue(generator = "uuid")
-  @GenericGenerator(name = "uuid", strategy = "uuid2")
+  @GeneratedValue(strategy = GenerationType.UUID)
   @JdbcTypeCode(VARCHAR)
   private UUID id;
 

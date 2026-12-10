@@ -9,7 +9,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.val;
-import org.apache.commons.lang3.StringUtils;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.springframework.security.core.GrantedAuthority;
@@ -54,7 +53,7 @@ public interface UserModelMapper {
   default org.springframework.security.core.userdetails.User toSpringSecurityUser(User user) {
     return new org.springframework.security.core.userdetails.User(
         user.getUsername(),
-        Optional.ofNullable(user.getPassword()).orElse(StringUtils.EMPTY),
+        Optional.ofNullable(user.getPassword()).orElse(""),
         true,
         true,
         true,

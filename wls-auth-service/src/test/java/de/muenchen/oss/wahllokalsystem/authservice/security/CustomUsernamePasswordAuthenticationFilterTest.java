@@ -14,7 +14,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 import lombok.val;
-import org.apache.commons.lang3.StringUtils;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -250,10 +249,10 @@ class CustomUsernamePasswordAuthenticationFilterTest {
 
       Mockito.when(userService.isLocked(username)).thenReturn(false);
       if (stringContainedInRedirectURL.equals(WAHLLOKAL_GUI_CLIENT_ID)) {
-        Mockito.when(userService.getSchriftfuehrungAuthorityName()).thenReturn(StringUtils.EMPTY);
-        Mockito.when(userService.getErfassungsteamAuthorityName()).thenReturn(StringUtils.EMPTY);
+        Mockito.when(userService.getSchriftfuehrungAuthorityName()).thenReturn("");
+        Mockito.when(userService.getErfassungsteamAuthorityName()).thenReturn("");
       } else if (stringContainedInRedirectURL.equals(ADMIN_GUI_CLIENT_ID)) {
-        Mockito.when(userService.getAdminAuthorityName()).thenReturn(StringUtils.EMPTY);
+        Mockito.when(userService.getAdminAuthorityName()).thenReturn("");
       }
 
       Assertions.assertThatException()

@@ -80,7 +80,12 @@ info.application.name: @project.artifactId@
 info.application.version: @project.version@
 
 service:
+  swagger:
+    title: Auth Service
   config:
+    forwarded:
+      # false: X-Forwarded-*, true: standardisiertes Forwarded-Headerformat
+      use-standard-header: false
     cors:
       allowedOrigins:
         - http://localhost:8083

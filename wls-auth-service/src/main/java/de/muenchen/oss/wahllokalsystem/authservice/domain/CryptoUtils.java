@@ -1,6 +1,6 @@
 package de.muenchen.oss.wahllokalsystem.authservice.domain;
 
-import de.muenchen.oss.wahllokalsystem.authservice.rest.exception.ExceptionConstants;
+import de.muenchen.oss.wahllokalsystem.authservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.TechnischeWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ServiceIDFormatter;
 import java.util.Base64;
@@ -63,9 +63,8 @@ public class CryptoUtils {
         return new String(finalized);
       } catch (IllegalBlockSizeException | BadPaddingException e) {
         log.error(
-            "Unable to decrypt the value due to "
-                + e.getClass().getSimpleName()
-                + ". Using direct object reference!",
+            "Unable to decrypt the value due to {}. Using direct object reference!",
+            e.getClass().getSimpleName(),
             e);
         throw TechnischeWlsException.withCode(ExceptionConstants.CRYPTO_EXCEPTION_CODE)
             .inService(formatter.getId())

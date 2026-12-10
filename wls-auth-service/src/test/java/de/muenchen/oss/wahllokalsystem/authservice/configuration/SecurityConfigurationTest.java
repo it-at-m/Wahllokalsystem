@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import de.muenchen.oss.wahllokalsystem.authservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.authservice.rest.WahlbezirksartDTO;
 import de.muenchen.oss.wahllokalsystem.authservice.rest.WahllokalUserInfoDTO;
@@ -22,9 +21,9 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.test.context.support.WithAnonymousUser;
@@ -34,12 +33,13 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(
     classes = MicroServiceApplication.class,
     webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
-@AutoConfigureObservability
+@AutoConfigureMetrics
 @ActiveProfiles(profiles = {SPRING_TEST_PROFILE, Profiles.DUMMY_CLIENTS})
 class SecurityConfigurationTest {
 
@@ -133,8 +133,7 @@ class SecurityConfigurationTest {
     @WithMockUser
     void should_denyAccess_when_accessingUnlockUserAuthorizedButWithoutRequiredAuthority()
         throws Exception {
-      api.perform(post("/user/username/unlock").with(csrf()))
-          .andExpect(status().isInternalServerError());
+      api.perform(post("/user/username/unlock").with(csrf())).andExpect(status().isForbidden());
     }
 
     @Test
@@ -171,7 +170,7 @@ class SecurityConfigurationTest {
     void should_denyAccess_when_accessingInvalidateSessionAuthorizedButWithoutRequiredAuthority()
         throws Exception {
       api.perform(post("/oauthsessions/sessionID/invalidate").with(csrf()))
-          .andExpect(status().isInternalServerError());
+          .andExpect(status().isForbidden());
     }
 
     @Test
@@ -191,7 +190,7 @@ class SecurityConfigurationTest {
     @WithMockUser
     void should_denyAccess_when_accessingOauthSessionsAuthorizedButWithoutRequiredAuthority()
         throws Exception {
-      api.perform(get("/oauthsessions/")).andExpect(status().isInternalServerError());
+      api.perform(get("/oauthsessions/")).andExpect(status().isForbidden());
     }
 
     @Test

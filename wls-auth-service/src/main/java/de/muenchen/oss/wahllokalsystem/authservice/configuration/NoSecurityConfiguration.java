@@ -4,7 +4,6 @@
  */
 package de.muenchen.oss.wahllokalsystem.authservice.configuration;
 
-import org.springframework.boot.autoconfigure.security.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -23,8 +22,7 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 public class NoSecurityConfiguration {
 
   @Bean
-  public SecurityFilterChain filterChain(HttpSecurity http, SessionRegistry sessionRegistry)
-      throws Exception {
+  public SecurityFilterChain filterChain(HttpSecurity http, SessionRegistry sessionRegistry) {
     // @formatter:off
     http.headers(
             customizer -> customizer.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
@@ -32,8 +30,6 @@ public class NoSecurityConfiguration {
             requests ->
                 requests
                     .requestMatchers(PathPatternRequestMatcher.withDefaults().matcher("/**"))
-                    .permitAll()
-                    .requestMatchers(PathRequest.toH2Console())
                     .permitAll()
                     .anyRequest()
                     .permitAll())

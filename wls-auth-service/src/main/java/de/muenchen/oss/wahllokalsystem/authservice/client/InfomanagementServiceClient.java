@@ -4,7 +4,7 @@ import de.muenchen.oss.wahllokalsystem.authservice.configuration.Profiles;
 import de.muenchen.oss.wahllokalsystem.authservice.eai.infomanagement.client.KonfigurationControllerApi;
 import de.muenchen.oss.wahllokalsystem.authservice.eai.infomanagement.client.KonfigurierterWahltagControllerApi;
 import de.muenchen.oss.wahllokalsystem.authservice.eai.infomanagement.model.KonfigurationDTO;
-import de.muenchen.oss.wahllokalsystem.authservice.rest.exception.ExceptionConstants;
+import de.muenchen.oss.wahllokalsystem.authservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.authservice.security.LoginTimeClient;
 import de.muenchen.oss.wahllokalsystem.authservice.service.LegalLoginIntervalModel;
 import de.muenchen.oss.wahllokalsystem.authservice.service.WahltagClient;
@@ -18,10 +18,10 @@ import java.time.format.DateTimeParseException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 @Profile(Profiles.NOT + Profiles.DUMMY_CLIENTS)
@@ -121,7 +121,7 @@ public class InfomanagementServiceClient implements WelcomeClient, LoginTimeClie
   }
 
   private String getValueOrDefault(final KonfigurationDTO konfigurationDTO) {
-    if (StringUtils.isBlank(konfigurationDTO.getWert())) {
+    if (!StringUtils.hasText(konfigurationDTO.getWert())) {
       return konfigurationDTO.getStandardwert();
     } else {
       return konfigurationDTO.getWert();

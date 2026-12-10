@@ -11,6 +11,8 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -46,9 +48,21 @@ class WlsUserTokenCustomizerTest {
     }
 
     @Test
-    void should_addWahlbezirkArtOfUser_when_tokenTypeIsAccessTokenAndUserIsFound() {
+    void should_throwIllegalStateException_when_accessTokenHasNoPrincipal() {
+      val jwtContext = Mockito.mock(JwtEncodingContext.class);
+      Mockito.when(jwtContext.getTokenType()).thenReturn(OAuth2TokenType.ACCESS_TOKEN);
+
+      Assertions.assertThatThrownBy(() -> unitUnderTest.customize(jwtContext))
+          .isInstanceOf(IllegalStateException.class)
+          .hasMessage("Cannot customize an access token without a principal");
+      Mockito.verifyNoInteractions(userService);
+    }
+
+    @ParameterizedTest
+    @EnumSource(WahlbezirksartModel.class)
+    void should_addWahlbezirkArtAsString_when_tokenTypeIsAccessTokenAndUserIsFound(
+        final WahlbezirksartModel wahlbezirkArt) {
       val username = "username";
-      val wahlbezirkArt = WahlbezirksartModel.BWB;
 
       val jwtContext =
           JwtEncodingContext.with(JwsHeader.with(MacAlgorithm.HS256), JwtClaimsSet.builder())
@@ -85,7 +99,32 @@ class WlsUserTokenCustomizerTest {
           .claims(
               claims ->
                   Assertions.assertThat(claims)
-                      .contains(Assertions.entry("wahlbezirksArt", wahlbezirkArt)));
+                      .contains(Assertions.entry("wahlbezirksArt", wahlbezirkArt.name())));
+    }
+
+    @Test
+    void should_addNullWahlbezirkArt_when_userHasNoWahlbezirkArt() {
+      val username = "username";
+      val jwtContext =
+          JwtEncodingContext.with(JwsHeader.with(MacAlgorithm.HS256), JwtClaimsSet.builder())
+              .context(
+                  context -> {
+                    context.put(OAuth2TokenType.class, OAuth2TokenType.ACCESS_TOKEN);
+                    context.put(
+                        Authentication.class.getName().concat(".PRINCIPAL"),
+                        new TestingAuthenticationToken(username, ""));
+                  })
+              .build();
+      val user = UserModel.builder().username(username).build();
+      Mockito.when(userService.getUser(username)).thenReturn(Optional.of(user));
+
+      unitUnderTest.customize(jwtContext);
+
+      jwtContext
+          .getClaims()
+          .claims(
+              claims ->
+                  Assertions.assertThat(claims).contains(Assertions.entry("wahlbezirksArt", null)));
     }
 
     @Test

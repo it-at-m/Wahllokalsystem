@@ -10,12 +10,16 @@ import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactor
 import java.time.DateTimeException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -51,28 +55,29 @@ class InfomanagementServiceClientTest {
   @Nested
   class GetWelcomeMessage {
 
-    @Test
-    void should_returnMessageFromAPI_when_receivingConfigWithValue() {
-      val mockedKonfigurationWert = "konfiguration wert";
-      val mockedKonfigurationDTO = new KonfigurationDTO().wert(mockedKonfigurationWert);
-      Mockito.when(konfigurationControllerApi.getKonfigurationUnauthorized(konfigKeyWelcomeMessage))
-          .thenReturn(mockedKonfigurationDTO);
+    private static final String STANDARDWERT = "standardwert";
 
-      val result = unitUnderTest.getWelcomeMessage();
-
-      Assertions.assertThat(result).isEqualTo(mockedKonfigurationWert);
+    private static Stream<Arguments> welcomeMessageValues() {
+      return Stream.of(
+          Arguments.of(null, STANDARDWERT),
+          Arguments.of("", STANDARDWERT),
+          Arguments.of("   ", STANDARDWERT),
+          Arguments.of("\t\n", STANDARDWERT),
+          Arguments.of("konfiguration wert", "konfiguration wert"),
+          Arguments.of("  konfiguration wert  ", "  konfiguration wert  "));
     }
 
-    @Test
-    void should_returnDefaultValueFromKonfiguration_when_receivingConfigWithoutValue() {
-      val mockedKonfigurationWert = "konfiguration wert";
-      val mockedKonfigurationDTO = new KonfigurationDTO().standardwert(mockedKonfigurationWert);
+    @ParameterizedTest
+    @MethodSource("welcomeMessageValues")
+    void should_returnValueOrDefault_when_receivingConfig(
+        final String wert, final String expectedMessage) {
+      val mockedKonfigurationDTO = new KonfigurationDTO().wert(wert).standardwert(STANDARDWERT);
       Mockito.when(konfigurationControllerApi.getKonfigurationUnauthorized(konfigKeyWelcomeMessage))
           .thenReturn(mockedKonfigurationDTO);
 
       val result = unitUnderTest.getWelcomeMessage();
 
-      Assertions.assertThat(result).isEqualTo(mockedKonfigurationWert);
+      Assertions.assertThat(result).isEqualTo(expectedMessage);
     }
 
     @Test

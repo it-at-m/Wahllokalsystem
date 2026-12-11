@@ -29,28 +29,20 @@ public class WahllokalZustandServiceSecurityTest {
       SecurityUtils.runWith(Authorities.SERVICE_SAVE_WAHLLOKALZUSTAND);
 
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  wahllokalZustandService.setWahllokalZustand(
-                      new WahllokalZustandDTO(
-                          "2853ba2d-baaa-49ee-93f7-a653d17d6a72",
-                          null,
-                          null,
-                          Collections.emptySet())));
+          .isThrownBy(() ->
+              wahllokalZustandService.setWahllokalZustand(
+                  new WahllokalZustandDTO(
+                      "2853ba2d-baaa-49ee-93f7-a653d17d6a72", null, null, Collections.emptySet())));
     }
 
     @Test
     void should_throwAccessDeniedException_when_anyAuthorityMissing() {
       SecurityUtils.runWith();
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  wahllokalZustandService.setWahllokalZustand(
-                      new WahllokalZustandDTO(
-                          "2853ba2d-baaa-49ee-93f7-a653d17d6a72",
-                          null,
-                          null,
-                          Collections.emptySet())))
+      Assertions.assertThatThrownBy(() ->
+              wahllokalZustandService.setWahllokalZustand(
+                  new WahllokalZustandDTO(
+                      "2853ba2d-baaa-49ee-93f7-a653d17d6a72", null, null, Collections.emptySet())))
           .isInstanceOf(AccessDeniedException.class);
     }
   }
@@ -62,20 +54,18 @@ public class WahllokalZustandServiceSecurityTest {
     void should_notThrowAnyException_when_allAuthoritiesAreGiven() {
       SecurityUtils.runWith(Authorities.SERVICE_SAVE_WAHLLOKALZUSTAND);
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  wahllokalZustandService.setWahllokalZustandLastSeen(
-                      "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "A", LocalDateTime.now()));
+          .isThrownBy(() ->
+              wahllokalZustandService.setWahllokalZustandLastSeen(
+                  "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "A", LocalDateTime.now()));
     }
 
     @Test
     void should_throwAccessDeniedException_when_anyAuthorityMissing() {
       SecurityUtils.runWith();
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  wahllokalZustandService.setWahllokalZustandLastSeen(
-                      "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "A", null))
+      Assertions.assertThatThrownBy(() ->
+              wahllokalZustandService.setWahllokalZustandLastSeen(
+                  "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "A", null))
           .isInstanceOf(AccessDeniedException.class);
     }
   }
@@ -88,20 +78,18 @@ public class WahllokalZustandServiceSecurityTest {
       SecurityUtils.runWith(Authorities.SERVICE_SAVE_WAHLLOKALZUSTAND);
 
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  wahllokalZustandService.setWahllokalZustandLetzteAbmeldung(
-                      "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "A", LocalDateTime.now()));
+          .isThrownBy(() ->
+              wahllokalZustandService.setWahllokalZustandLetzteAbmeldung(
+                  "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "A", LocalDateTime.now()));
     }
 
     @Test
     void should_throwAccessDeniedException_when_anyAuthorityMissing() {
       SecurityUtils.runWith();
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  wahllokalZustandService.setWahllokalZustandLetzteAbmeldung(
-                      "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "A", null))
+      Assertions.assertThatThrownBy(() ->
+              wahllokalZustandService.setWahllokalZustandLetzteAbmeldung(
+                  "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "A", null))
           .isInstanceOf(AccessDeniedException.class);
     }
   }

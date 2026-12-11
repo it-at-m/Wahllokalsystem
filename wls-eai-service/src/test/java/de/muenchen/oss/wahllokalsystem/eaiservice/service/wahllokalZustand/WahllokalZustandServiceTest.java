@@ -102,10 +102,9 @@ class WahllokalZustandServiceTest {
           .thenReturn(mockedWlsException);
 
       Assertions.assertThatExceptionOfType(FachlicheWlsException.class)
-          .isThrownBy(
-              () ->
-                  unitUnderTest.setWahllokalZustandLastSeen(
-                      "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "  ", LocalDateTime.now()))
+          .isThrownBy(() ->
+              unitUnderTest.setWahllokalZustandLastSeen(
+                  "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "  ", LocalDateTime.now()))
           .isSameAs(mockedWlsException);
     }
 
@@ -119,10 +118,9 @@ class WahllokalZustandServiceTest {
           .thenReturn(mockedWlsException);
 
       Assertions.assertThatExceptionOfType(FachlicheWlsException.class)
-          .isThrownBy(
-              () ->
-                  unitUnderTest.setWahllokalZustandLastSeen(
-                      "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "teamID", null))
+          .isThrownBy(() ->
+              unitUnderTest.setWahllokalZustandLastSeen(
+                  "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "teamID", null))
           .isSameAs(mockedWlsException);
     }
   }
@@ -158,10 +156,9 @@ class WahllokalZustandServiceTest {
           .thenReturn(mockedWlsException);
 
       Assertions.assertThatExceptionOfType(FachlicheWlsException.class)
-          .isThrownBy(
-              () ->
-                  unitUnderTest.setWahllokalZustandLetzteAbmeldung(
-                      "   ", "teamID", LocalDateTime.now()))
+          .isThrownBy(() ->
+              unitUnderTest.setWahllokalZustandLetzteAbmeldung(
+                  "   ", "teamID", LocalDateTime.now()))
           .isSameAs(mockedWlsException);
     }
 
@@ -175,10 +172,9 @@ class WahllokalZustandServiceTest {
           .thenReturn(mockedWlsException);
 
       Assertions.assertThatExceptionOfType(FachlicheWlsException.class)
-          .isThrownBy(
-              () ->
-                  unitUnderTest.setWahllokalZustandLetzteAbmeldung(
-                      "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "  ", LocalDateTime.now()))
+          .isThrownBy(() ->
+              unitUnderTest.setWahllokalZustandLetzteAbmeldung(
+                  "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "  ", LocalDateTime.now()))
           .isSameAs(mockedWlsException);
     }
 
@@ -192,10 +188,9 @@ class WahllokalZustandServiceTest {
           .thenReturn(mockedWlsException);
 
       Assertions.assertThatExceptionOfType(FachlicheWlsException.class)
-          .isThrownBy(
-              () ->
-                  unitUnderTest.setWahllokalZustandLetzteAbmeldung(
-                      "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "teamID", null))
+          .isThrownBy(() ->
+              unitUnderTest.setWahllokalZustandLetzteAbmeldung(
+                  "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "teamID", null))
           .isSameAs(mockedWlsException);
     }
   }

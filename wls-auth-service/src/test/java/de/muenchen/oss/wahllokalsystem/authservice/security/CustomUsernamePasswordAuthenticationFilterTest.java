@@ -176,10 +176,9 @@ class CustomUsernamePasswordAuthenticationFilterTest {
           .thenReturn(Optional.of(mockedLoginAttempts));
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.attemptAuthentication(
-                      httpServletRequest, new MockHttpServletResponse()))
+          .isThrownBy(() ->
+              unitUnderTest.attemptAuthentication(
+                  httpServletRequest, new MockHttpServletResponse()))
           .isInstanceOf(LockedException.class);
       Mockito.verify(errorMessageService, Mockito.times(1))
           .getErrorMessageUserIsLocked(Mockito.eq(username), Mockito.anyString());
@@ -199,10 +198,9 @@ class CustomUsernamePasswordAuthenticationFilterTest {
       Mockito.when(userService.isLocked(username)).thenReturn(false);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.attemptAuthentication(
-                      httpServletRequest, new MockHttpServletResponse()))
+          .isThrownBy(() ->
+              unitUnderTest.attemptAuthentication(
+                  httpServletRequest, new MockHttpServletResponse()))
           .isInstanceOf(BadCredentialsException.class)
           .withMessage(ErrorMessageService.INVALID_USERNAME_OR_PASSWORD);
     }
@@ -219,10 +217,9 @@ class CustomUsernamePasswordAuthenticationFilterTest {
       Mockito.when(userService.isLocked(username)).thenReturn(false);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.attemptAuthentication(
-                      httpServletRequest, new MockHttpServletResponse()))
+          .isThrownBy(() ->
+              unitUnderTest.attemptAuthentication(
+                  httpServletRequest, new MockHttpServletResponse()))
           .isInstanceOf(BadCredentialsException.class)
           .withMessage(ErrorMessageService.INVALID_USERNAME_OR_PASSWORD);
     }
@@ -256,10 +253,9 @@ class CustomUsernamePasswordAuthenticationFilterTest {
       }
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.attemptAuthentication(
-                      httpServletRequest, new MockHttpServletResponse()))
+          .isThrownBy(() ->
+              unitUnderTest.attemptAuthentication(
+                  httpServletRequest, new MockHttpServletResponse()))
           .isInstanceOf(BadCredentialsException.class)
           .withMessage(ErrorMessageService.INVALID_USERNAME_OR_PASSWORD);
     }
@@ -356,13 +352,12 @@ class CustomUsernamePasswordAuthenticationFilterTest {
           .validateLoginOrThrow(mockedLdapUserDetails);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.successfulAuthentication(
-                      httpServletRequest,
-                      new MockHttpServletResponse(),
-                      mockedFilterChain,
-                      mockedAuthentication))
+          .isThrownBy(() ->
+              unitUnderTest.successfulAuthentication(
+                  httpServletRequest,
+                  new MockHttpServletResponse(),
+                  mockedFilterChain,
+                  mockedAuthentication))
           .isSameAs(mockedValidationException);
     }
   }

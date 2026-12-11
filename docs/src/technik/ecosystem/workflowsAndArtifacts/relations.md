@@ -21,6 +21,7 @@ flowchart LR
 flowchart LR
     subgraph wls
         anyPR([jeder PR])
+        dependencyReview([any-service_pull-request-dependency-review])
     end
 
     subgraph githubActions
@@ -28,9 +29,14 @@ flowchart LR
        auto-assign
        populate-release-pr-links
     end
+    subgraph itmAction
+        action-dependency-review
+    end
     anyPR --> labeler
     anyPR --> auto-assign
     anyPR --> populate-release-pr-links
+    anyPR --> dependencyReview
+    dependencyReview --> action-dependency-review
     populate-release-pr-links --> note[/Nur wenn im PR Namen "Release" vorkommt,<br/>und das Release-PR-Template verwendet wurde/] 
     
     classDef text fill:#ffffff,font-style:italic,stroke:#4f4f4f

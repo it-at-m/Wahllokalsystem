@@ -201,16 +201,9 @@ export function useMbwUtils(wahlID: string, wahlbezirkID: string) {
       wahlID,
       wahlbezirkID
     );
-    try {
-      await postAusdruck(wahlbezirkID, wahlID, meldungsart, ausdruck).then(
-        async () => {
-          status.niederschrift.gedruckt = true;
-          await postStatus(wahlID, wahlbezirkID, status, false);
-        }
-      );
-    } catch {
-      logError("Fehler beim Speichern des Ausdrucks");
-    }
+    await postAusdruck(wahlbezirkID, wahlID, meldungsart, ausdruck);
+    status.niederschrift.gedruckt = true;
+    await postStatus(wahlID, wahlbezirkID, status, false);
   }
 
   async function getAusdruckNiederschrift(): Promise<string> {

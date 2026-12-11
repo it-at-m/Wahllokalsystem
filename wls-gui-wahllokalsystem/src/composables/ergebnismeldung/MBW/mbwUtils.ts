@@ -147,10 +147,16 @@ export function useMbwUtils(wahlID: string, wahlbezirkID: string) {
     }
   }
 
-  async function updateStatusAfterSchnellmeldungDrucken() {
+  async function sendAusdruckSchnellmeldung(ausdruck: string) {
     const status = await loadStatusByWahlIdAndWahlbezirkId(
       wahlID,
       wahlbezirkID
+    );
+    await postAusdruck(
+      wahlbezirkID,
+      wahlID,
+      MeldungsArtEnum.Schnellmeldung,
+      ausdruck
     );
     status.schnellmeldung.gedruckt = true;
     await postStatus(wahlID, wahlbezirkID, status, false);
@@ -257,7 +263,7 @@ export function useMbwUtils(wahlID: string, wahlbezirkID: string) {
       getAWerteForWahlbezirkAndWahl(wahlbezirkID, wahlID),
     sendSchnellmeldung,
     sendAusdruckNiederschrift,
-    updateStatusAfterSchnellmeldungDrucken,
+    sendAusdruckSchnellmeldung,
     sendNiederschrift,
     getAusdruckNiederschrift,
   };

@@ -29,16 +29,14 @@
         <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
         <maven.resources.plugin.version>3.5.0</maven.resources.plugin.version>
         <springdoc-openapi-maven-plugin.version>1.5</springdoc-openapi-maven-plugin.version>
-        <spotless-maven-plugin.version>3.10.4</spotless-maven-plugin.version>
+        <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
         <itm-java-codeformat.version>1.0.10</itm-java-codeformat.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <puppycrawl.checkstyle.version>14.5.0</puppycrawl.checkstyle.version>
-        <!-- Version muss mit der in den spring-boot-dependencies bereitgestellten Lombok-Version übereinstimmen -->
-        <org.projectlombok.lombok.version>1.18.48</org.projectlombok.lombok.version>
         <org.projectlombok.mapstructbinding.version>0.2.0</org.projectlombok.mapstructbinding.version>
         <org.springdoc.version>3.2.1</org.springdoc.version>
         <org.mapstruct.version>1.6.3</org.mapstruct.version>
-        <wls.common.version>1.9.0</wls.common.version>
+        <wls.common.version>2.0.0</wls.common.version>
         <com.tngtech.archunit.version>1.5.1</com.tngtech.archunit.version>
     </properties>
 
@@ -115,6 +113,11 @@
         <!-- wls-common -->
         <dependency>
             <groupId>de.muenchen.oss.wahllokalsystem.wls-common</groupId>
+            <artifactId>web</artifactId>
+            <version>${wls.common.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>de.muenchen.oss.wahllokalsystem.wls-common</groupId>
             <artifactId>security</artifactId>
             <version>${wls.common.version}</version>
         </dependency>
@@ -133,12 +136,6 @@
                     <artifactId>springdoc-openapi-starter-common</artifactId>
                 </exclusion>
             </exclusions>
-        </dependency>
-
-        <!-- json etc. -->
-        <dependency>
-            <groupId>com.jayway.jsonpath</groupId>
-            <artifactId>json-path</artifactId>
         </dependency>
 
         <!-- Datenbank -->
@@ -215,16 +212,12 @@
         </dependency>
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
-            <artifactId>archunit-junit5</artifactId>
+            <artifactId>archunit</artifactId>
             <version>${com.tngtech.archunit.version}</version>
             <scope>test</scope>
         </dependency>
 
         <!-- Logging -->
-        <dependency>
-            <groupId>io.micrometer</groupId>
-            <artifactId>micrometer-tracing</artifactId>
-        </dependency>
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-tracing-bridge-brave</artifactId>
@@ -246,22 +239,6 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- apache commons -->
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-collections4</artifactId>
-            <version>${apache.commons.collections4}</version>
-        </dependency>
-        <dependency>
-            <groupId>commons-io</groupId>
-            <artifactId>commons-io</artifactId>
-            <version>${apache.commons.io}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-lang3</artifactId>
-            <version>${apache.commons.lang3}</version>
-        </dependency>
         <!-- Configuration Processor -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -336,7 +313,6 @@
                         <path>
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
-                            <version>${org.projectlombok.lombok.version}</version>
                         </path>
                         <path>
                             <groupId>org.mapstruct</groupId>

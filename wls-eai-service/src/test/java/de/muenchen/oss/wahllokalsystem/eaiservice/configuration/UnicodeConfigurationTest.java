@@ -18,6 +18,10 @@ import de.muenchen.oss.wahllokalsystem.eaiservice.rest.ergebnismeldung.dto.Ergeb
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.ergebnismeldung.dto.MeldungsartDTO;
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.ergebnismeldung.dto.UngueltigeStimmzettelDTO;
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.ergebnismeldung.dto.WahlbriefeWerteDTO;
+import de.muenchen.oss.wahllokalsystem.wls.common.security.configuration.NoSecurityConfiguration;
+import de.muenchen.oss.wahllokalsystem.wls.common.web.CacheControlFilter;
+import de.muenchen.oss.wahllokalsystem.wls.common.web.ForwardedHeaderConfiguration;
+import de.muenchen.oss.wahllokalsystem.wls.common.web.nfcconverter.NfcRequestFilter;
 import java.util.Set;
 import lombok.val;
 import org.assertj.core.api.Assertions;
@@ -26,6 +30,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
@@ -52,9 +59,21 @@ class UnicodeConfigurationTest {
 
   @Autowired private ErgebnismeldungRepository ergebnismeldungRepository;
 
+  @Autowired private ApplicationContext applicationContext;
+
   @BeforeEach
   void setup() {
     ergebnismeldungRepository.deleteAll();
+  }
+
+  @Test
+  void should_registerCommonConfigurations_when_runningWithoutSecurity() {
+    Assertions.assertThat(applicationContext.getBeansOfType(CacheControlFilter.class)).hasSize(1);
+    Assertions.assertThat(applicationContext.getBeansOfType(ForwardedHeaderConfiguration.class))
+        .hasSize(1);
+    Assertions.assertThat(applicationContext.getBeansOfType(NfcRequestFilter.class)).hasSize(1);
+    Assertions.assertThat(applicationContext.getBeansOfType(NoSecurityConfiguration.class))
+        .hasSize(1);
   }
 
   @Test
@@ -69,10 +88,13 @@ class UnicodeConfigurationTest {
     restTestClient
         .post()
         .uri(ENTITY_ENDPOINT_URL)
+        .contentType(MediaType.APPLICATION_JSON)
         .body(ergebnisMeldungDto)
         .exchange()
         .expectStatus()
-        .isOk();
+        .isOk()
+        .expectHeader()
+        .valueEquals(HttpHeaders.CACHE_CONTROL, "no-cache, no-store, must-revalidate");
 
     // Check persisted entity contains a composed string via JPA repository.
     final Ergebnismeldung ergebnismeldung = ergebnismeldungRepository.findAll().iterator().next();

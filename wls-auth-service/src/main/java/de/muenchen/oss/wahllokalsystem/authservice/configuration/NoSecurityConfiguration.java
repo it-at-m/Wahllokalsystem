@@ -26,22 +26,20 @@ public class NoSecurityConfiguration {
     // @formatter:off
     http.headers(
             customizer -> customizer.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
-        .authorizeHttpRequests(
-            requests ->
-                requests
-                    .requestMatchers(PathPatternRequestMatcher.withDefaults().matcher("/**"))
-                    .permitAll()
-                    .anyRequest()
-                    .permitAll())
-        .sessionManagement(
-            customizer ->
-                customizer
-                    .sessionFixation()
-                    .migrateSession()
-                    .maximumSessions(1)
-                    .expiredUrl("/login")
-                    .maxSessionsPreventsLogin(false)
-                    .sessionRegistry(sessionRegistry))
+        .authorizeHttpRequests(requests ->
+            requests
+                .requestMatchers(PathPatternRequestMatcher.withDefaults().matcher("/**"))
+                .permitAll()
+                .anyRequest()
+                .permitAll())
+        .sessionManagement(customizer ->
+            customizer
+                .sessionFixation()
+                .migrateSession()
+                .maximumSessions(1)
+                .expiredUrl("/login")
+                .maxSessionsPreventsLogin(false)
+                .sessionRegistry(sessionRegistry))
         .csrf(AbstractHttpConfigurer::disable);
     // @formatter:on
     return http.build();

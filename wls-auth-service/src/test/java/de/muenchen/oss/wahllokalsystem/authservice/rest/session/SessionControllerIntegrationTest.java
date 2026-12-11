@@ -62,11 +62,10 @@ class SessionControllerIntegrationTest {
   private void purgeSessions() {
     sessionRegistry
         .getAllPrincipals()
-        .forEach(
-            p ->
-                sessionRegistry
-                    .getAllSessions(p, true)
-                    .forEach(s -> sessionRegistry.removeSessionInformation(s.getSessionId())));
+        .forEach(p ->
+            sessionRegistry
+                .getAllSessions(p, true)
+                .forEach(s -> sessionRegistry.removeSessionInformation(s.getSessionId())));
   }
 
   @Nested
@@ -85,11 +84,10 @@ class SessionControllerIntegrationTest {
       val foundSessions = responseBody.getSessions();
 
       Assertions.assertThat(foundSessions)
-          .filteredOn(
-              session ->
-                  session.getUsername().equals(session1.getAttribute("PRINCIPAL_NAME"))
-                      || session.getUsername().equals(session2.getAttribute("PRINCIPAL_NAME"))
-                      || session.getUsername().equals(session3.getAttribute("PRINCIPAL_NAME")))
+          .filteredOn(session ->
+              session.getUsername().equals(session1.getAttribute("PRINCIPAL_NAME"))
+                  || session.getUsername().equals(session2.getAttribute("PRINCIPAL_NAME"))
+                  || session.getUsername().equals(session3.getAttribute("PRINCIPAL_NAME")))
           .hasSize(3);
     }
   }
@@ -130,11 +128,10 @@ class SessionControllerIntegrationTest {
       val foundSessionsAfterKill = responseBodyAfterKill.getSessions();
       // session killed in sessionRegistry
       Assertions.assertThat(foundSessionsAfterKill)
-          .filteredOn(
-              session ->
-                  session.getUsername().equals(session1.getAttribute("PRINCIPAL_NAME"))
-                      || session.getUsername().equals(session2.getAttribute("PRINCIPAL_NAME"))
-                      || session.getUsername().equals(session3.getAttribute("PRINCIPAL_NAME")))
+          .filteredOn(session ->
+              session.getUsername().equals(session1.getAttribute("PRINCIPAL_NAME"))
+                  || session.getUsername().equals(session2.getAttribute("PRINCIPAL_NAME"))
+                  || session.getUsername().equals(session3.getAttribute("PRINCIPAL_NAME")))
           .hasSize(2);
     }
   }

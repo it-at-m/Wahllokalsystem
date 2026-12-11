@@ -290,7 +290,7 @@ class SecurityConfigurationTest {
     }
 
     @Test
-    @WithMockUser()
+    @WithMockUser
     void should_permitAccess_when_roleMappingsAuthorized() throws Exception {
       api.perform(get("/roles/mappings")).andExpect(status().isOk());
     }

@@ -77,12 +77,11 @@ public class SecurityConfiguration {
     http
         // Redirect to the login page when not authenticated from the
         // authorization endpoint
-        .exceptionHandling(
-            (exceptions) ->
+        .exceptionHandling(exceptions ->
                 exceptions.defaultAuthenticationEntryPointFor(
                     new LoginUrlAuthenticationEntryPoint(LOGIN_PATH),
                     new MediaTypeRequestMatcher(MediaType.TEXT_HTML)))
-        .oauth2ResourceServer((resourceServer) -> resourceServer.jwt(Customizer.withDefaults()))
+        .oauth2ResourceServer(resourceServer -> resourceServer.jwt(Customizer.withDefaults()))
         .logout(logoutspec -> logoutspec.clearAuthentication(true));
 
     return http.build();
@@ -97,50 +96,42 @@ public class SecurityConfiguration {
       UserService userService) {
     http.with(wlsFormLoginConfigurer, Customizer.withDefaults());
 
-    http.authorizeHttpRequests(
-            (requests) ->
-                requests
-                    .requestMatchers(
-                        // allow access to /actuator/info
-                        PathPatternRequestMatcher.withDefaults().matcher("/actuator/info"),
-                        // allow access to /actuator/health for OpenShift Health Check
-                        PathPatternRequestMatcher.withDefaults().matcher("/actuator/health"),
-                        // allow access to /actuator/health/liveness for OpenShift Liveness Check
-                        PathPatternRequestMatcher.withDefaults()
-                            .matcher("/actuator/health/liveness"),
-                        // allow access to /actuator/health/readiness for OpenShift Readiness Check
-                        PathPatternRequestMatcher.withDefaults()
-                            .matcher("/actuator/health/readiness"),
-                        // allow access to /actuator/metrics for Prometheus monitoring in OpenShift
-                        PathPatternRequestMatcher.withDefaults().matcher("/actuator/metrics"),
-                        PathPatternRequestMatcher.withDefaults().matcher("/v3/api-docs/**"),
-                        PathPatternRequestMatcher.withDefaults().matcher("/webjars/swagger-ui/**"),
-                        PathPatternRequestMatcher.withDefaults().matcher("/"),
-                        PathPatternRequestMatcher.withDefaults().matcher("/home"),
-                        PathPatternRequestMatcher.withDefaults().matcher("/css/*"),
-                        PathPatternRequestMatcher.withDefaults().matcher("/js/*"),
-                        PathPatternRequestMatcher.withDefaults().matcher("/logout"))
-                    .permitAll()
-                    .anyRequest()
-                    .authenticated())
-        .oauth2ResourceServer(
-            httpSecurityOAuth2ResourceServerConfigurer ->
-                httpSecurityOAuth2ResourceServerConfigurer.jwt(
-                    jwtConfigurer ->
-                        jwtConfigurer.jwtAuthenticationConverter(
-                            new JwtUserInfoAuthenticationConverter(userService))))
+    http.authorizeHttpRequests(requests ->
+            requests
+                .requestMatchers(
+                    // allow access to /actuator/info
+                    PathPatternRequestMatcher.withDefaults().matcher("/actuator/info"),
+                    // allow access to /actuator/health for OpenShift Health Check
+                    PathPatternRequestMatcher.withDefaults().matcher("/actuator/health"),
+                    // allow access to /actuator/health/liveness for OpenShift Liveness Check
+                    PathPatternRequestMatcher.withDefaults().matcher("/actuator/health/liveness"),
+                    // allow access to /actuator/health/readiness for OpenShift Readiness Check
+                    PathPatternRequestMatcher.withDefaults().matcher("/actuator/health/readiness"),
+                    // allow access to /actuator/metrics for Prometheus monitoring in OpenShift
+                    PathPatternRequestMatcher.withDefaults().matcher("/actuator/metrics"),
+                    PathPatternRequestMatcher.withDefaults().matcher("/v3/api-docs/**"),
+                    PathPatternRequestMatcher.withDefaults().matcher("/webjars/swagger-ui/**"),
+                    PathPatternRequestMatcher.withDefaults().matcher("/"),
+                    PathPatternRequestMatcher.withDefaults().matcher("/home"),
+                    PathPatternRequestMatcher.withDefaults().matcher("/css/*"),
+                    PathPatternRequestMatcher.withDefaults().matcher("/js/*"),
+                    PathPatternRequestMatcher.withDefaults().matcher("/logout"))
+                .permitAll()
+                .anyRequest()
+                .authenticated())
+        .oauth2ResourceServer(httpSecurityOAuth2ResourceServerConfigurer ->
+            httpSecurityOAuth2ResourceServerConfigurer.jwt(jwtConfigurer ->
+                jwtConfigurer.jwtAuthenticationConverter(
+                    new JwtUserInfoAuthenticationConverter(userService))))
         .logout(LogoutConfigurer::permitAll)
-        .logout(
-            logoutspec ->
-                logoutspec
-                    .permitAll(true)
-                    .clearAuthentication(true)
-                    .logoutRequestMatcher(
-                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/logout"))
-                    .logoutSuccessHandler(
-                        (_, _, authentication) ->
-                            log.info(
-                                "logout successful for {}", AuthUtils.getUsername(authentication))))
+        .logout(logoutspec ->
+            logoutspec
+                .permitAll(true)
+                .clearAuthentication(true)
+                .logoutRequestMatcher(
+                    PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/logout"))
+                .logoutSuccessHandler((_, _, authentication) ->
+                    log.info("logout successful for {}", AuthUtils.getUsername(authentication))))
         .securityContext(securityContext -> securityContext.requireExplicitSave(false));
 
     http.addFilterAfter(userMdcFilter, BearerTokenAuthenticationFilter.class);
@@ -183,15 +174,16 @@ public class SecurityConfiguration {
     } else if (rsaConfigurationProperties.getRsaKeySetting() == RSAKeySetting.GENERATED_KEY) {
       log.warn(
           """
-                            ##############################
-                            ##                          ##
-                            ##  Generierte RSA-Keys     ##
-                            ##      werden verwendet    ##
-                            ##                          ##
-                            ##  NICHT FÜR DEN           ##
-                            ##  PRODUKTIVEINSATZ        ##
-                            ##  BESTIMMT                ##
-                            ##############################""");
+          ##############################
+          ##                          ##
+          ##  Generierte RSA-Keys     ##
+          ##      werden verwendet    ##
+          ##                          ##
+          ##  NICHT FÜR DEN           ##
+          ##  PRODUKTIVEINSATZ        ##
+          ##  BESTIMMT                ##
+          ##############################\
+          """);
 
       val keyPair = generateRsaKey(rsaKeyPairSeed);
       publicKey = (RSAPublicKey) keyPair.getPublic();

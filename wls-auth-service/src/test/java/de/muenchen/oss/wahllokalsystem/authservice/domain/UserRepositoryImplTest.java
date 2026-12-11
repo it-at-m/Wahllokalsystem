@@ -235,12 +235,11 @@ class UserRepositoryImplTest {
       Mockito.when(cryptoUtils.encrypt(username)).thenReturn(mockedEncryptedUsername1);
 
       Mockito.when(userRepository.save(userToSave))
-          .then(
-              invocationOnMock -> {
-                val user = invocationOnMock.getArgument(0, User.class);
-                Assertions.assertThat(user.getUsername()).isEqualTo(mockedEncryptedUsername1);
-                return user;
-              });
+          .then(invocationOnMock -> {
+            val user = invocationOnMock.getArgument(0, User.class);
+            Assertions.assertThat(user.getUsername()).isEqualTo(mockedEncryptedUsername1);
+            return user;
+          });
 
       unitUnderTest.save(userToSave);
     }

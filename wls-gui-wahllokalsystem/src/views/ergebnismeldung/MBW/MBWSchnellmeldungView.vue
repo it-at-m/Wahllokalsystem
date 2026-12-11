@@ -169,7 +169,15 @@ async function onDruckenClicked() {
 
       const ausdruck = buildSchnellmeldungTemplateFromData(data);
       if (await printInWindow(ausdruck)) {
-        await sendAusdruckSchnellmeldung(ausdruck);
+        try {
+          await sendAusdruckSchnellmeldung(ausdruck);
+        } catch {
+          addNotification(
+            "Fehler beim Speichern des Ausdrucks der Schnellmeldung.",
+            UserNotificationCategoryEnum.WARNING
+          );
+          return;
+        }
 
         setStepDone(wahlID, wahlbezirkID, MbwStepsEnum.MBW_SCHNELLMELDUNG);
         await router.push(getNextRoute());

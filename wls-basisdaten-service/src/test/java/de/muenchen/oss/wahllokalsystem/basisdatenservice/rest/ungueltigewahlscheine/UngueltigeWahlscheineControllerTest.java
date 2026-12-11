@@ -96,10 +96,9 @@ class UngueltigeWahlscheineControllerTest {
           .thenReturn(mockedServiceWriteModel);
 
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.setUngueltigeWahlscheine(
-                      wahltagID, WahlbezirkArtDTO.UWB, servletRequest));
+          .isThrownBy(() ->
+              unitUnderTest.setUngueltigeWahlscheine(
+                  wahltagID, WahlbezirkArtDTO.UWB, servletRequest));
 
       Mockito.verify(ungueltigeWahlscheineService)
           .setUngueltigeWahlscheine(mockedServiceWriteModel);
@@ -120,10 +119,9 @@ class UngueltigeWahlscheineControllerTest {
                   ExceptionConstants.POSTUNGUELTIGEWS_SPEICHERN_NICHT_ERFOLGREICH))
           .thenReturn(mockedWlsException);
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  unitUnderTest.setUngueltigeWahlscheine(
-                      wahltagID, WahlbezirkArtDTO.UWB, servletRequest))
+      Assertions.assertThatThrownBy(() ->
+              unitUnderTest.setUngueltigeWahlscheine(
+                  wahltagID, WahlbezirkArtDTO.UWB, servletRequest))
           .isSameAs(mockedWlsException);
 
       Mockito.verify(ungueltigeWahlscheineService, times(0)).setUngueltigeWahlscheine(any());

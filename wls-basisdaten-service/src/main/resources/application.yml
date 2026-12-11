@@ -12,6 +12,7 @@ spring:
         - db-h2
         - dummy.clients
         - dummy.nobezirkid.check
+  datasource.url: jdbc:h2:mem:${random.uuid}
   flyway:
     locations:
       - classpath:db/migrations/{vendor}
@@ -29,25 +30,25 @@ spring:
     properties:
       hibernate:
         generate_statistics: false # when true, enable logger org.hibernate.engine.internal.StatisticalLoggingSessionEventListener with debug
-
   servlet:
     multipart:
       max-file-size: 5MB
-
+  web:
+    error:
+      include-exception: false
+      include-stacktrace: never
+      whitelabel:
+        enabled: false
 security:
   # possible values: none, all, changing (With changing, only changing requests such as POST, PUT, DELETE are logged)
   logging.requests: all
   oauth2:
+    # Used by wls-common to retrieve authorities; this is not a Spring Boot resource-server property.
     resource.user-info-uri: http://host.docker.internal:8100/user
 
 server:
   shutdown: "graceful"
   port: 8080
-  error:
-    include-exception: false
-    include-stacktrace: never
-    whitelabel:
-      enabled: false
   max-http-request-header-size: 32KB
 
 # Config for spring actuator endpoints
@@ -62,9 +63,12 @@ management:
     access:
       default: none
   endpoint:
-    health.enabled: true
-    info.enabled: true
-    prometheus.enabled: true
+    health:
+      access: unrestricted
+    info:
+      access: unrestricted
+    prometheus:
+        access: unrestricted
   health:
     db:
       enabled: false
@@ -75,9 +79,13 @@ info.application.name: @project.artifactId@
 info.application.version: @project.version@
 
 service:
+  swagger.title: Basisdatenservice
   info:
     oid: WLS-BASISDATEN
   config:
+    # Use true when the trusted proxy sends Forwarded instead of X-Forwarded-* headers.
+    # The proxy must remove untrusted forwarded headers from incoming requests.
+    forwarded.use-standard-header: false
     ungueltigewahlscheine:
       filenamesuffix: Ungueltigews.csv
     manual:

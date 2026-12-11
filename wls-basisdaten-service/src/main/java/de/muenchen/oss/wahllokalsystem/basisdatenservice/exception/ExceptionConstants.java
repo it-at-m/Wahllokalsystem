@@ -14,7 +14,7 @@ public class ExceptionConstants {
 
   private static final String CODE_UNSAVEABLE = "903";
   private static final String MSG_UNSAVEABLE =
-      "Fehler beim speichern: Daten konnten nicht gespeichert werden.";
+      "Fehler beim Speichern: Daten konnten nicht gespeichert werden.";
 
   private static final String CODE_NO_DATA_WAHLBEZIRK = "402";
 

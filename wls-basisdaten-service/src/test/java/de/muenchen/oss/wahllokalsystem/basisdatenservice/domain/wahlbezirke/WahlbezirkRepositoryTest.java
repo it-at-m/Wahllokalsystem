@@ -39,7 +39,7 @@ class WahlbezirkRepositoryTest {
     List<Wahlbezirk> foundWahlbezirke = repository.findByWahltag(wahltag);
 
     Assertions.assertThat(foundWahlbezirke.size()).isEqualTo(wahlbezirkeToSave.size());
-    Assertions.assertThat(foundWahlbezirke).allMatch((wbz) -> wbz.getWahltag().equals(wahltag));
+    Assertions.assertThat(foundWahlbezirke).allMatch(wbz -> wbz.getWahltag().equals(wahltag));
   }
 
   @Nested

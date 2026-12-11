@@ -133,8 +133,7 @@ class SecurityConfigurationTest {
     @WithMockUser
     void should_denyAccess_when_accessingUnlockUserAuthorizedButWithoutRequiredAuthority()
         throws Exception {
-      api.perform(post("/user/username/unlock").with(csrf()))
-          .andExpect(status().isInternalServerError());
+      api.perform(post("/user/username/unlock").with(csrf())).andExpect(status().isForbidden());
     }
 
     @Test
@@ -171,7 +170,7 @@ class SecurityConfigurationTest {
     void should_denyAccess_when_accessingInvalidateSessionAuthorizedButWithoutRequiredAuthority()
         throws Exception {
       api.perform(post("/oauthsessions/sessionID/invalidate").with(csrf()))
-          .andExpect(status().isInternalServerError());
+          .andExpect(status().isForbidden());
     }
 
     @Test
@@ -191,7 +190,7 @@ class SecurityConfigurationTest {
     @WithMockUser
     void should_denyAccess_when_accessingOauthSessionsAuthorizedButWithoutRequiredAuthority()
         throws Exception {
-      api.perform(get("/oauthsessions/")).andExpect(status().isInternalServerError());
+      api.perform(get("/oauthsessions/")).andExpect(status().isForbidden());
     }
 
     @Test

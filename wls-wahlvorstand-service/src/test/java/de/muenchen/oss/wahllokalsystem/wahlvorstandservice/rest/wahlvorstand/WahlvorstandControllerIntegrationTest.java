@@ -17,7 +17,6 @@ import de.muenchen.oss.wahllokalsystem.wahlvorstandservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wahlvorstandservice.utils.TestDataFactory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDate;
 import lombok.val;
 import org.assertj.core.api.Assertions;
@@ -57,7 +56,6 @@ public class WahlvorstandControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_WAHLVORSTAND);
     wahlvorstandRepository.deleteAll();
   }
 
@@ -100,7 +98,6 @@ public class WahlvorstandControllerIntegrationTest {
     @Test
     void should_returnWahlvorstand_when_dataFound() throws Exception {
       val wahlvorstand = TestDataFactory.CreateWahlvorstandEntity.withData();
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAHLVORSTAND);
       wahlvorstandRepository.save(wahlvorstand);
       val mockedWahlvorstandModel =
           TestDataFactory.CreateWahlvorstandModel.fromEntity(wahlvorstand);
@@ -246,11 +243,7 @@ public class WahlvorstandControllerIntegrationTest {
       return MockMvcRequestBuilders.get("/businessActions/wahlvorstand/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_WAHLVORSTAND),
-                      new SimpleGrantedAuthority(Authorities.SERVICE_UPDATE_WAHLVORSTAND),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_WAHLVORSTAND),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_WAHLVORSTAND))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
 
@@ -280,7 +273,6 @@ public class WahlvorstandControllerIntegrationTest {
           .andExpect(status().isOk())
           .andReturn();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_WAHLVORSTAND);
       val wahlvorstandFromRepo = wahlvorstandRepository.findById(wahlbezirkID).get();
       val expectedWahlvorstand =
           wahlvorstandModelMapper.toEntity(
@@ -328,9 +320,7 @@ public class WahlvorstandControllerIntegrationTest {
       val wahlbezirkID = "wahlbezirkID";
 
       val wahlvorstandToOverride = TestDataFactory.CreateWahlvorstandEntity.withData();
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAHLVORSTAND);
       wahlvorstandRepository.save(wahlvorstandToOverride);
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_WAHLVORSTAND);
       val wahlvorstandBeforeOverridden = wahlvorstandRepository.findById(wahlbezirkID).get();
 
       val mockedWahlvorstandDTO = TestDataFactory.CreateWahlvorstandWriteDto.withData();
@@ -345,7 +335,6 @@ public class WahlvorstandControllerIntegrationTest {
           .andExpect(status().isOk())
           .andReturn();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_WAHLVORSTAND);
       val wahlvorstandFromRepo = wahlvorstandRepository.findById(wahlbezirkID).get();
       val expectedWahlvorstand =
           wahlvorstandModelMapper.toEntity(
@@ -377,9 +366,7 @@ public class WahlvorstandControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_POST_WAHLVORSTAND),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_WAHLVORSTAND))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
           .contentType(MediaType.APPLICATION_JSON)
           .content(objectMapper.writeValueAsString(requestBody));

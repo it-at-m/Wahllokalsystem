@@ -760,9 +760,22 @@ describe("mbwUtils", () => {
     });
   });
 
-  describe("updateStatusAfterSchnellmeldungDrucken", () => {
-    it("should_updateStatusWithGedrucktTrue_when_schnellmeldungDruckenIsCalled", async () => {
-      await unitUnderTest.updateStatusAfterSchnellmeldungDrucken();
+  describe("sendAusdruckSchnellmeldung", () => {
+    it("should_saveAusdruckAndUpdateStatus_when_schnellmeldungDruckenIsCalled", async () => {
+      const ausdruck = "<html>Schnellmeldung</html>";
+      mockDefinitions.postAusdruck.mockResolvedValueOnce(undefined);
+
+      await unitUnderTest.sendAusdruckSchnellmeldung(ausdruck);
+
+      expect(mockDefinitions.postAusdruck).toHaveBeenCalledWith(
+        wahlbezirkID,
+        wahlID,
+        MeldungsArtEnum.Schnellmeldung,
+        ausdruck
+      );
+      expect(
+        mockDefinitions.postAusdruck.mock.invocationCallOrder[0]
+      ).toBeLessThan(mockDefinitions.postStatus.mock.invocationCallOrder[0]);
 
       expect(mockDefinitions.postStatus).toHaveBeenCalledWith(
         wahlID,
@@ -787,6 +800,17 @@ describe("mbwUtils", () => {
         },
         false
       );
+    });
+
+    it("should_notUpdateStatus_when_savingAusdruckFails", async () => {
+      const error = new Error("saving failed");
+      mockDefinitions.postAusdruck.mockRejectedValueOnce(error);
+
+      await expect(
+        unitUnderTest.sendAusdruckSchnellmeldung("<html>Schnellmeldung</html>")
+      ).rejects.toThrow(error);
+
+      expect(mockDefinitions.postStatus).not.toHaveBeenCalled();
     });
   });
 

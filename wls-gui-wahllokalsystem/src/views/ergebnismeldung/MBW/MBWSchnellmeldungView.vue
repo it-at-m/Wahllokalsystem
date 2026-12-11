@@ -88,7 +88,7 @@ const { isBWB, currentUserWahlbezirkNummer } = storeToRefs(useUserStore());
 const {
   isSendingSchnellmeldung,
   sendSchnellmeldung,
-  updateStatusAfterSchnellmeldungDrucken,
+  sendAusdruckSchnellmeldung,
 } = useMbwUtils(wahlID, wahlbezirkID);
 const { prepareDataForSchnellmeldungDruck } = useMbwSchnellmeldungDruckService(
   wahlID,
@@ -167,8 +167,17 @@ async function onDruckenClicked() {
           currentUserWahlbezirkNummer.value
         );
 
-      if (await printInWindow(buildSchnellmeldungTemplateFromData(data))) {
-        await updateStatusAfterSchnellmeldungDrucken();
+      const ausdruck = buildSchnellmeldungTemplateFromData(data);
+      if (await printInWindow(ausdruck)) {
+        try {
+          await sendAusdruckSchnellmeldung(ausdruck);
+        } catch {
+          addNotification(
+            "Fehler beim Speichern des Ausdrucks der Schnellmeldung.",
+            UserNotificationCategoryEnum.WARNING
+          );
+          return;
+        }
 
         setStepDone(wahlID, wahlbezirkID, MbwStepsEnum.MBW_SCHNELLMELDUNG);
         await router.push(getNextRoute());

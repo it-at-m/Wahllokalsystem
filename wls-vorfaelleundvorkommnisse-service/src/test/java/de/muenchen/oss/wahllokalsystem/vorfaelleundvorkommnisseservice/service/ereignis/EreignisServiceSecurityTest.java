@@ -4,13 +4,11 @@ import de.muenchen.oss.wahllokalsystem.vorfaelleundvorkommnisseservice.MicroServ
 import de.muenchen.oss.wahllokalsystem.vorfaelleundvorkommnisseservice.TestConstants;
 import de.muenchen.oss.wahllokalsystem.vorfaelleundvorkommnisseservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.vorfaelleundvorkommnisseservice.utils.TestdataFactory;
-import de.muenchen.oss.wahllokalsystem.wls.common.exception.TechnischeWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.BezirkIDPermissionEvaluator;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.List;
 import java.util.stream.Stream;
 import lombok.val;
-import org.apache.commons.lang3.ArrayUtils;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -47,7 +45,7 @@ public class EreignisServiceSecurityTest {
     void should_notThrowException_when_givenAllAuthorities() {
       val wahlbezirkID = "wahlbezirkID";
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_EREIGNISSE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(
                   Mockito.eq(wahlbezirkID), Mockito.any()))
@@ -61,7 +59,7 @@ public class EreignisServiceSecurityTest {
     void should_throwAccessDeniedException_when_bezirkIDPermissionEvaluatorReturnsFalse() {
       val wahlbezirkID = "wahlbezirkID";
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_EREIGNISSE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(
                   Mockito.eq(wahlbezirkID), Mockito.any()))
@@ -89,7 +87,7 @@ public class EreignisServiceSecurityTest {
 
     private static Stream<Arguments> getMissingAuthoritiesVariations() {
       return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_GET_EREIGNISSE);
+          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 
@@ -105,7 +103,7 @@ public class EreignisServiceSecurityTest {
           TestdataFactory.CreateEreignisseWriteModel.withData(
               wahlbezirkID, mockedEreignisModelList);
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_SET_EREIGNISSE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(
                   Mockito.eq(wahlbezirkID), Mockito.any()))
@@ -124,7 +122,7 @@ public class EreignisServiceSecurityTest {
           TestdataFactory.CreateEreignisseWriteModel.withData(
               wahlbezirkID, mockedEreignisModelList);
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_SET_EREIGNISSE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(
                   Mockito.eq(wahlbezirkID), Mockito.any()))
@@ -138,10 +136,7 @@ public class EreignisServiceSecurityTest {
     @MethodSource("getMissingServiceAuthoritiesVariations")
     void should_throwAccessDeniedException_when_serviceAuthoritiesMissing(
         final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(
-          ArrayUtils.addAll(
-              Authorities.ALL_REPO_AUTHORITIES_SET_EREIGNISSE,
-              argumentsAccessor.get(0, String[].class)));
+      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
       val wahlbezirkID = "wahlbezirkID";
       val mockedEreignisModelList =
           List.of(TestdataFactory.CreateEreignisModel.withData("beschreibung"));
@@ -155,36 +150,7 @@ public class EreignisServiceSecurityTest {
 
     private static Stream<Arguments> getMissingServiceAuthoritiesVariations() {
       return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_SERVICE_AUTHORITIES_SET_EREIGNISSE);
-    }
-
-    @ParameterizedTest(name = "{index} {1} missing")
-    @MethodSource("getMissingRepositoryAuthoritiesVariations")
-    void should_throwTechnischeWlsException_when_repositoryAuthoritiesMissing(
-        final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(
-          ArrayUtils.addAll(
-              Authorities.ALL_SERVICE_AUTHORITIES_SET_EREIGNISSE,
-              argumentsAccessor.get(0, String[].class)));
-
-      val wahlbezirkID = "wahlbezirkID";
-      val mockedEreignisModelList =
-          List.of(TestdataFactory.CreateEreignisModel.withData("beschreibung"));
-      val mockedEreignisseWriteModel =
-          TestdataFactory.CreateEreignisseWriteModel.withData(
-              wahlbezirkID, mockedEreignisModelList);
-      Mockito.when(
-              bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(
-                  Mockito.eq(wahlbezirkID), Mockito.any()))
-          .thenReturn(true);
-
-      Assertions.assertThatThrownBy(() -> unitUnderTest.postEreignisse(mockedEreignisseWriteModel))
-          .isInstanceOf(TechnischeWlsException.class);
-    }
-
-    private static Stream<Arguments> getMissingRepositoryAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_REPO_AUTHORITIES_SET_EREIGNISSE);
+          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 }

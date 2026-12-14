@@ -23,7 +23,7 @@ public class UrnenwahlSchliessungsUhrzeitService {
   private final ExceptionFactory exceptionFactory;
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorbereitung_BUSINESSACTION_GetUrnenwahlSchliessungsuhrzeit')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
   public Optional<UrnenwahlSchliessungsUhrzeitModel> getUrnenwahlSchliessungsUhrzeit(
       @P("wahlbezirkID") final String wahlbezirkID) {
@@ -40,7 +40,7 @@ public class UrnenwahlSchliessungsUhrzeitService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorbereitung_BUSINESSACTION_PostUrnenwahlSchliessungsuhrzeit')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#urnenwahlSchliessungsUhrzeitToSet.wahlbezirkID(), authentication)")
   public void setUrnenwahlSchliessungsUhrzeit(
       @P("urnenwahlSchliessungsUhrzeitToSet")

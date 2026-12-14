@@ -10,7 +10,6 @@ import de.muenchen.oss.wahllokalsystem.monitoringservice.domain.waehleranzahl.Wa
 import de.muenchen.oss.wahllokalsystem.monitoringservice.domain.waehleranzahl.WaehleranzahlRepository;
 import de.muenchen.oss.wahllokalsystem.monitoringservice.rest.waehleranzahl.WaehleranzahlDTOMapper;
 import de.muenchen.oss.wahllokalsystem.monitoringservice.utils.Authorities;
-import de.muenchen.oss.wahllokalsystem.wls.common.exception.TechnischeWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.BezirkIDPermissionEvaluator;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
@@ -59,7 +58,6 @@ public class WaehleranzahlServiceSecurityTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_WAEHLERANZAHL);
     waehleranzahlRepository.deleteAll();
   }
 
@@ -72,10 +70,9 @@ public class WaehleranzahlServiceSecurityTest {
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
       BezirkUndWahlID bezirkUndWahlID = new BezirkUndWahlID("wahlID01", "wahlbezirkID01");
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAEHLERANZAHL);
       waehleranzahlRepository.save(new Waehleranzahl(bezirkUndWahlID, 99, LocalDateTime.now()));
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_WAEHLERANZAHL);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       Assertions.assertThatNoException()
           .isThrownBy(() -> waehleranzahlService.getWahlbeteiligung(bezirkUndWahlID));
@@ -96,7 +93,7 @@ public class WaehleranzahlServiceSecurityTest {
 
     private static Stream<Arguments> getMissingAuthoritiesVariations() {
       return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_GET_WAEHLERANZAHL);
+          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
 
     @Test
@@ -104,7 +101,7 @@ public class WaehleranzahlServiceSecurityTest {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(false);
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_WAEHLERANZAHL);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       BezirkUndWahlID bezirkUndWahlID = new BezirkUndWahlID("wahlID01", "wahlbezirkID01");
       Assertions.assertThatExceptionOfType(AccessDeniedException.class)
           .isThrownBy(() -> waehleranzahlService.getWahlbeteiligung(bezirkUndWahlID))
@@ -120,7 +117,7 @@ public class WaehleranzahlServiceSecurityTest {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_SET_WAEHLERANZAHL);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       String wahlID = "wahlID01";
       String wahlbezirkID = "wahlbezirkID01";
       BezirkUndWahlID bezirkUndWahlID = new BezirkUndWahlID(wahlID, wahlbezirkID);
@@ -139,12 +136,14 @@ public class WaehleranzahlServiceSecurityTest {
           .isThrownBy(() -> waehleranzahlService.postWahlbeteiligung(waehleranzahlToSave));
     }
 
-    @Test
-    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing() throws Exception {
+    @ParameterizedTest(name = "{index} - {1} missing")
+    @MethodSource("getMissingAuthoritiesVariations")
+    void should_failWithAccessDeniedException_when_anyAuthorityIsMissing(
+        final ArgumentsAccessor argumentsAccessor) throws Exception {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAEHLERANZAHL);
+      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
 
       String wahlID = "wahlID01";
       String wahlbezirkID = "wahlbezirkID01";
@@ -165,30 +164,9 @@ public class WaehleranzahlServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @Test
-    void should_failWithTechnischeWlsException_when_repoAuthorityIsMissing() throws Exception {
-      Mockito.when(
-              bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
-          .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_WAEHLERANZAHL);
-
-      String wahlID = "wahlID01";
-      String wahlbezirkID = "wahlbezirkID01";
-      BezirkUndWahlID bezirkUndWahlID = new BezirkUndWahlID(wahlID, wahlbezirkID);
-      val waehleranzahlToSave = new WaehleranzahlModel(bezirkUndWahlID, 99L, LocalDateTime.now());
-
-      val waehleranzahlDTO = waehleranzahlDTOMapper.toDTO(waehleranzahlToSave);
-      WireMock.stubFor(
-          WireMock.post("/wahlbeteiligung")
-              .willReturn(
-                  WireMock.aResponse()
-                      .withHeader("Content-Type", "application/json")
-                      .withStatus(HttpStatus.OK.value())
-                      .withBody(objectMapper.writeValueAsBytes(waehleranzahlDTO))));
-
-      Assertions.assertThatThrownBy(
-              () -> waehleranzahlService.postWahlbeteiligung(waehleranzahlToSave))
-          .isInstanceOf(TechnischeWlsException.class);
+    private static Stream<Arguments> getMissingAuthoritiesVariations() {
+      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
+          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
 
     @Test
@@ -196,7 +174,7 @@ public class WaehleranzahlServiceSecurityTest {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(false);
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_SET_WAEHLERANZAHL);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       BezirkUndWahlID bezirkUndWahlID = new BezirkUndWahlID("wahlID01", "wahlbezirkID01");
       val waehleranzahl = new WaehleranzahlModel(bezirkUndWahlID, 99L, LocalDateTime.now());
       Assertions.assertThatExceptionOfType(AccessDeniedException.class)

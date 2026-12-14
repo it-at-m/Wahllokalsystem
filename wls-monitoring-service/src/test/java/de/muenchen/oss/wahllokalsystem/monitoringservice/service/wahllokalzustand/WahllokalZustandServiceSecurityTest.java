@@ -15,11 +15,16 @@ import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlI
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDateTime;
 import java.util.Set;
+import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -58,7 +63,7 @@ public class WahllokalZustandServiceSecurityTest {
           .thenReturn(true);
       Mockito.when(teamIDPermissionEvaluator.tokenUserteamIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_LASTSEEN);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val wahlbezirkID = "wahlbezirkID01";
       val teamID = "B";
 
@@ -76,14 +81,16 @@ public class WahllokalZustandServiceSecurityTest {
           .isThrownBy(() -> wahllokalZustandService.postLastSeen(wahlbezirkID, teamID));
     }
 
-    @Test
-    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing() {
+    @ParameterizedTest(name = "{index} - {1} missing")
+    @MethodSource("getMissingAuthoritiesVariations")
+    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing(
+        final ArgumentsAccessor argumentsAccessor) {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
       Mockito.when(teamIDPermissionEvaluator.tokenUserteamIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_LAST_LOGOUT);
+      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
       val wahlbezirkID = "wahlbezirkID01";
       val teamID = "B";
 
@@ -96,6 +103,11 @@ public class WahllokalZustandServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
+    private static Stream<Arguments> getMissingAuthoritiesVariations() {
+      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
+          new String[] {Authorities.WLS_WAHLVORSTAND});
+    }
+
     @Test
     void should_throwException_when_givenAllAuthoritiesButWahlbezirkIDDoesNotMatch() {
       Mockito.when(
@@ -103,7 +115,7 @@ public class WahllokalZustandServiceSecurityTest {
           .thenReturn(false);
       Mockito.when(teamIDPermissionEvaluator.tokenUserteamIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_LASTSEEN);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val teamID = "B";
@@ -120,7 +132,7 @@ public class WahllokalZustandServiceSecurityTest {
           .thenReturn(true);
       Mockito.when(teamIDPermissionEvaluator.tokenUserteamIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(false);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_LASTSEEN);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val teamID = "B";
@@ -141,7 +153,7 @@ public class WahllokalZustandServiceSecurityTest {
           .thenReturn(true);
       Mockito.when(teamIDPermissionEvaluator.tokenUserteamIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_LAST_LOGOUT);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val wahlbezirkID = "wahlbezirkID01";
       val teamID = "B";
 
@@ -163,14 +175,16 @@ public class WahllokalZustandServiceSecurityTest {
           .isThrownBy(() -> wahllokalZustandService.postLetzteAbmeldung(wahlbezirkID, teamID));
     }
 
-    @Test
-    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing() {
+    @ParameterizedTest(name = "{index} - {1} missing")
+    @MethodSource("getMissingAuthoritiesVariations")
+    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing(
+        final ArgumentsAccessor argumentsAccessor) {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
       Mockito.when(teamIDPermissionEvaluator.tokenUserteamIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_LASTSEEN);
+      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
       val wahlbezirkID = "wahlbezirkID01";
       val teamID = "B";
 
@@ -183,6 +197,11 @@ public class WahllokalZustandServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
+    private static Stream<Arguments> getMissingAuthoritiesVariations() {
+      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
+          new String[] {Authorities.WLS_WAHLVORSTAND});
+    }
+
     @Test
     void should_throwException_when_givenAllAuthoritiesButWahlbezirkIDDoesNotMatch() {
       Mockito.when(
@@ -190,7 +209,7 @@ public class WahllokalZustandServiceSecurityTest {
           .thenReturn(false);
       Mockito.when(teamIDPermissionEvaluator.tokenUserteamIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_LAST_LOGOUT);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val teamID = "B";
@@ -207,7 +226,7 @@ public class WahllokalZustandServiceSecurityTest {
           .thenReturn(true);
       Mockito.when(teamIDPermissionEvaluator.tokenUserteamIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(false);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_LAST_LOGOUT);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val teamID = "B";
@@ -226,7 +245,7 @@ public class WahllokalZustandServiceSecurityTest {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_SCHNELLMELDUNG_SENDUNGSUHRZEIT);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
@@ -253,12 +272,14 @@ public class WahllokalZustandServiceSecurityTest {
                       new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()));
     }
 
-    @Test
-    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing() {
+    @ParameterizedTest(name = "{index} - {1} missing")
+    @MethodSource("getMissingAuthoritiesVariations")
+    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing(
+        final ArgumentsAccessor argumentsAccessor) {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_LASTSEEN);
+      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
 
@@ -276,12 +297,17 @@ public class WahllokalZustandServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
+    private static Stream<Arguments> getMissingAuthoritiesVariations() {
+      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
+          new String[] {Authorities.WLS_WAHLVORSTAND});
+    }
+
     @Test
     void should_throwException_when_givenAllAuthoritiesButWahlbezirkIDDoesNotMatch() {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(false);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_SCHNELLMELDUNG_SENDUNGSUHRZEIT);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
@@ -303,7 +329,7 @@ public class WahllokalZustandServiceSecurityTest {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_SCHNELLMELDUNG_DRUCKUHRZEIT);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
@@ -330,12 +356,14 @@ public class WahllokalZustandServiceSecurityTest {
                       new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()));
     }
 
-    @Test
-    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing() {
+    @ParameterizedTest(name = "{index} - {1} missing")
+    @MethodSource("getMissingAuthoritiesVariations")
+    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing(
+        final ArgumentsAccessor argumentsAccessor) {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_LASTSEEN);
+      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
 
@@ -353,12 +381,17 @@ public class WahllokalZustandServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
+    private static Stream<Arguments> getMissingAuthoritiesVariations() {
+      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
+          new String[] {Authorities.WLS_WAHLVORSTAND});
+    }
+
     @Test
     void should_throwException_when_givenAllAuthoritiesButWahlbezirkIDDoesNotMatch() {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(false);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_SCHNELLMELDUNG_DRUCKUHRZEIT);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
@@ -380,7 +413,7 @@ public class WahllokalZustandServiceSecurityTest {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_NIEDERSCHRIFT_SENDUNGSUHRZEIT);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
@@ -415,12 +448,14 @@ public class WahllokalZustandServiceSecurityTest {
                       new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()));
     }
 
-    @Test
-    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing() {
+    @ParameterizedTest(name = "{index} - {1} missing")
+    @MethodSource("getMissingAuthoritiesVariations")
+    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing(
+        final ArgumentsAccessor argumentsAccessor) {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_LASTSEEN);
+      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
 
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
@@ -439,12 +474,17 @@ public class WahllokalZustandServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
+    private static Stream<Arguments> getMissingAuthoritiesVariations() {
+      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
+          new String[] {Authorities.WLS_WAHLVORSTAND});
+    }
+
     @Test
     void should_throwException_when_givenAllAuthoritiesButWahlbezirkIDDoesNotMatch() {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(false);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_NIEDERSCHRIFT_SENDUNGSUHRZEIT);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
@@ -466,7 +506,7 @@ public class WahllokalZustandServiceSecurityTest {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_NIEDERSCHRIFT_DRUCKUHRZEIT);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
@@ -493,12 +533,14 @@ public class WahllokalZustandServiceSecurityTest {
                       new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()));
     }
 
-    @Test
-    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing() {
+    @ParameterizedTest(name = "{index} - {1} missing")
+    @MethodSource("getMissingAuthoritiesVariations")
+    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing(
+        final ArgumentsAccessor argumentsAccessor) {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_LASTSEEN);
+      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
 
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
@@ -517,12 +559,17 @@ public class WahllokalZustandServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
+    private static Stream<Arguments> getMissingAuthoritiesVariations() {
+      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
+          new String[] {Authorities.WLS_WAHLVORSTAND});
+    }
+
     @Test
     void should_throwException_when_givenAllAuthoritiesButWahlbezirkIDDoesNotMatch() {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(false);
-      SecurityUtils.runWith(Authorities.SERVICE_POST_NIEDERSCHRIFT_DRUCKUHRZEIT);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";

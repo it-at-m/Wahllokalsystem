@@ -7,9 +7,7 @@ import de.muenchen.oss.wahllokalsystem.infomanagementservice.domain.konfiguratio
 import de.muenchen.oss.wahllokalsystem.infomanagementservice.service.konfiguration.model.KonfigurationKonfigKey;
 import de.muenchen.oss.wahllokalsystem.infomanagementservice.service.konfiguration.model.KonfigurationSetModel;
 import de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities;
-import de.muenchen.oss.wahllokalsystem.wls.common.exception.TechnischeWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
-import java.util.Arrays;
 import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
@@ -45,7 +43,6 @@ public class KonfigurationServiceSecurityTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_KONFIGURATION);
     konfigurationRepository.deleteAll();
   }
 
@@ -54,7 +51,7 @@ public class KonfigurationServiceSecurityTest {
 
     @Test
     void should_notThrowException_when_callingAuthorized() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_KONFIGURATION);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       Assertions.assertThatNoException()
           .isThrownBy(
@@ -74,7 +71,7 @@ public class KonfigurationServiceSecurityTest {
 
     private static Stream<Arguments> getMissingAuthoritiesVariations() {
       return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_GET_KONFIGURATION);
+          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 
@@ -83,7 +80,7 @@ public class KonfigurationServiceSecurityTest {
 
     @Test
     void should_notThrowException_when_callingAuthorized() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_SET_KONFIGURATION);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val konfigurationSetModel =
           new KonfigurationSetModel("schluessel", "wert", "beschreibung", "standwert");
@@ -92,12 +89,11 @@ public class KonfigurationServiceSecurityTest {
           .isThrownBy(() -> konfigurationService.setKonfiguration(konfigurationSetModel));
     }
 
-    @Test
-    void should_throwException_when_servicePostAuthorityIsMissing() {
-      SecurityUtils.runWith(
-          removeAuthority(
-              Authorities.ALL_AUTHORITIES_SET_KONFIGURATION,
-              Authorities.SERVICE_POST_KONFIGURATION));
+    @ParameterizedTest(name = "{index} - {1} missing")
+    @MethodSource("getMissingAuthoritiesVariations")
+    void should_throwException_when_serviceAuthorityIsMissing(
+        final ArgumentsAccessor argumentsAccessor) {
+      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
 
       val konfigurationSetModel =
           new KonfigurationSetModel("schluessel", "wert", "beschreibung", "standwert");
@@ -107,25 +103,9 @@ public class KonfigurationServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @Test
-    void should_throwException_when_repositoryWriteAuthorityIsMissing() {
-      SecurityUtils.runWith(
-          removeAuthority(
-              Authorities.ALL_AUTHORITIES_SET_KONFIGURATION,
-              Authorities.REPOSITORY_WRITE_KONFIGURATION));
-
-      val konfigurationSetModel =
-          new KonfigurationSetModel("schluessel", "wert", "beschreibung", "standwert");
-
-      Assertions.assertThatThrownBy(
-              () -> konfigurationService.setKonfiguration(konfigurationSetModel))
-          .isInstanceOf(TechnischeWlsException.class);
-    }
-
-    private String[] removeAuthority(final String[] authorities, final String authorityToRemove) {
-      return Arrays.stream(authorities)
-          .filter(authority -> !authority.equals(authorityToRemove))
-          .toArray(String[]::new);
+    private static Stream<Arguments> getMissingAuthoritiesVariations() {
+      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
+          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 
@@ -135,7 +115,7 @@ public class KonfigurationServiceSecurityTest {
     @Test
     void should_notThrowException_when_callingAuthorized() {
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_KONFIGURATIONS);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       Assertions.assertThatNoException()
           .isThrownBy(() -> konfigurationService.getAllKonfigurations());
@@ -153,7 +133,7 @@ public class KonfigurationServiceSecurityTest {
 
     private static Stream<Arguments> getMissingAuthoritiesVariations() {
       return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_GET_KONFIGURATIONS);
+          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 
@@ -162,10 +142,9 @@ public class KonfigurationServiceSecurityTest {
 
     @Test
     void should_notThrowException_when_callingAuthorized() {
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_KONFIGURATION);
       konfigurationRepository.save(new Konfiguration("KENNBUCHSTABEN", "", "", ""));
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_KENNBUCHSTABEN_LISTEN);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       Assertions.assertThatNoException()
           .isThrownBy(() -> konfigurationService.getKennbuchstabenListen());
@@ -175,7 +154,6 @@ public class KonfigurationServiceSecurityTest {
     @MethodSource("getMissingAuthoritiesVariations")
     void should_throwException_when_anyAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_KONFIGURATION);
       konfigurationRepository.save(new Konfiguration("KENNBUCHSTABEN", "", "", ""));
 
       SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
@@ -186,7 +164,7 @@ public class KonfigurationServiceSecurityTest {
 
     private static Stream<Arguments> getMissingAuthoritiesVariations() {
       return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_GET_KENNBUCHSTABEN_LISTEN);
+          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 

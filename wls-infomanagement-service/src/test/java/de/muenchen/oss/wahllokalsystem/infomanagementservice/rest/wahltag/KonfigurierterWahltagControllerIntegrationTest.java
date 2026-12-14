@@ -10,7 +10,6 @@ import de.muenchen.oss.wahllokalsystem.infomanagementservice.domain.wahltag.Konf
 import de.muenchen.oss.wahllokalsystem.infomanagementservice.domain.wahltag.KonfigurierterWahltagRepository;
 import de.muenchen.oss.wahllokalsystem.infomanagementservice.service.wahltag.KonfigurierterWahltagValidator;
 import de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDate;
 import lombok.val;
 import org.assertj.core.api.Assertions;
@@ -45,9 +44,6 @@ public class KonfigurierterWahltagControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(
-        de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-            .REPOSITORY_DELETE_KONFIGURIERTERWAHLTAG);
     konfigurierterWahltagRepository.deleteAll();
   }
 
@@ -55,13 +51,7 @@ public class KonfigurierterWahltagControllerIntegrationTest {
   class GetKonfigurierterWahltag {
 
     @Test
-    @WithMockUser(
-        authorities = {
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .SERVICE_GET_KONFIGURIERTERWAHLTAG,
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .REPOSITORY_READ_KONFIGURIERTERWAHLTAG
-        })
+    @WithMockUser(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_returnNoContent_when_noDataFoundInRepository() throws Exception {
       val request = MockMvcRequestBuilders.get("/businessActions/konfigurierterWahltag");
 
@@ -71,15 +61,7 @@ public class KonfigurierterWahltagControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(
-        authorities = {
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .SERVICE_GET_KONFIGURIERTERWAHLTAG,
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .REPOSITORY_READ_KONFIGURIERTERWAHLTAG,
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .REPOSITORY_WRITE_KONFIGURIERTERWAHLTAG
-        })
+    @WithMockUser(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_returnData_when_dataIsPresentInRepository() throws Exception {
       val konfigurierterWahltag1 =
           new KonfigurierterWahltag(LocalDate.now(), "1-2-3", false, "4711");
@@ -114,17 +96,7 @@ public class KonfigurierterWahltagControllerIntegrationTest {
   class PostKonfigurierterWahltag {
 
     @Test
-    @WithMockUser(
-        authorities = {
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .SERVICE_POST_KONFIGURIERTERWAHLTAG,
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .REPOSITORY_WRITE_KONFIGURIERTERWAHLTAG,
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .SERVICE_GET_KONFIGURIERTERWAHLTAG,
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .REPOSITORY_READ_KONFIGURIERTERWAHLTAG
-        })
+    @WithMockUser(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_persistAndFindData_when_noDataIsPresentInRepository() throws Exception {
       // DB leer, Wahltag neu setzen mit WahltagStatus.AKTIV -> OK zurück mit empty body
       val konfigurierterWahltagDTO =
@@ -153,17 +125,7 @@ public class KonfigurierterWahltagControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(
-        authorities = {
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .SERVICE_POST_KONFIGURIERTERWAHLTAG,
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .REPOSITORY_WRITE_KONFIGURIERTERWAHLTAG,
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .SERVICE_GET_KONFIGURIERTERWAHLTAG,
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .REPOSITORY_READ_KONFIGURIERTERWAHLTAG
-        })
+    @WithMockUser(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_persistAndNotFindData_when_noDataIsPresentInRepository() throws Exception {
       // Dooffall: DB leer neu setzen mit WahltagStatus.INAKTIV -> OK zurück mit empty body
       val konfigurierterWahltagDTO =
@@ -183,17 +145,7 @@ public class KonfigurierterWahltagControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(
-        authorities = {
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .SERVICE_POST_KONFIGURIERTERWAHLTAG,
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .REPOSITORY_WRITE_KONFIGURIERTERWAHLTAG,
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .SERVICE_GET_KONFIGURIERTERWAHLTAG,
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .REPOSITORY_READ_KONFIGURIERTERWAHLTAG
-        })
+    @WithMockUser(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_replaceOldData_when_dataIsPresentInRepository() throws Exception {
       // DB hat aktiven Wahltag, überschreiben mit neuem Wahltag -> -> OK zurück mit empty body
       val konfigurierterWahltag1 =
@@ -251,13 +203,7 @@ public class KonfigurierterWahltagControllerIntegrationTest {
   class GetKonfigurierteWahltage {
 
     @Test
-    @WithMockUser(
-        authorities = {
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .SERVICE_GET_KONFIGURIERTEWAHLTAGE,
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .REPOSITORY_READ_KONFIGURIERTEWAHLTAGE
-        })
+    @WithMockUser(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_returnOk_when_noDataFoundInRepository() throws Exception {
       val request = MockMvcRequestBuilders.get("/businessActions/konfigurierteWahltage");
 
@@ -267,14 +213,7 @@ public class KonfigurierterWahltagControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(
-        authorities = {
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .SERVICE_GET_KONFIGURIERTEWAHLTAGE,
-          Authorities.REPOSITORY_READ_KONFIGURIERTEWAHLTAGE,
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .REPOSITORY_WRITE_KONFIGURIERTERWAHLTAG
-        })
+    @WithMockUser(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_returnData_when_dataIsPresentInRepository() throws Exception {
       val konfigurierterWahltag1 =
           new KonfigurierterWahltag(LocalDate.now(), "1-2-3", false, "4711");
@@ -331,11 +270,7 @@ public class KonfigurierterWahltagControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(
-        authorities = {
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .REPOSITORY_WRITE_KONFIGURIERTERWAHLTAG
-        })
+    @WithMockUser(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_returnFalseAndStatusOk_when_noActiveWahltagFound() throws Exception {
       val konfigurierterWahltag1 =
           new KonfigurierterWahltag(LocalDate.now(), "1-2-3", false, "4711");
@@ -359,11 +294,7 @@ public class KonfigurierterWahltagControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(
-        authorities = {
-          de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities
-              .REPOSITORY_WRITE_KONFIGURIERTERWAHLTAG
-        })
+    @WithMockUser(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_returnTrueAndStatusOk_when_activeWahltagFound() throws Exception {
       val konfigurierterWahltag1 =
           new KonfigurierterWahltag(LocalDate.now(), "1-2-3", false, "4711");

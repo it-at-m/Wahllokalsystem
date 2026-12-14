@@ -824,16 +824,34 @@ describe("mbwUtils", () => {
       );
     });
 
-    it("should_notUpdateStatus_when_postAusdruckFailed", async () => {
+    it("should_propagateErrorAndNotUpdateStatus_when_postAusdruckFails", async () => {
       const mockedServiceError = new Error("mocked service call failed");
-      mockDefinitions.postAusdruck.mockRejectedValue(mockedServiceError);
+      mockDefinitions.postAusdruck.mockRejectedValueOnce(mockedServiceError);
 
-      await unitUnderTest.sendAusdruckNiederschrift(
-        MeldungsArtEnum.Niederschrift,
-        "ausdruck"
-      );
+      await expect(
+        unitUnderTest.sendAusdruckNiederschrift(
+          MeldungsArtEnum.Niederschrift,
+          "ausdruck"
+        )
+      ).rejects.toBe(mockedServiceError);
 
       expect(mockDefinitions.postStatus).not.toHaveBeenCalled();
+    });
+
+    it("should_propagateError_when_postStatusFails", async () => {
+      const mockedServiceError = new Error("status save failed");
+      mockDefinitions.postAusdruck.mockResolvedValueOnce(null);
+      mockDefinitions.postStatus.mockRejectedValueOnce(mockedServiceError);
+
+      await expect(
+        unitUnderTest.sendAusdruckNiederschrift(
+          MeldungsArtEnum.Niederschrift,
+          "ausdruck"
+        )
+      ).rejects.toBe(mockedServiceError);
+
+      expect(mockDefinitions.postAusdruck).toHaveBeenCalledOnce();
+      expect(mockDefinitions.postStatus).toHaveBeenCalledOnce();
     });
   });
 

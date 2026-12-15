@@ -760,9 +760,22 @@ describe("mbwUtils", () => {
     });
   });
 
-  describe("updateStatusAfterSchnellmeldungDrucken", () => {
-    it("should_updateStatusWithGedrucktTrue_when_schnellmeldungDruckenIsCalled", async () => {
-      await unitUnderTest.updateStatusAfterSchnellmeldungDrucken();
+  describe("sendAusdruckSchnellmeldung", () => {
+    it("should_saveAusdruckAndUpdateStatus_when_schnellmeldungDruckenIsCalled", async () => {
+      const ausdruck = "<html>Schnellmeldung</html>";
+      mockDefinitions.postAusdruck.mockResolvedValueOnce(undefined);
+
+      await unitUnderTest.sendAusdruckSchnellmeldung(ausdruck);
+
+      expect(mockDefinitions.postAusdruck).toHaveBeenCalledWith(
+        wahlbezirkID,
+        wahlID,
+        MeldungsArtEnum.Schnellmeldung,
+        ausdruck
+      );
+      expect(
+        mockDefinitions.postAusdruck.mock.invocationCallOrder[0]
+      ).toBeLessThan(mockDefinitions.postStatus.mock.invocationCallOrder[0]);
 
       expect(mockDefinitions.postStatus).toHaveBeenCalledWith(
         wahlID,
@@ -787,6 +800,17 @@ describe("mbwUtils", () => {
         },
         false
       );
+    });
+
+    it("should_notUpdateStatus_when_savingAusdruckFails", async () => {
+      const error = new Error("saving failed");
+      mockDefinitions.postAusdruck.mockRejectedValueOnce(error);
+
+      await expect(
+        unitUnderTest.sendAusdruckSchnellmeldung("<html>Schnellmeldung</html>")
+      ).rejects.toThrow(error);
+
+      expect(mockDefinitions.postStatus).not.toHaveBeenCalled();
     });
   });
 
@@ -824,16 +848,34 @@ describe("mbwUtils", () => {
       );
     });
 
-    it("should_notUpdateStatus_when_postAusdruckFailed", async () => {
+    it("should_propagateErrorAndNotUpdateStatus_when_postAusdruckFails", async () => {
       const mockedServiceError = new Error("mocked service call failed");
-      mockDefinitions.postAusdruck.mockRejectedValue(mockedServiceError);
+      mockDefinitions.postAusdruck.mockRejectedValueOnce(mockedServiceError);
 
-      await unitUnderTest.sendAusdruckNiederschrift(
-        MeldungsArtEnum.Niederschrift,
-        "ausdruck"
-      );
+      await expect(
+        unitUnderTest.sendAusdruckNiederschrift(
+          MeldungsArtEnum.Niederschrift,
+          "ausdruck"
+        )
+      ).rejects.toBe(mockedServiceError);
 
       expect(mockDefinitions.postStatus).not.toHaveBeenCalled();
+    });
+
+    it("should_propagateError_when_postStatusFails", async () => {
+      const mockedServiceError = new Error("status save failed");
+      mockDefinitions.postAusdruck.mockResolvedValueOnce(null);
+      mockDefinitions.postStatus.mockRejectedValueOnce(mockedServiceError);
+
+      await expect(
+        unitUnderTest.sendAusdruckNiederschrift(
+          MeldungsArtEnum.Niederschrift,
+          "ausdruck"
+        )
+      ).rejects.toBe(mockedServiceError);
+
+      expect(mockDefinitions.postAusdruck).toHaveBeenCalledOnce();
+      expect(mockDefinitions.postStatus).toHaveBeenCalledOnce();
     });
   });
 

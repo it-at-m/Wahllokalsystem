@@ -24,6 +24,7 @@ sequenceDiagram
     PR ->> Workflow: run Auto Assign Author
     PR ->> Workflow: run CoderabbitAI Review
     PR ->> Workflow: run add service label to pr
+    PR ->> Workflow: run Dependency Review
     
     PR ->> Workflow: run CodeQL
     alt Backend Microservice
@@ -37,6 +38,7 @@ sequenceDiagram
     loop do review
         Reviewer ->> PR: Review
         Dev ->> PR: apply changes
+        PR ->> Workflow: run Dependency Review
         PR ->> Workflow: run CodeQL
         alt Backend Microservice
             PR ->> Workflow: use callable-run-mvn-verify

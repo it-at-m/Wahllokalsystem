@@ -78,7 +78,7 @@ public class WahlenControllerIntegrationTest {
   @AfterEach
   void teardown() {
     SecurityUtils.runWith(
-        java.util.stream.Stream.concat(
+        Stream.concat(
                 java.util.Arrays.stream(Authorities.ALL_AUTHORITIES_WAHLEN),
                 java.util.Arrays.stream(Authorities.ALL_AUTHORITIES_DELETE_WAHLTAGE))
             .toArray(String[]::new));

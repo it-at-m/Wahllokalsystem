@@ -30,6 +30,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.wiremock.spring.EnableWireMock;
 import tools.jackson.databind.ObjectMapper;
@@ -228,8 +229,8 @@ public class NachlieferungsbezirkeControllerIntegrationTest {
       Assertions.assertThat(responseBodyAsWlsExceptionDTO).isEqualTo(expectedWlsExceptionDTO);
     }
 
-    private org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder
-        buildPostRequest(final String wahltagID, final List<String> nachlieferungsbezirke) {
+    private MockMultipartHttpServletRequestBuilder buildPostRequest(
+        final String wahltagID, final List<String> nachlieferungsbezirke) {
       val header = "WahlbezirkID\n";
       val csvContent = header + String.join("\n", nachlieferungsbezirke);
       val multiPartFile =

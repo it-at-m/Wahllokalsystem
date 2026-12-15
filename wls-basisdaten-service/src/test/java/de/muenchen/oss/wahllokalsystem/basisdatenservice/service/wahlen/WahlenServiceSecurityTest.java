@@ -31,6 +31,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.util.ObjectUtils;
 import org.wiremock.spring.EnableWireMock;
 import tools.jackson.databind.ObjectMapper;
 
@@ -212,7 +213,7 @@ public class WahlenServiceSecurityTest {
     void should_throwTechnischeWlsException_when_repoAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) {
       SecurityUtils.runWith(
-          org.springframework.util.ObjectUtils.addObjectToArray(
+          ObjectUtils.addObjectToArray(
               argumentsAccessor.get(0, String[].class), Authorities.SERVICE_RESET_WAHLEN));
       Assertions.assertThatThrownBy(() -> wahlenService.resetWahlen())
           .isInstanceOf(TechnischeWlsException.class);

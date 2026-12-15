@@ -21,6 +21,7 @@ import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExcept
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.Set;
+import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
@@ -161,7 +162,7 @@ public class WahlvorschlaegeControllerIntegrationTest {
               wahlvorschlaegeClientMapper.toModel(
                   createClientWahlvorschlaegeDTO(wahlID, wahlbezirkID)));
       SecurityUtils.runWith(
-          java.util.stream.Stream.concat(
+          Stream.concat(
                   java.util.Arrays.stream(Authorities.ALL_AUTHORITIES_GET_WAHLVORSCHLAEGE),
                   java.util.stream.Stream.of(
                       Authorities.REPOSITORY_WRITE_WAHLVORSCHLAG,

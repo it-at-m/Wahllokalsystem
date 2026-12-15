@@ -6,8 +6,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.clients.WahldatenClientMapper;
@@ -59,19 +57,21 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.wiremock.spring.EnableWireMock;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(classes = MicroServiceApplication.class)
 @AutoConfigureMockMvc
-@AutoConfigureWireMock
+@EnableWireMock
 @ActiveProfiles(profiles = {SPRING_TEST_PROFILE, SPRING_NO_SECURITY_PROFILE})
 @DirtiesContext
 public class WahltermindatenControllerIntegrationTest {
@@ -348,7 +348,7 @@ public class WahltermindatenControllerIntegrationTest {
     }
 
     private void setupWireMockForWahlClient(String wahlToDeleteID1, String wahlToDeleteID2)
-        throws JsonProcessingException {
+        throws JacksonException {
       val wahlclientResponse =
           new BasisdatenDTO()
               .basisstrukturdaten(
@@ -394,38 +394,35 @@ public class WahltermindatenControllerIntegrationTest {
     private Collection<Kopfdaten> createKopfdatenToDelete(
         final Collection<Wahlbezirk> wahlbezirke) {
       return wahlbezirke.stream()
-          .map(
-              wahlbezirk ->
-                  kopfdatenRepository.save(
-                      new Kopfdaten(
-                          new BezirkUndWahlID(wahlbezirk.getWahlID(), wahlbezirk.getWahlbezirkID()),
-                          "LHM",
-                          Stimmzettelgebietsart.WK,
-                          "1",
-                          "SGZ 1_1",
-                          wahlbezirk.getWahlID(),
-                          wahlbezirk.getWahlbezirkID(),
-                          40)))
+          .map(wahlbezirk ->
+              kopfdatenRepository.save(
+                  new Kopfdaten(
+                      new BezirkUndWahlID(wahlbezirk.getWahlID(), wahlbezirk.getWahlbezirkID()),
+                      "LHM",
+                      Stimmzettelgebietsart.WK,
+                      "1",
+                      "SGZ 1_1",
+                      wahlbezirk.getWahlID(),
+                      wahlbezirk.getWahlbezirkID(),
+                      40)))
           .toList();
     }
 
     private Collection<Wahlvorschlaege> createWahlvorschlaegeToDelete(
         final Collection<Wahlbezirk> wahlbezirke) {
       return wahlbezirke.stream()
-          .map(
-              wahlbezirk ->
-                  createWahlvorschlaege(
-                      wahlbezirk.getWahlID(), wahlbezirk.getWahlbezirkID(), wahlbezirk.getNummer()))
+          .map(wahlbezirk ->
+              createWahlvorschlaege(
+                  wahlbezirk.getWahlID(), wahlbezirk.getWahlbezirkID(), wahlbezirk.getNummer()))
           .toList();
     }
 
     private Collection<Referendumvorlagen> createReferendumvorlagenToDelete(
         final Collection<Wahlbezirk> wahlbezirke) {
       return wahlbezirke.stream()
-          .map(
-              wahlbezirk ->
-                  createReferendunvorlagen(
-                      wahlbezirk.getWahlID(), wahlbezirk.getWahlbezirkID(), wahlbezirk.getNummer()))
+          .map(wahlbezirk ->
+              createReferendunvorlagen(
+                  wahlbezirk.getWahlID(), wahlbezirk.getWahlbezirkID(), wahlbezirk.getNummer()))
           .toList();
     }
 
@@ -683,7 +680,7 @@ public class WahltermindatenControllerIntegrationTest {
     }
   }
 
-  private void setupWireMockForWahltagClient(Wahltag wahltag) throws JsonProcessingException {
+  private void setupWireMockForWahltagClient(Wahltag wahltag) throws JacksonException {
     val wahltagClientResponse =
         Set.of(
             new WahltagDTO()

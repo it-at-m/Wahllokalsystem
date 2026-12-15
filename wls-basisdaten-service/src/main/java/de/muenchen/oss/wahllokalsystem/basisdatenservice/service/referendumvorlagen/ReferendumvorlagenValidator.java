@@ -15,8 +15,8 @@ public class ReferendumvorlagenValidator {
   public void validReferumvorlageReferenceModelOrThrow(
       final ReferendumvorlagenReferenceModel referendumvorlagenReferenceModel) {
     if (referendumvorlagenReferenceModel == null
-        || !StringUtils.hasLength(referendumvorlagenReferenceModel.wahlID())
-        || !StringUtils.hasLength(referendumvorlagenReferenceModel.wahlbezirkID())) {
+        || !StringUtils.hasText(referendumvorlagenReferenceModel.wahlID())
+        || !StringUtils.hasText(referendumvorlagenReferenceModel.wahlbezirkID())) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.GETREFERENDUMVORLAGEN_PARAMETER_UNVOLLSTAENDIG);
     }

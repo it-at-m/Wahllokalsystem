@@ -15,8 +15,8 @@ public class WahlvorschlaegeValidator {
 
   public void validWahlIdUndWahlbezirkIDOrThrow(final BezirkUndWahlID bezirkUndWahlID) {
     if (bezirkUndWahlID == null
-        || !StringUtils.hasLength(bezirkUndWahlID.getWahlID())
-        || !StringUtils.hasLength(bezirkUndWahlID.getWahlbezirkID())) {
+        || !StringUtils.hasText(bezirkUndWahlID.getWahlID())
+        || !StringUtils.hasText(bezirkUndWahlID.getWahlbezirkID())) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.SUCHKRITERIEN_UNVOLLSTAENDIG);
     }

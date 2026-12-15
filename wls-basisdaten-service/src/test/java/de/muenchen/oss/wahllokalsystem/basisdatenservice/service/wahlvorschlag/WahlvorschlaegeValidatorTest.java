@@ -35,13 +35,6 @@ class WahlvorschlaegeValidatorTest {
     }
 
     @Test
-    void should_notThrowException_when_idsContainOnlyWhitespace() {
-      Assertions.assertThatNoException()
-          .isThrownBy(() ->
-              unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(new BezirkUndWahlID(" ", "\t")));
-    }
-
-    @Test
     void should_throwException_when_parameterIsNull() {
       Mockito.when(
               exceptionFactory.createFachlicheWlsException(

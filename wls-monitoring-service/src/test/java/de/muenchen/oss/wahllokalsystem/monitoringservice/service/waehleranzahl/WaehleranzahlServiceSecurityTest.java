@@ -14,7 +14,6 @@ import de.muenchen.oss.wahllokalsystem.wls.common.security.BezirkIDPermissionEva
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDateTime;
-import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
@@ -23,7 +22,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,7 +77,8 @@ public class WaehleranzahlServiceSecurityTest {
     }
 
     @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.monitoringservice.utils.SecurityTestUtils#getAuthoritiesVariations")
     void should_failWithAccessDeniedException_when_anyAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) {
       Mockito.when(
@@ -89,11 +88,6 @@ public class WaehleranzahlServiceSecurityTest {
       BezirkUndWahlID bezirkUndWahlID = new BezirkUndWahlID("wahlID01", "wahlbezirkID01");
       Assertions.assertThatThrownBy(() -> waehleranzahlService.getWahlbeteiligung(bezirkUndWahlID))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
 
     @Test
@@ -137,7 +131,8 @@ public class WaehleranzahlServiceSecurityTest {
     }
 
     @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.monitoringservice.utils.SecurityTestUtils#getAuthoritiesVariations")
     void should_failWithAccessDeniedException_when_anyAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) throws Exception {
       Mockito.when(
@@ -162,11 +157,6 @@ public class WaehleranzahlServiceSecurityTest {
       Assertions.assertThatThrownBy(
               () -> waehleranzahlService.postWahlbeteiligung(waehleranzahlToSave))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
 
     @Test

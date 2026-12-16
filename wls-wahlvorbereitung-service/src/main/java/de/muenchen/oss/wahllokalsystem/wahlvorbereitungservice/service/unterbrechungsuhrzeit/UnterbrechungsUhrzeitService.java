@@ -22,7 +22,7 @@ public class UnterbrechungsUhrzeitService {
   private final ExceptionFactory exceptionFactory;
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorbereitung_BUSINESSACTION_UnterbrechungsUhrzeit')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
   public Optional<UnterbrechungsUhrzeitModel> getUnterbrechungsUhrzeit(
       @P("wahlbezirkID") final String wahlbezirkID) {
@@ -39,7 +39,7 @@ public class UnterbrechungsUhrzeitService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorbereitung_BUSINESSACTION_UnterbrechungsUhrzeit')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#unterbrechungsUhrzeitToSet.wahlbezirkID(), authentication)")
   public void setUnterbrechungsUhrzeit(
       @P("unterbrechungsUhrzeitToSet")

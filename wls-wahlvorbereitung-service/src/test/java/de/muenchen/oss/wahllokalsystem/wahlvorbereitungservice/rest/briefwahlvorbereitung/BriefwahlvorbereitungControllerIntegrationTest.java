@@ -19,7 +19,6 @@ import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.Authorities
 import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.testdaten.WahlurneTestdatenfactory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import lombok.val;
@@ -56,7 +55,6 @@ public class BriefwahlvorbereitungControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_BRIEFWAHLVORBEREITUNG);
     briefwahlvorbereitungRepository.deleteAll();
   }
 
@@ -67,7 +65,6 @@ public class BriefwahlvorbereitungControllerIntegrationTest {
     void should_returnData_when_dataIsPresentInRepo() throws Exception {
       val wahlbezirkIDToFind = "123";
       val briefwahlvorbereitungToFind = new Briefwahlvorbereitung();
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_BRIEFWAHLVORBEREITUNG);
       List<Wahlurne> urnenanzahl1 = List.of(WahlurneTestdatenfactory.initValid("1234").build());
       briefwahlvorbereitungToFind.setWahlbezirkID(wahlbezirkIDToFind);
       briefwahlvorbereitungToFind.setUrnenAnzahl(urnenanzahl1);
@@ -90,7 +87,6 @@ public class BriefwahlvorbereitungControllerIntegrationTest {
     void should_returnNoContent_when_noDataFound() throws Exception {
       val wahlbezirkIDEmpty = "123";
       val wahlbezirkIDNotEmpty = "456";
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_BRIEFWAHLVORBEREITUNG);
       val briefwahlvorbereitungToFind = new Briefwahlvorbereitung();
       List<Wahlurne> urnenanzahl1 = List.of(WahlurneTestdatenfactory.initValid("1234").build());
       briefwahlvorbereitungToFind.setWahlbezirkID(wahlbezirkIDNotEmpty);
@@ -118,9 +114,7 @@ public class BriefwahlvorbereitungControllerIntegrationTest {
       return get("/businessActions/briefwahlvorbereitung/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_BRIEFWAHLVORBEREITUNG),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_BRIEFWAHLVORBEREITUNG))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -137,7 +131,6 @@ public class BriefwahlvorbereitungControllerIntegrationTest {
 
       mockMvc.perform(request).andExpect(status().isCreated());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_BRIEFWAHLVORBEREITUNG);
       val briefwahlvorbereitungFromRepo =
           briefwahlvorbereitungRepository.findById(wahlbezirkID).get();
       val expectedBriefwahlvorbereitung =
@@ -158,7 +151,6 @@ public class BriefwahlvorbereitungControllerIntegrationTest {
       val request1 = buildPostRequest(wahlbezirkID, wahlbezirkID, writeDto1);
 
       mockMvc.perform(request1).andExpect(status().isCreated());
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_BRIEFWAHLVORBEREITUNG);
       val briefwahlvorbereitungFromRepo1 =
           briefwahlvorbereitungRepository.findById(wahlbezirkID).get();
       val expectedBriefwahlvorbereitung1 =
@@ -176,7 +168,6 @@ public class BriefwahlvorbereitungControllerIntegrationTest {
 
       mockMvc.perform(request2).andExpect(status().isCreated());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_BRIEFWAHLVORBEREITUNG);
       val briefwahlvorbereitungFromRepo2 =
           briefwahlvorbereitungRepository.findById(wahlbezirkID).get();
       val expectedBriefwahlvorbereitung2 =
@@ -200,7 +191,6 @@ public class BriefwahlvorbereitungControllerIntegrationTest {
               response.getResponse().getContentAsString(StandardCharsets.UTF_8),
               WlsExceptionDTO.class);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_BRIEFWAHLVORBEREITUNG);
       Assertions.assertThat(briefwahlvorbereitungRepository.findById(wahlbezirkID)).isEmpty();
 
       val expectedExceptionDTO =
@@ -230,7 +220,6 @@ public class BriefwahlvorbereitungControllerIntegrationTest {
               response.getResponse().getContentAsString(StandardCharsets.UTF_8),
               WlsExceptionDTO.class);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_BRIEFWAHLVORBEREITUNG);
       Assertions.assertThat(briefwahlvorbereitungRepository.findById(wahlbezirkID)).isEmpty();
 
       val expectedExceptionDTO =
@@ -262,10 +251,7 @@ public class BriefwahlvorbereitungControllerIntegrationTest {
       return post("/businessActions/briefwahlvorbereitung/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_POST_BRIEFWAHLVORBEREITUNG),
-                      new SimpleGrantedAuthority(
-                          Authorities.REPOSITORY_WRITE_BRIEFWAHLVORBEREITUNG))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
           .with(csrf())
           .contentType(MediaType.APPLICATION_JSON)

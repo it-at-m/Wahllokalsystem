@@ -24,7 +24,7 @@ public class UrnenwahlvorbereitungService {
   private final ExceptionFactory exceptionFactory;
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorbereitung_BUSINESSACTION_GetUrnenwahlVorbereitung')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
   public Optional<UrnenwahlvorbereitungModel> getUrnenwahlvorbereitung(
       @P("wahlbezirkID") final String wahlbezirkID) {
@@ -40,7 +40,7 @@ public class UrnenwahlvorbereitungService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorbereitung_BUSINESSACTION_PostUrnenwahlVorbereitung')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#vorbereitungToSet.wahlbezirkID, authentication)")
   public void setUrnenwahlvorbereitung(
       @P("vorbereitungToSet") final UrnenwahlvorbereitungModel vorbereitungToSet) {

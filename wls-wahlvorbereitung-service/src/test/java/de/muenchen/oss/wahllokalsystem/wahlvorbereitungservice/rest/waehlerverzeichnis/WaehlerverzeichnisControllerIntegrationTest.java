@@ -21,7 +21,6 @@ import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExcept
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkIDUndWaehlerverzeichnisNummer;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import lombok.val;
@@ -61,7 +60,6 @@ public class WaehlerverzeichnisControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_WAEHLERVERZEICHNIS);
     waehlerverzeichnisRepository.deleteAll();
   }
 
@@ -79,7 +77,6 @@ public class WaehlerverzeichnisControllerIntegrationTest {
 
       mockMvc.perform(request).andExpect(status().isCreated());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_WAEHLERVERZEICHNIS);
       val savedWaehlerverzeichnis =
           waehlerverzeichnisRepository
               .findById(
@@ -100,7 +97,6 @@ public class WaehlerverzeichnisControllerIntegrationTest {
       val wahlbezirkID = "wahlbezirkID";
       val waehlerverzeichnisNummer = 89L;
       val requestBody = new WaehlerverzeichnisWriteDTO(true, false, true, false);
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAEHLERVERZEICHNIS);
       waehlerverzeichnisRepository.save(
           new Waehlerverzeichnis(
               new BezirkIDUndWaehlerverzeichnisNummer(wahlbezirkID, waehlerverzeichnisNummer),
@@ -114,7 +110,6 @@ public class WaehlerverzeichnisControllerIntegrationTest {
 
       mockMvc.perform(request).andExpect(status().isCreated());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_WAEHLERVERZEICHNIS);
       val savedWaehlerverzeichnis =
           waehlerverzeichnisRepository
               .findById(
@@ -184,9 +179,7 @@ public class WaehlerverzeichnisControllerIntegrationTest {
       return post(buildURL(wahlbezirkID, waehlerverzeichnisNummer))
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_POST_WAEHLERVERZEICHNIS),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_WAEHLERVERZEICHNIS))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
           .with(csrf())
           .contentType(MediaType.APPLICATION_JSON)
@@ -235,7 +228,6 @@ public class WaehlerverzeichnisControllerIntegrationTest {
               true,
               true);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_WAEHLERVERZEICHNIS);
       waehlerverzeichnisRepository.saveAll(
           List.of(
               waehlerverzeichnis1, waehlerverzeichnis2, waehlerverzeichnis3, waehlerverzeichnis4));
@@ -284,7 +276,6 @@ public class WaehlerverzeichnisControllerIntegrationTest {
               true,
               true);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_WAEHLERVERZEICHNIS);
       waehlerverzeichnisRepository.saveAll(
           List.of(waehlerverzeichnis1, waehlerverzeichnis2, waehlerverzeichnis3));
 
@@ -314,9 +305,7 @@ public class WaehlerverzeichnisControllerIntegrationTest {
       return get(buildURL(wahlbezirkID, waehlerverzeichnisNummer))
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_WAEHLERVERZEICHNIS),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_WAEHLERVERZEICHNIS))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }

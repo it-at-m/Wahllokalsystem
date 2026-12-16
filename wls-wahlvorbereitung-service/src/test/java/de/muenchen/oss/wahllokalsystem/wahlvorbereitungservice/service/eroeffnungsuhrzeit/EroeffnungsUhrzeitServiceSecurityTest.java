@@ -6,7 +6,6 @@ import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.Authorities
 import de.muenchen.oss.wahllokalsystem.wls.common.security.BezirkIDPermissionEvaluator;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDateTime;
-import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,7 +13,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,7 +70,8 @@ public class EroeffnungsUhrzeitServiceSecurityTest {
     }
 
     @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getAuthoritiesVariations")
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.SecurityTestUtils#getAuthoritiesVariations")
     void should_throwAccessDeniedException_when_anyAuthorityMissing(
         final ArgumentsAccessor argumentsAccessor) {
       SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
@@ -85,11 +84,6 @@ public class EroeffnungsUhrzeitServiceSecurityTest {
 
       Assertions.assertThatThrownBy(() -> unitUnderTest.getEroeffnungsUhrzeit(wahlbezirkID))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 
@@ -113,7 +107,8 @@ public class EroeffnungsUhrzeitServiceSecurityTest {
     }
 
     @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getAuthoritiesVariations")
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.SecurityTestUtils#getAuthoritiesVariations")
     void should_throwAccessDeniedException_when_anyAuthorityMissing(
         final ArgumentsAccessor argumentsAccessor) {
       SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
@@ -128,11 +123,6 @@ public class EroeffnungsUhrzeitServiceSecurityTest {
 
       Assertions.assertThatThrownBy(() -> unitUnderTest.setEroeffnungsUhrzeit(modelToSet))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 }

@@ -66,13 +66,12 @@ class WlsUserTokenCustomizerTest {
 
       val jwtContext =
           JwtEncodingContext.with(JwsHeader.with(MacAlgorithm.HS256), JwtClaimsSet.builder())
-              .context(
-                  context -> {
-                    context.put(OAuth2TokenType.class, OAuth2TokenType.ACCESS_TOKEN);
-                    context.put(
-                        Authentication.class.getName().concat(".PRINCIPAL"),
-                        new TestingAuthenticationToken(username, ""));
-                  })
+              .context(context -> {
+                context.put(OAuth2TokenType.class, OAuth2TokenType.ACCESS_TOKEN);
+                context.put(
+                    Authentication.class.getName().concat(".PRINCIPAL"),
+                    new TestingAuthenticationToken(username, ""));
+              })
               .build();
 
       val mockedUser =
@@ -96,10 +95,9 @@ class WlsUserTokenCustomizerTest {
 
       jwtContext
           .getClaims()
-          .claims(
-              claims ->
-                  Assertions.assertThat(claims)
-                      .contains(Assertions.entry("wahlbezirksArt", wahlbezirkArt.name())));
+          .claims(claims ->
+              Assertions.assertThat(claims)
+                  .contains(Assertions.entry("wahlbezirksArt", wahlbezirkArt.name())));
     }
 
     @Test
@@ -107,13 +105,12 @@ class WlsUserTokenCustomizerTest {
       val username = "username";
       val jwtContext =
           JwtEncodingContext.with(JwsHeader.with(MacAlgorithm.HS256), JwtClaimsSet.builder())
-              .context(
-                  context -> {
-                    context.put(OAuth2TokenType.class, OAuth2TokenType.ACCESS_TOKEN);
-                    context.put(
-                        Authentication.class.getName().concat(".PRINCIPAL"),
-                        new TestingAuthenticationToken(username, ""));
-                  })
+              .context(context -> {
+                context.put(OAuth2TokenType.class, OAuth2TokenType.ACCESS_TOKEN);
+                context.put(
+                    Authentication.class.getName().concat(".PRINCIPAL"),
+                    new TestingAuthenticationToken(username, ""));
+              })
               .build();
       val user = UserModel.builder().username(username).build();
       Mockito.when(userService.getUser(username)).thenReturn(Optional.of(user));
@@ -122,9 +119,8 @@ class WlsUserTokenCustomizerTest {
 
       jwtContext
           .getClaims()
-          .claims(
-              claims ->
-                  Assertions.assertThat(claims).contains(Assertions.entry("wahlbezirksArt", null)));
+          .claims(claims ->
+              Assertions.assertThat(claims).contains(Assertions.entry("wahlbezirksArt", null)));
     }
 
     @Test
@@ -134,13 +130,12 @@ class WlsUserTokenCustomizerTest {
 
       val jwtContext =
           JwtEncodingContext.with(JwsHeader.with(MacAlgorithm.HS256), JwtClaimsSet.builder())
-              .context(
-                  context -> {
-                    context.put(OAuth2TokenType.class, OAuth2TokenType.ACCESS_TOKEN);
-                    context.put(
-                        Authentication.class.getName().concat(".PRINCIPAL"),
-                        new TestingAuthenticationToken(username, ""));
-                  })
+              .context(context -> {
+                context.put(OAuth2TokenType.class, OAuth2TokenType.ACCESS_TOKEN);
+                context.put(
+                    Authentication.class.getName().concat(".PRINCIPAL"),
+                    new TestingAuthenticationToken(username, ""));
+              })
               .build();
 
       val mockedUser =
@@ -164,10 +159,9 @@ class WlsUserTokenCustomizerTest {
 
       jwtContext
           .getClaims()
-          .claims(
-              claims ->
-                  Assertions.assertThat(claims)
-                      .contains(Assertions.entry("wahlbezirkID", wahlbezirkID)));
+          .claims(claims ->
+              Assertions.assertThat(claims)
+                  .contains(Assertions.entry("wahlbezirkID", wahlbezirkID)));
     }
 
     @Test
@@ -177,13 +171,12 @@ class WlsUserTokenCustomizerTest {
 
       val jwtContext =
           JwtEncodingContext.with(JwsHeader.with(MacAlgorithm.HS256), JwtClaimsSet.builder())
-              .context(
-                  context -> {
-                    context.put(OAuth2TokenType.class, OAuth2TokenType.ACCESS_TOKEN);
-                    context.put(
-                        Authentication.class.getName().concat(".PRINCIPAL"),
-                        new TestingAuthenticationToken(username, ""));
-                  })
+              .context(context -> {
+                context.put(OAuth2TokenType.class, OAuth2TokenType.ACCESS_TOKEN);
+                context.put(
+                    Authentication.class.getName().concat(".PRINCIPAL"),
+                    new TestingAuthenticationToken(username, ""));
+              })
               .build();
 
       val mockedUser =
@@ -207,10 +200,9 @@ class WlsUserTokenCustomizerTest {
 
       jwtContext
           .getClaims()
-          .claims(
-              claims ->
-                  Assertions.assertThat(claims)
-                      .contains(Assertions.entry("wahlbezirkid_wahlnummer", wbidWahlnummer)));
+          .claims(claims ->
+              Assertions.assertThat(claims)
+                  .contains(Assertions.entry("wahlbezirkid_wahlnummer", wbidWahlnummer)));
     }
 
     @Test
@@ -220,13 +212,12 @@ class WlsUserTokenCustomizerTest {
 
       val jwtContext =
           JwtEncodingContext.with(JwsHeader.with(MacAlgorithm.HS256), JwtClaimsSet.builder())
-              .context(
-                  context -> {
-                    context.put(OAuth2TokenType.class, OAuth2TokenType.ACCESS_TOKEN);
-                    context.put(
-                        Authentication.class.getName().concat(".PRINCIPAL"),
-                        new TestingAuthenticationToken(username, ""));
-                  })
+              .context(context -> {
+                context.put(OAuth2TokenType.class, OAuth2TokenType.ACCESS_TOKEN);
+                context.put(
+                    Authentication.class.getName().concat(".PRINCIPAL"),
+                    new TestingAuthenticationToken(username, ""));
+              })
               .build();
 
       val mockedUser =
@@ -261,13 +252,12 @@ class WlsUserTokenCustomizerTest {
 
       val jwtContext =
           JwtEncodingContext.with(JwsHeader.with(MacAlgorithm.HS256), JwtClaimsSet.builder())
-              .context(
-                  context -> {
-                    context.put(OAuth2TokenType.class, OAuth2TokenType.ACCESS_TOKEN);
-                    context.put(
-                        Authentication.class.getName().concat(".PRINCIPAL"),
-                        new TestingAuthenticationToken(username, ""));
-                  })
+              .context(context -> {
+                context.put(OAuth2TokenType.class, OAuth2TokenType.ACCESS_TOKEN);
+                context.put(
+                    Authentication.class.getName().concat(".PRINCIPAL"),
+                    new TestingAuthenticationToken(username, ""));
+              })
               .build();
 
       Mockito.when(userService.getUser(username)).thenReturn(Optional.empty());
@@ -276,10 +266,9 @@ class WlsUserTokenCustomizerTest {
 
       jwtContext
           .getClaims()
-          .claims(
-              claims ->
-                  Assertions.assertThat(claims)
-                      .doesNotContain(Assertions.entry("wahlbezirksArt", wahlbezirkArt)));
+          .claims(claims ->
+              Assertions.assertThat(claims)
+                  .doesNotContain(Assertions.entry("wahlbezirksArt", wahlbezirkArt)));
     }
   }
 }

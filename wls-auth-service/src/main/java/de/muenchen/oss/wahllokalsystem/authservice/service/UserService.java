@@ -92,12 +92,10 @@ public class UserService {
     val user =
         userRepository
             .findByUsername(username)
-            .orElseThrow(
-                () -> {
-                  log.warn("No user found for given username. Skipping updateFailAttempts.");
-                  return new IllegalArgumentException(
-                      "User with username " + username + " not found.");
-                });
+            .orElseThrow(() -> {
+              log.warn("No user found for given username. Skipping updateFailAttempts.");
+              return new IllegalArgumentException("User with username " + username + " not found.");
+            });
 
     val foundUserLoginAttempt = loginAttemptRepository.findByUsername(username);
     if (foundUserLoginAttempt.isEmpty()) {
@@ -126,12 +124,10 @@ public class UserService {
     val user =
         userRepository
             .findByUsername(username)
-            .orElseThrow(
-                () -> {
-                  log.warn("No user found for given username.");
-                  return new IllegalArgumentException(
-                      "User with username " + username + " not found.");
-                });
+            .orElseThrow(() -> {
+              log.warn("No user found for given username.");
+              return new IllegalArgumentException("User with username " + username + " not found.");
+            });
 
     val foundUserLoginAttempt = loginAttemptRepository.findByUsername(username);
     if (foundUserLoginAttempt.isPresent()) {
@@ -205,15 +201,14 @@ public class UserService {
     val newSchriftfuehrungAuthorities = Set.of(getAuthority(schriftfuehrungAuthorityName));
     val newSchriftfuehrungUsers =
         usersOfWahltag.users().stream()
-            .map(
-                user ->
-                    userModelMapper.toUser(
-                        usersOfWahltag.wahltagID(),
-                        user,
-                        newSchriftfuehrungAuthorities,
-                        generatePin(),
-                        generateName(user.wahlbezirknummer(), startSuffix),
-                        "" + startSuffix))
+            .map(user ->
+                userModelMapper.toUser(
+                    usersOfWahltag.wahltagID(),
+                    user,
+                    newSchriftfuehrungAuthorities,
+                    generatePin(),
+                    generateName(user.wahlbezirknummer(), startSuffix),
+                    "" + startSuffix))
             .toList();
     val persistedSchriftfuehrer = userRepository.saveAll(newSchriftfuehrungUsers);
 
@@ -295,12 +290,9 @@ public class UserService {
   private Authority getAuthority(String authorityName) {
     return authorityRepository
         .findByAuthority(authorityName)
-        .orElseThrow(
-            () ->
-                new HttpServerErrorException(
-                    HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Keine Authority <"
-                        + authorityName
-                        + "> gefunden, kann keine Benutzer anlegen"));
+        .orElseThrow(() ->
+            new HttpServerErrorException(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Keine Authority <" + authorityName + "> gefunden, kann keine Benutzer anlegen"));
   }
 }

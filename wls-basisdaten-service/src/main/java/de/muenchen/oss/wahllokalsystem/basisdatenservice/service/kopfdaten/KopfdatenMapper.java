@@ -19,12 +19,9 @@ public class KopfdatenMapper {
 
   public List<KopfdatenModel> initKopfdaten(BasisdatenModel basisdatenModel) {
     return basisdatenModel.basisstrukturdaten().stream()
-        .map(
-            basisstrukturdaten ->
-                initKopfdata(
-                    basisstrukturdaten.wahlID(),
-                    basisstrukturdaten.wahlbezirkID(),
-                    basisdatenModel))
+        .map(basisstrukturdaten ->
+            initKopfdata(
+                basisstrukturdaten.wahlID(), basisstrukturdaten.wahlbezirkID(), basisdatenModel))
         .toList();
   }
 
@@ -34,10 +31,9 @@ public class KopfdatenMapper {
         basisdaten.basisstrukturdaten().stream()
             .filter(b -> b.wahlID().equals(wahlID) && b.wahlbezirkID().equals(wahlbezirkID))
             .findAny()
-            .orElseThrow(
-                () ->
-                    exceptionFactory.createFachlicheWlsException(
-                        ExceptionConstants.INITIALIZE_KOPFDATEN_NO_BASISSTRUKTURDATEN));
+            .orElseThrow(() ->
+                exceptionFactory.createFachlicheWlsException(
+                    ExceptionConstants.INITIALIZE_KOPFDATEN_NO_BASISSTRUKTURDATEN));
 
     WahlModel wahl =
         basisdaten.wahlen().stream()

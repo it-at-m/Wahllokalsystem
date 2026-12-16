@@ -82,12 +82,11 @@ class LdapConfigurationTest {
 
   @AfterEach
   void teardown() {
-    transactionTemplate.executeWithoutResult(
-        status -> {
-          authorityRepository.deleteAll();
-          permissionRepository.deleteAll();
-          userRepository.deleteUsersByWahltagID(WAHLTAG_ID);
-        });
+    transactionTemplate.executeWithoutResult(status -> {
+      authorityRepository.deleteAll();
+      permissionRepository.deleteAll();
+      userRepository.deleteUsersByWahltagID(WAHLTAG_ID);
+    });
   }
 
   @Nested
@@ -104,55 +103,50 @@ class LdapConfigurationTest {
     void should_showErrorMessage_when_credentialsAreInvalid() throws Exception {
       val userWahlbezirkArt = Wahlbezirksart.BWB;
 
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            val savedPermission = permissionRepository.save(new Permission("permission"));
-            val authorityToSave =
-                new Authority(
-                    "WLS_WAHLVORSTAND",
-                    new HashSet<>(Set.of(savedPermission)),
-                    Collections.emptySet());
-            val authoritySaved = authorityRepository.save(authorityToSave);
-            val userToSave =
-                new User(
-                    EMBEDDED_LDAP_USER,
-                    null,
-                    null,
-                    true,
-                    true,
-                    WAHLTAG_ID,
-                    null,
-                    null,
-                    null,
-                    userWahlbezirkArt,
-                    null,
-                    new HashSet<>(Set.of(authoritySaved)),
-                    null,
-                    "");
-            userRepository.save(userToSave);
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        val savedPermission = permissionRepository.save(new Permission("permission"));
+        val authorityToSave =
+            new Authority(
+                "WLS_WAHLVORSTAND", new HashSet<>(Set.of(savedPermission)), Collections.emptySet());
+        val authoritySaved = authorityRepository.save(authorityToSave);
+        val userToSave =
+            new User(
+                EMBEDDED_LDAP_USER,
+                null,
+                null,
+                true,
+                true,
+                WAHLTAG_ID,
+                null,
+                null,
+                null,
+                userWahlbezirkArt,
+                null,
+                new HashSet<>(Set.of(authoritySaved)),
+                null,
+                "");
+        userRepository.save(userToSave);
+      });
 
       val clientID = "wls";
       val clientSecret = "top-secret";
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            RegisteredClient oidcClient =
-                RegisteredClient.withId(UUID.randomUUID().toString())
-                    .clientId(clientID)
-                    .clientSecret("{noop}" + clientSecret)
-                    .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
-                    .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
-                    .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
-                    .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
-                    .redirectUri("http://127.0.0.1:" + port + "/oauth2/code/sso")
-                    .postLogoutRedirectUri("http://localhost:8080/")
-                    .scope(OidcScopes.OPENID)
-                    .clientSettings(
-                        ClientSettings.builder().requireAuthorizationConsent(true).build())
-                    .build();
+      transactionTemplate.executeWithoutResult(status -> {
+        RegisteredClient oidcClient =
+            RegisteredClient.withId(UUID.randomUUID().toString())
+                .clientId(clientID)
+                .clientSecret("{noop}" + clientSecret)
+                .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
+                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+                .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
+                .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
+                .redirectUri("http://127.0.0.1:" + port + "/oauth2/code/sso")
+                .postLogoutRedirectUri("http://localhost:8080/")
+                .scope(OidcScopes.OPENID)
+                .clientSettings(ClientSettings.builder().requireAuthorizationConsent(true).build())
+                .build();
 
-            registeredClientRepository.save(oidcClient);
-          });
+        registeredClientRepository.save(oidcClient);
+      });
 
       val redirectURI = "http%3A%2F%2F127.0.0.1%3A" + port + "%2Foauth2%2Fcode%2Fsso";
 

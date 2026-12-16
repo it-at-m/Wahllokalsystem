@@ -1,6 +1,5 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.kopfdaten;
 
-import com.google.common.collect.ImmutableSet;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.service.wahlbezirke.WahlbezirkModel;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.service.wahlen.WahlModel;
@@ -9,6 +8,7 @@ import de.muenchen.oss.wahllokalsystem.wls.common.exception.FachlicheWlsExceptio
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
 import java.time.LocalDate;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
 import lombok.val;
 import org.assertj.core.api.Assertions;
@@ -136,10 +136,8 @@ class BasisdatenValidatorTest {
         should_throwException_when_notForEveryBasisstrukturdatenCorrespondingAtLeastOneWahlOneWahlbezirkAndOneStimmzettelgebiet() {
       val valideBasisdaten = MockDataFactory.createBasisdatenModel(LocalDate.now());
       Set<BasisstrukturdatenModel> moreBasisstrukturdaten =
-          new ImmutableSet.Builder<BasisstrukturdatenModel>()
-              .add(BasisstrukturdatenModel.builder().wahlID("wahlID999").build())
-              .addAll(valideBasisdaten.basisstrukturdaten())
-              .build();
+          new HashSet<>(valideBasisdaten.basisstrukturdaten());
+      moreBasisstrukturdaten.add(BasisstrukturdatenModel.builder().wahlID("wahlID999").build());
 
       val invalideBSD =
           BasisdatenModel.builder()
@@ -163,11 +161,8 @@ class BasisdatenValidatorTest {
         should_throwException_when_notForEveryWahlCorrespondingAtLeastOneBasisstrukturdatenAndOneWahlbezirk() {
       val valideBasisdaten = MockDataFactory.createBasisdatenModel(LocalDate.now());
 
-      Set<WahlModel> moreWahlen =
-          new ImmutableSet.Builder<WahlModel>()
-              .add(WahlModel.builder().wahlID("wahlID999").build())
-              .addAll(valideBasisdaten.wahlen())
-              .build();
+      Set<WahlModel> moreWahlen = new HashSet<>(valideBasisdaten.wahlen());
+      moreWahlen.add(WahlModel.builder().wahlID("wahlID999").build());
       val invalideWahlen =
           BasisdatenModel.builder()
               .basisstrukturdaten(valideBasisdaten.basisstrukturdaten())
@@ -191,15 +186,9 @@ class BasisdatenValidatorTest {
         should_throwException_when_notForEveryWahlbezirkCorrespondingAtLeastOneBasisstrukturdatenAndOneWahl() {
       val valideBasisdaten = MockDataFactory.createBasisdatenModel(LocalDate.now());
 
-      Set<WahlbezirkModel> moreWahlbezirke =
-          new ImmutableSet.Builder<WahlbezirkModel>()
-              .add(
-                  WahlbezirkModel.builder()
-                      .wahlbezirkID("wahlbezirk999")
-                      .wahlID("wahlID987")
-                      .build())
-              .addAll(valideBasisdaten.wahlbezirke())
-              .build();
+      Set<WahlbezirkModel> moreWahlbezirke = new HashSet<>(valideBasisdaten.wahlbezirke());
+      moreWahlbezirke.add(
+          WahlbezirkModel.builder().wahlbezirkID("wahlbezirk999").wahlID("wahlID987").build());
       val invalideWahlbezirke =
           BasisdatenModel.builder()
               .basisstrukturdaten(valideBasisdaten.basisstrukturdaten())
@@ -224,10 +213,8 @@ class BasisdatenValidatorTest {
       val valideBasisdaten = MockDataFactory.createBasisdatenModel(LocalDate.now());
 
       Set<StimmzettelgebietModel> moreStimmzettelGebiete =
-          new ImmutableSet.Builder<StimmzettelgebietModel>()
-              .add(StimmzettelgebietModel.builder().identifikator("szgb999").build())
-              .addAll(valideBasisdaten.stimmzettelgebiete())
-              .build();
+          new HashSet<>(valideBasisdaten.stimmzettelgebiete());
+      moreStimmzettelGebiete.add(StimmzettelgebietModel.builder().identifikator("szgb999").build());
       val invalideStimmzettelgebiete =
           BasisdatenModel.builder()
               .basisstrukturdaten(valideBasisdaten.basisstrukturdaten())

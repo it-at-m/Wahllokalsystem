@@ -149,10 +149,9 @@ class UserRepositoryImplIntegrationTest {
       val userToSaveWithSameUsername = new User();
       userToSaveWithSameUsername.setUsername(USERNAME_UNENCRYPTED);
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  transactionTemplate.execute(
-                      status -> userRepository.save(userToSaveWithSameUsername)))
+          .isThrownBy(() ->
+              transactionTemplate.execute(
+                  status -> userRepository.save(userToSaveWithSameUsername)))
           .isInstanceOf(DataIntegrityViolationException.class);
     }
   }
@@ -203,10 +202,8 @@ class UserRepositoryImplIntegrationTest {
       val userToSaveWithSameUsername = new User();
       userToSaveWithSameUsername.setUsername(USERNAME_UNENCRYPTED);
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  transactionTemplate.execute(
-                      status -> userRepository.saveAll(List.of(user1, user2))))
+          .isThrownBy(() ->
+              transactionTemplate.execute(status -> userRepository.saveAll(List.of(user1, user2))))
           .isInstanceOf(DataIntegrityViolationException.class);
     }
   }
@@ -252,25 +249,24 @@ class UserRepositoryImplIntegrationTest {
       val wahltagID = "wahltagID";
 
       val savedUsers =
-          transactionTemplate.execute(
-              status -> {
-                val permission1 = permissionRepository.save(new Permission("permission1"));
-                val permission2 = permissionRepository.save(new Permission("permission2"));
-                val permission3 = permissionRepository.save(new Permission("permission3"));
+          transactionTemplate.execute(status -> {
+            val permission1 = permissionRepository.save(new Permission("permission1"));
+            val permission2 = permissionRepository.save(new Permission("permission2"));
+            val permission3 = permissionRepository.save(new Permission("permission3"));
 
-                val authority =
-                    authorityRepository.save(
-                        new Authority(
-                            "authority1",
-                            Set.of(permission1, permission2, permission3),
-                            Collections.emptySet()));
+            val authority =
+                authorityRepository.save(
+                    new Authority(
+                        "authority1",
+                        Set.of(permission1, permission2, permission3),
+                        Collections.emptySet()));
 
-                val user1 = userRepository.save(createUser("user1", wahltagID, authority));
-                val user2 = userRepository.save(createUser("user2", wahltagID, authority));
-                val user3 = userRepository.save(createUser("user3", wahltagID, authority));
+            val user1 = userRepository.save(createUser("user1", wahltagID, authority));
+            val user2 = userRepository.save(createUser("user2", wahltagID, authority));
+            val user3 = userRepository.save(createUser("user3", wahltagID, authority));
 
-                return List.of(user1, user2, user3);
-              });
+            return List.of(user1, user2, user3);
+          });
 
       transactionTemplate.executeWithoutResult(
           status -> userRepository.deleteUsersByWahltagID(wahltagID));

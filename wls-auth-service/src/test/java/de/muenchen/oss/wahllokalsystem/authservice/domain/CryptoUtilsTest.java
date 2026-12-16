@@ -1,6 +1,6 @@
 package de.muenchen.oss.wahllokalsystem.authservice.domain;
 
-import de.muenchen.oss.wahllokalsystem.authservice.rest.exception.ExceptionConstants;
+import de.muenchen.oss.wahllokalsystem.authservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.TechnischeWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ServiceIDFormatter;
 import java.util.Base64;
@@ -100,14 +100,13 @@ class CryptoUtilsTest {
               .buildWithMessage("");
 
       Assertions.assertThatThrownBy(() -> unitUnderTest.encrypt(valueToEncrypt))
-          .satisfies(
-              exception -> {
-                Assertions.assertThat(exception)
-                    .usingRecursiveComparison()
-                    .ignoringFields("message")
-                    .isEqualTo(expectedException);
-                Assertions.assertThat(exception).hasNoNullFieldsOrProperties();
-              });
+          .satisfies(exception -> {
+            Assertions.assertThat(exception)
+                .usingRecursiveComparison()
+                .ignoringFields("message")
+                .isEqualTo(expectedException);
+            Assertions.assertThat(exception).hasNoNullFieldsOrProperties();
+          });
     }
   }
 
@@ -153,14 +152,13 @@ class CryptoUtilsTest {
               .buildWithMessage("");
 
       Assertions.assertThatThrownBy(() -> unitUnderTest.decrypt(encryptedValueAsBase64WithPrefix))
-          .satisfies(
-              exception -> {
-                Assertions.assertThat(exception)
-                    .usingRecursiveComparison()
-                    .ignoringFields("message")
-                    .isEqualTo(expectedException);
-                Assertions.assertThat(exception).hasNoNullFieldsOrProperties();
-              });
+          .satisfies(exception -> {
+            Assertions.assertThat(exception)
+                .usingRecursiveComparison()
+                .ignoringFields("message")
+                .isEqualTo(expectedException);
+            Assertions.assertThat(exception).hasNoNullFieldsOrProperties();
+          });
     }
   }
 

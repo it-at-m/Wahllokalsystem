@@ -35,10 +35,9 @@ class WahllokalZustandValidatorTest {
     void should_notThrowAnyException_when_wahllokalZustandGivenWithMinimalDataIsValid(
         final ArgumentsAccessor arguments) {
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahllokalZustandOrThrow(
-                      arguments.get(0, WahllokalZustandDTO.class)));
+          .isThrownBy(() ->
+              unitUnderTest.validWahllokalZustandOrThrow(
+                  arguments.get(0, WahllokalZustandDTO.class)));
     }
 
     @Test
@@ -66,10 +65,9 @@ class WahllokalZustandValidatorTest {
           .thenReturn(mockedWlsException);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahllokalZustandOrThrow(
-                      arguments.get(0, WahllokalZustandDTO.class)))
+          .isThrownBy(() ->
+              unitUnderTest.validWahllokalZustandOrThrow(
+                  arguments.get(0, WahllokalZustandDTO.class)))
           .isSameAs(mockedWlsException);
     }
 

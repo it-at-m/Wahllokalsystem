@@ -25,13 +25,11 @@ public interface UserModelMapper {
     }
 
     return authorities.stream()
-        .flatMap(
-            authority -> {
-              val permissionStream =
-                  authority.getPermissions().stream().map(Permission::getPermission);
-              val roleAsStream = Stream.of(authority.getAuthority());
-              return Stream.concat(roleAsStream, permissionStream);
-            })
+        .flatMap(authority -> {
+          val permissionStream = authority.getPermissions().stream().map(Permission::getPermission);
+          val roleAsStream = Stream.of(authority.getAuthority());
+          return Stream.concat(roleAsStream, permissionStream);
+        })
         .collect(Collectors.toSet());
   }
 

@@ -65,14 +65,13 @@ public class UserControllerIntegrationTest {
   @AfterEach
   void teardown() {
     cacheManager.getCache(CacheConfig.USER_CACHE).clear();
-    transactionTemplate.executeWithoutResult(
-        status -> {
-          SecurityUtils.runWith(Authorities.ROLE_ADMIN);
-          userRepository.deleteUsersByWahltagID("wahltagID");
-          authorityRepository.deleteAll();
-          permissionRepository.deleteAll();
-          loginAttemptRepository.deleteAll();
-        });
+    transactionTemplate.executeWithoutResult(status -> {
+      SecurityUtils.runWith(Authorities.ROLE_ADMIN);
+      userRepository.deleteUsersByWahltagID("wahltagID");
+      authorityRepository.deleteAll();
+      permissionRepository.deleteAll();
+      loginAttemptRepository.deleteAll();
+    });
   }
 
   @Nested
@@ -89,34 +88,33 @@ public class UserControllerIntegrationTest {
     @Test
     void should_returnUserDTO_when_userFound() throws Exception {
       val testauthorityName = "testauthority";
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            val permission1Saved = permissionRepository.save(new Permission("permission1"));
-            val permission2Saved = permissionRepository.save(new Permission("permission2"));
-            val authorityToSave =
-                new Authority(
-                    testauthorityName,
-                    new HashSet<>(Set.of(permission1Saved, permission2Saved)),
-                    Collections.emptySet());
-            val authoritySaved = authorityRepository.save(authorityToSave);
-            val userToSave =
-                new User(
-                    "Hansi",
-                    null,
-                    null,
-                    true,
-                    true,
-                    "wahltagID",
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    new HashSet<>(Set.of(authoritySaved)),
-                    null,
-                    "");
-            userRepository.save(userToSave);
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        val permission1Saved = permissionRepository.save(new Permission("permission1"));
+        val permission2Saved = permissionRepository.save(new Permission("permission2"));
+        val authorityToSave =
+            new Authority(
+                testauthorityName,
+                new HashSet<>(Set.of(permission1Saved, permission2Saved)),
+                Collections.emptySet());
+        val authoritySaved = authorityRepository.save(authorityToSave);
+        val userToSave =
+            new User(
+                "Hansi",
+                null,
+                null,
+                true,
+                true,
+                "wahltagID",
+                null,
+                null,
+                null,
+                null,
+                null,
+                new HashSet<>(Set.of(authoritySaved)),
+                null,
+                "");
+        userRepository.save(userToSave);
+      });
 
       val request = MockMvcRequestBuilders.get("/user");
 

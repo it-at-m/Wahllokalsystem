@@ -28,10 +28,8 @@ public class WahlvorschlagServiceSecurityTest {
       SecurityUtils.runWith(Authorities.SERVICE_LOAD_WAHLVORSCHLAEGE);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  wahlvorschlagService.getWahlvorschlaegeForWahlAndWahlbezirk(
-                      "wahlID", "wahlbezirkID"))
+          .isThrownBy(() ->
+              wahlvorschlagService.getWahlvorschlaegeForWahlAndWahlbezirk("wahlID", "wahlbezirkID"))
           .isInstanceOf(NoSearchResultFoundException.class);
     }
 
@@ -39,10 +37,8 @@ public class WahlvorschlagServiceSecurityTest {
     void should_throwAccessDeniedException_when_anyAuthorityMissing() {
       SecurityUtils.runWith();
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  wahlvorschlagService.getWahlvorschlaegeForWahlAndWahlbezirk(
-                      "wahlID", "wahlbezirkID"))
+      Assertions.assertThatThrownBy(() ->
+              wahlvorschlagService.getWahlvorschlaegeForWahlAndWahlbezirk("wahlID", "wahlbezirkID"))
           .isInstanceOf(AccessDeniedException.class);
     }
   }
@@ -55,10 +51,9 @@ public class WahlvorschlagServiceSecurityTest {
       SecurityUtils.runWith(Authorities.SERVICE_LOAD_WAHLVORSCHLAEGELISTE);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  wahlvorschlagService.getWahlvorschlaegeListeForWahltagAndWahlID(
-                      LocalDate.of(2024, 10, 10), "wahlID"))
+          .isThrownBy(() ->
+              wahlvorschlagService.getWahlvorschlaegeListeForWahltagAndWahlID(
+                  LocalDate.of(2024, 10, 10), "wahlID"))
           .isInstanceOf(NoSearchResultFoundException.class);
     }
 
@@ -66,10 +61,9 @@ public class WahlvorschlagServiceSecurityTest {
     void should_throwAccessDeniedException_when_anyAuthorityMissing() {
       SecurityUtils.runWith();
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  wahlvorschlagService.getWahlvorschlaegeListeForWahltagAndWahlID(
-                      LocalDate.of(2024, 10, 10), "wahlID"))
+      Assertions.assertThatThrownBy(() ->
+              wahlvorschlagService.getWahlvorschlaegeListeForWahltagAndWahlID(
+                  LocalDate.of(2024, 10, 10), "wahlID"))
           .isInstanceOf(AccessDeniedException.class);
     }
   }
@@ -82,10 +76,9 @@ public class WahlvorschlagServiceSecurityTest {
       SecurityUtils.runWith(Authorities.SERVICE_LOAD_REFERENDUMVORLAGEN);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  wahlvorschlagService.getReferendumvorlagenForWahlAndWahlbezirk(
-                      "wahlID", "wahlbezirkID"))
+          .isThrownBy(() ->
+              wahlvorschlagService.getReferendumvorlagenForWahlAndWahlbezirk(
+                  "wahlID", "wahlbezirkID"))
           .isInstanceOf(NoSearchResultFoundException.class);
     }
 
@@ -93,10 +86,9 @@ public class WahlvorschlagServiceSecurityTest {
     void should_throwAccessDeniedException_when_anyAuthorityMissing() {
       SecurityUtils.runWith();
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  wahlvorschlagService.getReferendumvorlagenForWahlAndWahlbezirk(
-                      "wahlID", "wahlbezirkID"))
+      Assertions.assertThatThrownBy(() ->
+              wahlvorschlagService.getReferendumvorlagenForWahlAndWahlbezirk(
+                  "wahlID", "wahlbezirkID"))
           .isInstanceOf(AccessDeniedException.class);
     }
   }

@@ -39,7 +39,7 @@ public class WahlvorstandService {
   private static final String FALLBACK_STRING = "FALLBACK_";
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorstand_BUSINESSACTION_GetWahlvorstand')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
   public Optional<WahlvorstandModel> getWahlvorstand(@P("wahlbezirkID") final String wahlbezirkID) {
     log.info("#getWahlvorstand");
@@ -48,7 +48,7 @@ public class WahlvorstandService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorstand_BUSINESSACTION_UpdateWahlvorstand')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
   public Optional<WahlvorstandModel> updateWahlvorstand(
       @P("wahlbezirkID") final String wahlbezirkID) {
@@ -62,7 +62,7 @@ public class WahlvorstandService {
 
   @Transactional
   @PreAuthorize(
-      "hasAuthority('Wahlvorstand_BUSINESSACTION_PostWahlvorstand')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param.wahlbezirkID(), authentication)")
   public void postWahlvorstand(@P("param") WahlvorstandModel wahlvorstandModel) {
     log.info("#postWahlvorstand");
@@ -87,7 +87,7 @@ public class WahlvorstandService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorstand_BUSINESSACTION_UpdateWahlvorstand')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
   public Optional<WahlvorstandModel> getFallbackWahlvorstand(
       @P("wahlbezirkID") String wahlbezirkID) {

@@ -26,15 +26,13 @@ public class WlsUserTokenCustomizer implements OAuth2TokenCustomizer<JwtEncoding
       if (user.isPresent()) {
         context
             .getClaims()
-            .claims(
-                claims -> {
-                  val wahlbezirksArt = user.get().wahlbezirksArt();
-                  claims.put(
-                      "wahlbezirksArt", wahlbezirksArt != null ? wahlbezirksArt.name() : null);
-                  claims.put("wahlbezirkID", user.get().wahlbezirkID());
-                  claims.put("wahlbezirkid_wahlnummer", user.get().wbid_wahlnummer());
-                  claims.put("teamID", user.get().teamID());
-                });
+            .claims(claims -> {
+              val wahlbezirksArt = user.get().wahlbezirksArt();
+              claims.put("wahlbezirksArt", wahlbezirksArt != null ? wahlbezirksArt.name() : null);
+              claims.put("wahlbezirkID", user.get().wahlbezirkID());
+              claims.put("wahlbezirkid_wahlnummer", user.get().wbid_wahlnummer());
+              claims.put("teamID", user.get().teamID());
+            });
       } else {
         log.warn("no user found with {}", username);
       }

@@ -72,7 +72,7 @@ class JwtUserInfoAuthenticationIntegrationTest {
                   post("/user/target/unlock")
                       .with(csrf())
                       .header(HttpHeaders.AUTHORIZATION, "Bearer token"))
-              .andExpect(status().isInternalServerError())
+              .andExpect(status().isForbidden())
               .andReturn();
 
       Assertions.assertThat(response.getResolvedException())

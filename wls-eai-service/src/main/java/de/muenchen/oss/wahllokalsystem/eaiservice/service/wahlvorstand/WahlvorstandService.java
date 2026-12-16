@@ -49,22 +49,16 @@ public class WahlvorstandService {
       final WahlvorstandsaktualisierungDTO updateData, final Wahlvorstand existingWahlvorstand) {
     updateData
         .mitglieder()
-        .forEach(
-            mitgliedUpdateData -> {
-              val mitgliedToUpdate =
-                  existingWahlvorstand.getMitglieder().stream()
-                      .filter(
-                          setElement ->
-                              setElement
-                                  .getId()
-                                  .toString()
-                                  .equals(mitgliedUpdateData.identifikator()))
-                      .findFirst();
-              mitgliedToUpdate.ifPresent(
-                  mitglied ->
-                      updateAnwesenheitOfWahlvorstandsmitglied(
-                          updateData.anwesenheitBeginn(), mitgliedUpdateData, mitglied));
-            });
+        .forEach(mitgliedUpdateData -> {
+          val mitgliedToUpdate =
+              existingWahlvorstand.getMitglieder().stream()
+                  .filter(setElement ->
+                      setElement.getId().toString().equals(mitgliedUpdateData.identifikator()))
+                  .findFirst();
+          mitgliedToUpdate.ifPresent(mitglied ->
+              updateAnwesenheitOfWahlvorstandsmitglied(
+                  updateData.anwesenheitBeginn(), mitgliedUpdateData, mitglied));
+        });
   }
 
   private void updateAnwesenheitOfWahlvorstandsmitglied(

@@ -73,11 +73,10 @@ class SessionCreationTest {
     }
     sessionRegistry
         .getAllPrincipals()
-        .forEach(
-            p ->
-                sessionRegistry
-                    .getAllSessions(p, true)
-                    .forEach(s -> sessionRegistry.removeSessionInformation(s.getSessionId())));
+        .forEach(p ->
+            sessionRegistry
+                .getAllSessions(p, true)
+                .forEach(s -> sessionRegistry.removeSessionInformation(s.getSessionId())));
   }
 
   @Test

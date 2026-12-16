@@ -6,7 +6,6 @@ import de.muenchen.oss.wahllokalsystem.infomanagementservice.domain.wahltag.Konf
 import de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDate;
-import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
@@ -14,7 +13,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -44,18 +42,14 @@ class KonfigurierterWahltagServiceSecurityTest {
     }
 
     @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.SecurityTestUtils#getAuthoritiesVariations")
     void should_throwAccessDeniedException_when_anyRequiredAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) {
       SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.getKonfigurierterWahltag())
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 
@@ -72,7 +66,8 @@ class KonfigurierterWahltagServiceSecurityTest {
     }
 
     @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.SecurityTestUtils#getAuthoritiesVariations")
     void should_throwAccessDeniedException_when_anyRequiredAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) {
       val konfigurierterWahltag =
@@ -81,11 +76,6 @@ class KonfigurierterWahltagServiceSecurityTest {
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.setKonfigurierterWahltag(konfigurierterWahltag))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 
@@ -100,7 +90,8 @@ class KonfigurierterWahltagServiceSecurityTest {
     }
 
     @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.SecurityTestUtils#getAuthoritiesVariations")
     void should_throwException_when_serviceAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) {
       SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
@@ -108,11 +99,6 @@ class KonfigurierterWahltagServiceSecurityTest {
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.deleteKonfigurierterWahltag("wahltagID"))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 
@@ -126,18 +112,14 @@ class KonfigurierterWahltagServiceSecurityTest {
     }
 
     @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.SecurityTestUtils#getAuthoritiesVariations")
     void should_throwAccessDeniedException_when_anyRequiredAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) {
       SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.getKonfigurierteWahltage())
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 }

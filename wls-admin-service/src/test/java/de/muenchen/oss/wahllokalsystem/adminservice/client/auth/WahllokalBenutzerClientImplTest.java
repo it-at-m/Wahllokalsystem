@@ -2,6 +2,7 @@ package de.muenchen.oss.wahllokalsystem.adminservice.client.auth;
 
 import de.muenchen.oss.wahllokalsystem.adminservice.eai.auth.client.WahllokalBenutzerControllerApi;
 import de.muenchen.oss.wahllokalsystem.adminservice.eai.auth.model.WahllokalUserInfoDTO;
+import de.muenchen.oss.wahllokalsystem.adminservice.eai.auth.model.WbidWahlnummerDTO;
 import de.muenchen.oss.wahllokalsystem.adminservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.adminservice.service.common.WahlbezirkArtModel;
 import de.muenchen.oss.wahllokalsystem.adminservice.service.wahllokalbenutzer.TripleOfWahlbezirkIDWahlnummerWahlIDModel;
@@ -257,33 +258,57 @@ class WahllokalBenutzerClientImplTest {
     wahllokalUserInfoDTO_1.setWahltag(wahltag);
     wahllokalUserInfoDTO_1.setWahlbezirksart(WahllokalUserInfoDTO.WahlbezirksartEnum.UWB);
     wahllokalUserInfoDTO_1.setWbidWahlnummer(
-        "["
-            + "{\"wahlbezirkID\":\"wahlbezirkID1_0\",\"wahlnummer\":\"0\",\"wahlID\":\"wahlID0\"},"
-            + "{\"wahlbezirkID\":\"wahlbezirkID1_1\",\"wahlnummer\":\"1\",\"wahlID\":\"wahlID1\"},"
-            + "{\"wahlbezirkID\":\"wahlbezirkID1_2\",\"wahlnummer\":\"2\",\"wahlID\":\"wahlID2\"}"
-            + "]");
+        List.of(
+            new WbidWahlnummerDTO()
+                .wahlbezirkID("wahlbezirkID1_0")
+                .wahlnummer("0")
+                .wahlID("wahlID0"),
+            new WbidWahlnummerDTO()
+                .wahlbezirkID("wahlbezirkID1_1")
+                .wahlnummer("1")
+                .wahlID("wahlID1"),
+            new WbidWahlnummerDTO()
+                .wahlbezirkID("wahlbezirkID1_2")
+                .wahlnummer("2")
+                .wahlID("wahlID2")));
     val wahllokalUserInfoDTO_2 = new WahllokalUserInfoDTO();
     wahllokalUserInfoDTO_2.setWahlbezirkID("wahlbezirkID2_0");
     wahllokalUserInfoDTO_2.setWahlbezirknummer("0002");
     wahllokalUserInfoDTO_2.setWahltag(wahltag);
     wahllokalUserInfoDTO_2.setWahlbezirksart(WahllokalUserInfoDTO.WahlbezirksartEnum.BWB);
     wahllokalUserInfoDTO_2.setWbidWahlnummer(
-        "["
-            + "{\"wahlbezirkID\":\"wahlbezirkID2_0\",\"wahlnummer\":\"0\",\"wahlID\":\"wahlID0\"},"
-            + "{\"wahlbezirkID\":\"wahlbezirkID2_1\",\"wahlnummer\":\"1\",\"wahlID\":\"wahlID1\"},"
-            + "{\"wahlbezirkID\":\"wahlbezirkID2_2\",\"wahlnummer\":\"2\",\"wahlID\":\"wahlID2\"}"
-            + "]");
+        List.of(
+            new WbidWahlnummerDTO()
+                .wahlbezirkID("wahlbezirkID2_0")
+                .wahlnummer("0")
+                .wahlID("wahlID0"),
+            new WbidWahlnummerDTO()
+                .wahlbezirkID("wahlbezirkID2_1")
+                .wahlnummer("1")
+                .wahlID("wahlID1"),
+            new WbidWahlnummerDTO()
+                .wahlbezirkID("wahlbezirkID2_2")
+                .wahlnummer("2")
+                .wahlID("wahlID2")));
     val wahllokalUserInfoDTO_3 = new WahllokalUserInfoDTO();
     wahllokalUserInfoDTO_3.setWahlbezirkID("wahlbezirkID3_0");
     wahllokalUserInfoDTO_3.setWahlbezirknummer("0003");
     wahllokalUserInfoDTO_3.setWahltag(wahltag);
     wahllokalUserInfoDTO_3.setWahlbezirksart(WahllokalUserInfoDTO.WahlbezirksartEnum.UWB);
     wahllokalUserInfoDTO_3.setWbidWahlnummer(
-        "["
-            + "{\"wahlbezirkID\":\"wahlbezirkID3_0\",\"wahlnummer\":\"0\",\"wahlID\":\"wahlID0\"},"
-            + "{\"wahlbezirkID\":\"wahlbezirkID3_1\",\"wahlnummer\":\"1\",\"wahlID\":\"wahlID1\"},"
-            + "{\"wahlbezirkID\":\"wahlbezirkID3_2\",\"wahlnummer\":\"2\",\"wahlID\":\"wahlID2\"}"
-            + "]");
+        List.of(
+            new WbidWahlnummerDTO()
+                .wahlbezirkID("wahlbezirkID3_0")
+                .wahlnummer("0")
+                .wahlID("wahlID0"),
+            new WbidWahlnummerDTO()
+                .wahlbezirkID("wahlbezirkID3_1")
+                .wahlnummer("1")
+                .wahlID("wahlID1"),
+            new WbidWahlnummerDTO()
+                .wahlbezirkID("wahlbezirkID3_2")
+                .wahlnummer("2")
+                .wahlID("wahlID2")));
     return List.of(wahllokalUserInfoDTO_1, wahllokalUserInfoDTO_2, wahllokalUserInfoDTO_3);
   }
 }

@@ -23,7 +23,7 @@ public class EreignisService {
   private final EreignisValidator ereignisValidator;
 
   @PreAuthorize(
-      "hasAuthority('VorfaelleUndVorkommnisse_BUSINESSACTION_GetEreignisse')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
   public Optional<EreignisseModel> getEreignisse(@P("wahlbezirkID") final String wahlbezirkID) {
     log.info("#getEreignis");
@@ -41,7 +41,7 @@ public class EreignisService {
 
   @Transactional
   @PreAuthorize(
-      "hasAuthority('VorfaelleUndVorkommnisse_BUSINESSACTION_PostEreignisse')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param?.wahlbezirkID, authentication)")
   public void postEreignisse(@P("param") EreignisseModel ereignisse) {
     log.info("#postEreignis");

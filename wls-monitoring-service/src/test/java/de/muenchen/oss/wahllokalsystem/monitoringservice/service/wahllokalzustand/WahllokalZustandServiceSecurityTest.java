@@ -82,7 +82,7 @@ public class WahllokalZustandServiceSecurityTest {
     @ParameterizedTest(name = "{index} - {1} missing")
     @MethodSource(
         "de.muenchen.oss.wahllokalsystem.monitoringservice.utils.SecurityTestUtils#getAuthoritiesVariations")
-    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing(
+    void should_failWithAccessDeniedException_when_anyAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
@@ -172,7 +172,7 @@ public class WahllokalZustandServiceSecurityTest {
     @ParameterizedTest(name = "{index} - {1} missing")
     @MethodSource(
         "de.muenchen.oss.wahllokalsystem.monitoringservice.utils.SecurityTestUtils#getAuthoritiesVariations")
-    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing(
+    void should_failWithAccessDeniedException_when_anyAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
@@ -265,7 +265,7 @@ public class WahllokalZustandServiceSecurityTest {
     @ParameterizedTest(name = "{index} - {1} missing")
     @MethodSource(
         "de.muenchen.oss.wahllokalsystem.monitoringservice.utils.SecurityTestUtils#getAuthoritiesVariations")
-    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing(
+    void should_failWithAccessDeniedException_when_anyAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
@@ -345,7 +345,7 @@ public class WahllokalZustandServiceSecurityTest {
     @ParameterizedTest(name = "{index} - {1} missing")
     @MethodSource(
         "de.muenchen.oss.wahllokalsystem.monitoringservice.utils.SecurityTestUtils#getAuthoritiesVariations")
-    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing(
+    void should_failWithAccessDeniedException_when_anyAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
@@ -433,7 +433,7 @@ public class WahllokalZustandServiceSecurityTest {
     @ParameterizedTest(name = "{index} - {1} missing")
     @MethodSource(
         "de.muenchen.oss.wahllokalsystem.monitoringservice.utils.SecurityTestUtils#getAuthoritiesVariations")
-    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing(
+    void should_failWithAccessDeniedException_when_anyAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
@@ -514,7 +514,7 @@ public class WahllokalZustandServiceSecurityTest {
     @ParameterizedTest(name = "{index} - {1} missing")
     @MethodSource(
         "de.muenchen.oss.wahllokalsystem.monitoringservice.utils.SecurityTestUtils#getAuthoritiesVariations")
-    void should_failWithAccessDeniedException_when_serviceAuthorityIsMissing(
+    void should_failWithAccessDeniedException_when_anyAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))

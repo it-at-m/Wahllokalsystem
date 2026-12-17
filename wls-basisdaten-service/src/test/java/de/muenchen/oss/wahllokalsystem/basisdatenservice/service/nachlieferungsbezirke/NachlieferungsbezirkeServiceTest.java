@@ -105,10 +105,9 @@ public class NachlieferungsbezirkeServiceTest {
           .thenReturn(List.of());
 
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.setNachlieferungsbezirke(
-                      wahltagID, List.of(wahlbezirkID1, wahlbezirkID2, wahlbezirkID3)));
+          .isThrownBy(() ->
+              unitUnderTest.setNachlieferungsbezirke(
+                  wahltagID, List.of(wahlbezirkID1, wahlbezirkID2, wahlbezirkID3)));
 
       Mockito.verify(wahlbezirkeValidator).validWahltagIDParamOrThrow(wahltagID);
       Mockito.verify(nachlieferungsbezirkeRepository)

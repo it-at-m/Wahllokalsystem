@@ -278,7 +278,7 @@ Es muss immer zuerst der Beschluss für den gesamten Wahlschein gefasst werden. 
 bekommen die Stimmzettelumschläge der einzelnen Wahlen den gleichen Zurückweisungsgrund. Ist der Wahlschein
 `Zugelassen`, wird der im Anschluss gewählte Stimmzettelumschlag-Zurückweisungsgrund auf die anderen Wahlen übertragen.
 Der einzige Beschluss, der unabhängig für eine Wahl gefasst werden kann, ohne dass die anderen Wahlen den gleichen
-Zurückweisungsgrund erhalten, ist `Für diese Wahl nicht Wahlberechtigt`.
+Zurückweisungsgrund erhalten, ist `Für diese Wahl nicht wahlberechtigt`.
 
 Der Wahlvorstand kann die Daten der Eingabemaske nur speichern, wenn für alle Wahlscheine und Stimmzettelumschläge ein
 valider Wert eingetragen wurde.
@@ -370,5 +370,5 @@ weiterhin eingesehen werden. Es kann auch erneut eine Niederschrift gedruckt wer
 
 ##### Abmeldung bei Timeout
 
-Vollzieht der/die Benutzer\*In über einen bestimmten Zeitraum keine Aktionen, erfolgt automatisch eine Abmeldung. Die Wartezeit
+Vollzieht der/die Benutzer\*in über einen bestimmten Zeitraum keine Aktionen, erfolgt automatisch eine Abmeldung. Die Wartezeit
 dafür kann [konfiguriert werden](../services/backend-services/infomanagement-service/#konfigurationen).

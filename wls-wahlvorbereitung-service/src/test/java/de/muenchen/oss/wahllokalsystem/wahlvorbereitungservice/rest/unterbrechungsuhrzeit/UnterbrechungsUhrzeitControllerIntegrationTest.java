@@ -16,7 +16,6 @@ import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.service.unterbrec
 import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -55,7 +54,6 @@ public class UnterbrechungsUhrzeitControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_UNTERBRECHUNGSUHRZEIT);
     unterbrechungsUhrzeitRepository.deleteAll();
   }
 
@@ -68,7 +66,6 @@ public class UnterbrechungsUhrzeitControllerIntegrationTest {
       unterbrechungsUhrzeitToFind.setWahlbezirkID(wahlbezirkIDToFind);
       unterbrechungsUhrzeitToFind.setUnterbrechungsUhrzeit(
           LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS));
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_UNTERBRECHUNGSUHRZEIT);
       unterbrechungsUhrzeitRepository.save(unterbrechungsUhrzeitToFind);
       val expectedResponseBody =
           unterbrechungsUhrzeitDTOMapper.toDTO(
@@ -93,7 +90,6 @@ public class UnterbrechungsUhrzeitControllerIntegrationTest {
       unterbrechungsUhrzeitToFind.setWahlbezirkID(wahlbezirkIDNotEmpty);
       unterbrechungsUhrzeitToFind.setUnterbrechungsUhrzeit(
           LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS));
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_UNTERBRECHUNGSUHRZEIT);
       unterbrechungsUhrzeitRepository.save(unterbrechungsUhrzeitToFind);
 
       val request = buildGetRequest(wahlbezirkIDEmpty, wahlbezirkIDEmpty);
@@ -117,9 +113,7 @@ public class UnterbrechungsUhrzeitControllerIntegrationTest {
       return get("/businessActions/unterbrechungsUhrzeit/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_UNTERBRECHUNGSUHRZEIT),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_UNTERBRECHUNGSUHRZEIT))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -135,7 +129,6 @@ public class UnterbrechungsUhrzeitControllerIntegrationTest {
 
       mockMvc.perform(request).andExpect(status().isCreated());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_UNTERBRECHUNGSUHRZEIT);
       val unterbrechungsUhrzeitFromRepo =
           unterbrechungsUhrzeitRepository.findById(wahlbezirkID).get();
       val expectedUnterbrechungsUhrzeit =
@@ -152,7 +145,6 @@ public class UnterbrechungsUhrzeitControllerIntegrationTest {
       val request1 = buildPostRequest(wahlbezirkID, wahlbezirkID, writeDto1);
 
       mockMvc.perform(request1).andExpect(status().isCreated());
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_UNTERBRECHUNGSUHRZEIT);
       val unterbrechungsUhrzeitFromRepo1 =
           unterbrechungsUhrzeitRepository.findById(wahlbezirkID).get();
       val expectedUnterbrechungsUhrzeit1 =
@@ -168,7 +160,6 @@ public class UnterbrechungsUhrzeitControllerIntegrationTest {
 
       mockMvc.perform(request2).andExpect(status().isCreated());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_UNTERBRECHUNGSUHRZEIT);
       val unterbrechungsUhrzeitFromRepo2 =
           unterbrechungsUhrzeitRepository.findById(wahlbezirkID).get();
       val expectedUnterbrechungsUhrzeit2 =
@@ -191,7 +182,6 @@ public class UnterbrechungsUhrzeitControllerIntegrationTest {
               response.getResponse().getContentAsString(StandardCharsets.UTF_8),
               WlsExceptionDTO.class);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_UNTERBRECHUNGSUHRZEIT);
       Assertions.assertThat(unterbrechungsUhrzeitRepository.findById(wahlbezirkID)).isEmpty();
 
       val expectedExceptionDTO =
@@ -220,7 +210,6 @@ public class UnterbrechungsUhrzeitControllerIntegrationTest {
               response.getResponse().getContentAsString(StandardCharsets.UTF_8),
               WlsExceptionDTO.class);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_UNTERBRECHUNGSUHRZEIT);
       Assertions.assertThat(unterbrechungsUhrzeitRepository.findById(wahlbezirkID)).isEmpty();
 
       val expectedExceptionDTO =
@@ -251,10 +240,7 @@ public class UnterbrechungsUhrzeitControllerIntegrationTest {
       return post("/businessActions/unterbrechungsUhrzeit/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_UNTERBRECHUNGSUHRZEIT),
-                      new SimpleGrantedAuthority(
-                          Authorities.REPOSITORY_WRITE_UNTERBRECHUNGSUHRZEIT))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
           .with(csrf())
           .contentType(MediaType.APPLICATION_JSON)

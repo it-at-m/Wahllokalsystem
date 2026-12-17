@@ -45,16 +45,15 @@ class ReferendumvorlagenRepositoryTest {
       val wahlIDToDelete = "wahlID";
 
       val referendumvorlagenToKeep =
-          transactionTemplate.execute(
-              status -> {
-                referendumvorlagenRepository.save(
-                    createReferendumvorlagenWithBezirkAndWahlID("wahlbezirk1", wahlIDToDelete));
-                referendumvorlagenRepository.save(
-                    createReferendumvorlagenWithBezirkAndWahlID("wahlbezirk2", wahlIDToDelete));
+          transactionTemplate.execute(status -> {
+            referendumvorlagenRepository.save(
+                createReferendumvorlagenWithBezirkAndWahlID("wahlbezirk1", wahlIDToDelete));
+            referendumvorlagenRepository.save(
+                createReferendumvorlagenWithBezirkAndWahlID("wahlbezirk2", wahlIDToDelete));
 
-                return referendumvorlagenRepository.save(
-                    createReferendumvorlagenWithBezirkAndWahlID("wahlbezirk1", "wahlIDToKeep"));
-              });
+            return referendumvorlagenRepository.save(
+                createReferendumvorlagenWithBezirkAndWahlID("wahlbezirk1", "wahlIDToKeep"));
+          });
 
       transactionTemplate.executeWithoutResult(
           status -> referendumvorlagenRepository.deleteAllByBezirkUndWahlID_WahlID(wahlIDToDelete));
@@ -68,11 +67,10 @@ class ReferendumvorlagenRepositoryTest {
           .isEqualTo(referendumvorlagenToKeep.getReferendumvorlagen().size());
       referendumvorlagenToKeep
           .getReferendumvorlagen()
-          .forEach(
-              referendumvorlage ->
-                  Assertions.assertThat(
-                          referendumvorlageRepository.existsById(referendumvorlage.getId()))
-                      .isTrue());
+          .forEach(referendumvorlage ->
+              Assertions.assertThat(
+                      referendumvorlageRepository.existsById(referendumvorlage.getId()))
+                  .isTrue());
     }
 
     private Referendumvorlagen createReferendumvorlagenWithBezirkAndWahlID(

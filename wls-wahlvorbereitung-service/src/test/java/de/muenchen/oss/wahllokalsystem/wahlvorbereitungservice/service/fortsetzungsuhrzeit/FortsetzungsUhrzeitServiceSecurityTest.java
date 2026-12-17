@@ -3,11 +3,9 @@ package de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.service.fortsetz
 import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.TestConstants;
 import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.Authorities;
-import de.muenchen.oss.wahllokalsystem.wls.common.exception.TechnischeWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.BezirkIDPermissionEvaluator;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDateTime;
-import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,7 +13,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,7 +40,7 @@ public class FortsetzungsUhrzeitServiceSecurityTest {
 
     @Test
     void should_notThrowException_when_givenAllAuthorities() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_FORTSETZUNGSUHRZEIT);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
 
@@ -58,7 +55,7 @@ public class FortsetzungsUhrzeitServiceSecurityTest {
 
     @Test
     void should_throwAccessDeniedException_when_bezirkIDPermissionEvaluatorReturnsFalse() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_FORTSETZUNGSUHRZEIT);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
 
@@ -73,7 +70,8 @@ public class FortsetzungsUhrzeitServiceSecurityTest {
     }
 
     @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getAuthoritiesVariations")
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.SecurityTestUtils#getAuthoritiesVariations")
     void should_throwAccessDeniedException_when_anyAuthorityMissing(
         final ArgumentsAccessor argumentsAccessor) {
       SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
@@ -87,11 +85,6 @@ public class FortsetzungsUhrzeitServiceSecurityTest {
       Assertions.assertThatThrownBy(() -> unitUnderTest.getFortsetzungsUhrzeit(wahlbezirkID))
           .isInstanceOf(AccessDeniedException.class);
     }
-
-    private static Stream<Arguments> getAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_GET_FORTSETZUNGSUHRZEIT);
-    }
   }
 
   @Nested
@@ -99,7 +92,7 @@ public class FortsetzungsUhrzeitServiceSecurityTest {
 
     @Test
     void should_notThrowException_when_givenAllAuthorities() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_POST_FORTSETZUNGSUHRZEIT);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val modelToSet = new FortsetzungsUhrzeitModel(wahlbezirkID, LocalDateTime.now());
@@ -115,7 +108,7 @@ public class FortsetzungsUhrzeitServiceSecurityTest {
 
     @Test
     void should_throwAccessDeniedException_when_bezirkIDPermissionEvaluatorReturnsFalse() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_POST_FORTSETZUNGSUHRZEIT);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val modelToSet = new FortsetzungsUhrzeitModel(wahlbezirkID, LocalDateTime.now());
@@ -130,9 +123,12 @@ public class FortsetzungsUhrzeitServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_serviceAuthorityIsMissing() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_REPO_FORTSETZUNGSUHRZEIT);
+    @ParameterizedTest(name = "{index} - {1} missing")
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.SecurityTestUtils#getAuthoritiesVariations")
+    void should_throwAccessDeniedException_when_anyAuthorityMissing(
+        final ArgumentsAccessor argumentsAccessor) {
+      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
 
       val wahlbezirkID = "wahlbezirkID";
       val modelToSet = new FortsetzungsUhrzeitModel(wahlbezirkID, LocalDateTime.now());
@@ -144,22 +140,6 @@ public class FortsetzungsUhrzeitServiceSecurityTest {
 
       Assertions.assertThatThrownBy(() -> unitUnderTest.setFortsetzungsUhrzeit(modelToSet))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    @Test
-    void should_returnTechnischeWlsException_when_repoAuthorityIsMissing() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_FORTSETZUNGSUHRZEIT);
-
-      val wahlbezirkID = "wahlbezirkID";
-      val modelToSet = new FortsetzungsUhrzeitModel(wahlbezirkID, LocalDateTime.now());
-
-      Mockito.when(
-              bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(
-                  Mockito.eq(wahlbezirkID), Mockito.any()))
-          .thenReturn(true);
-
-      Assertions.assertThatThrownBy(() -> unitUnderTest.setFortsetzungsUhrzeit(modelToSet))
-          .isExactlyInstanceOf(TechnischeWlsException.class);
     }
   }
 }

@@ -273,6 +273,68 @@ describe("mbwNiederschriftViewUtils", () => {
         MeldungsArtEnum.Niederschrift,
         '<html lang="en">niederschrift</html>'
       );
+      expect(workflowState.isNiederschriftDone).toBe(true);
+      expect(routerPush).toHaveBeenCalledWith({ name: "nextRoute" });
+    });
+
+    it("should_waitForPersistence_when_printingNewNiederschrift", async () => {
+      let resolveSave!: () => void;
+      mockDefinitions.sendAusdruckNiederschrift.mockReturnValueOnce(
+        new Promise<void>((resolve) => {
+          resolveSave = resolve;
+        })
+      );
+      mockDefinitions.loadStatusByWahlIdAndWahlbezirkId.mockResolvedValue(
+        status
+      );
+      const unitUnderTest = await createComposable();
+
+      const printing = unitUnderTest.onDruckenClicked();
+      await flushPromises();
+
+      expect(mockDefinitions.sendAusdruckNiederschrift).toHaveBeenCalledOnce();
+      expect(workflowState.isNiederschriftDone).toBe(false);
+      expect(mockDefinitions.setStepDone).not.toHaveBeenCalled();
+      expect(routerPush).not.toHaveBeenCalled();
+      expect(unitUnderTest.isDruckenLoading.value).toBe(true);
+
+      resolveSave();
+      await printing;
+
+      expect(workflowState.isNiederschriftDone).toBe(true);
+      expect(mockDefinitions.setStepDone).toHaveBeenCalledOnce();
+      expect(routerPush).toHaveBeenCalledWith({ name: "nextRoute" });
+      expect(unitUnderTest.isDruckenLoading.value).toBe(false);
+    });
+
+    it("should_notSetElectionFinished_when_persistenceFails", async () => {
+      mockDefinitions.sendAusdruckNiederschrift.mockRejectedValueOnce(
+        new Error("save failed")
+      );
+      mockDefinitions.loadStatusByWahlIdAndWahlbezirkId.mockResolvedValue(
+        status
+      );
+      const unitUnderTest = await createComposable();
+
+      await unitUnderTest.onDruckenClicked();
+
+      expect(workflowState.isNiederschriftDone).toBe(false);
+      expect(mockDefinitions.setStepDone).not.toHaveBeenCalled();
+      expect(routerPush).not.toHaveBeenCalled();
+      expect(unitUnderTest.isDruckenLoading.value).toBe(false);
+      expect(mockDefinitions.addNotification).toHaveBeenCalledWith(
+        "Fehler beim Drucken der Niederschrift.",
+        UserNotificationCategoryEnum.ERROR
+      );
+
+      await unitUnderTest.onDruckenClicked();
+
+      expect(mockDefinitions.sendAusdruckNiederschrift).toHaveBeenCalledTimes(
+        2
+      );
+      expect(workflowState.isNiederschriftDone).toBe(true);
+      expect(mockDefinitions.setStepDone).toHaveBeenCalledOnce();
+      expect(routerPush).toHaveBeenCalledWith({ name: "nextRoute" });
     });
 
     it("should_showErrorNotification_when_printingNiederschriftFails", async () => {

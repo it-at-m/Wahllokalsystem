@@ -14,7 +14,6 @@ import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.wahltag.WahltagR
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.rest.wahlen.FarbeDTO;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.rest.wahlen.WahlDTO;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.rest.wahlen.WahlartDTO;
-import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,10 +22,13 @@ import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
+@AutoConfigureRestTestClient
 @SpringBootTest(
     classes = {MicroServiceApplication.class},
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -45,11 +47,23 @@ class UnicodeConfigurationTest {
   /** Composed string: String "Ä-é" represented with unicode letters "Ä-é". */
   private static final String TEXT_ATTRIBUTE_COMPOSED = "\u00c4-\u00e9";
 
-  @Autowired private TestRestTemplate testRestTemplate;
+  @Autowired private RestTestClient restTestClient;
 
   @Autowired private WahlRepository wahlRepository;
 
   @Autowired WahltagRepository wahltagRepository;
+
+  @Test
+  void should_addCacheControlHeader_when_requestingEndpoint() {
+    restTestClient
+        .get()
+        .uri("/v3/api-docs")
+        .exchange()
+        .expectStatus()
+        .isOk()
+        .expectHeader()
+        .valueEquals(HttpHeaders.CACHE_CONTROL, "no-cache, no-store, must-revalidate");
+  }
 
   @Test
   void should_testForNfcNormalization_when_givenComposedString() {
@@ -60,12 +74,16 @@ class UnicodeConfigurationTest {
     wahltagRepository.save(searchingForWahltag);
     // create a list of Wahl with only one Wahl containing the TEXT_ATTRIBUTE_DECOMPOSED as 'name'
     val wahlDTOList = createControllerListOfWahlDTO(searchingForWahltag);
-    Assertions.assertThat(wahlDTOList.get(0).name()).hasSize(TEXT_ATTRIBUTE_DECOMPOSED.length());
+    Assertions.assertThat(wahlDTOList.getFirst().name())
+        .hasSize(TEXT_ATTRIBUTE_DECOMPOSED.length());
     // store list of Wahl
-    testRestTemplate.postForEntity(
-        URI.create(WAHLEN_ENDPOINT_URL + searchingForWahltag.getWahltagID()),
-        wahlDTOList,
-        Void.class);
+    restTestClient
+        .post()
+        .uri(WAHLEN_ENDPOINT_URL + searchingForWahltag.getWahltagID())
+        .body(wahlDTOList)
+        .exchange()
+        .expectStatus()
+        .is2xxSuccessful();
 
     // Get the one and only Wahl from repo which now should contain a composed string in the 'name'
     // attribute

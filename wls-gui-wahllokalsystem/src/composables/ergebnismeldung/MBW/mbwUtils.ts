@@ -147,10 +147,16 @@ export function useMbwUtils(wahlID: string, wahlbezirkID: string) {
     }
   }
 
-  async function updateStatusAfterSchnellmeldungDrucken() {
+  async function sendAusdruckSchnellmeldung(ausdruck: string) {
     const status = await loadStatusByWahlIdAndWahlbezirkId(
       wahlID,
       wahlbezirkID
+    );
+    await postAusdruck(
+      wahlbezirkID,
+      wahlID,
+      MeldungsArtEnum.Schnellmeldung,
+      ausdruck
     );
     status.schnellmeldung.gedruckt = true;
     await postStatus(wahlID, wahlbezirkID, status, false);
@@ -201,16 +207,9 @@ export function useMbwUtils(wahlID: string, wahlbezirkID: string) {
       wahlID,
       wahlbezirkID
     );
-    try {
-      await postAusdruck(wahlbezirkID, wahlID, meldungsart, ausdruck).then(
-        async () => {
-          status.niederschrift.gedruckt = true;
-          await postStatus(wahlID, wahlbezirkID, status, false);
-        }
-      );
-    } catch {
-      logError("Fehler beim Speichern des Ausdrucks");
-    }
+    await postAusdruck(wahlbezirkID, wahlID, meldungsart, ausdruck);
+    status.niederschrift.gedruckt = true;
+    await postStatus(wahlID, wahlbezirkID, status, false);
   }
 
   async function getAusdruckNiederschrift(): Promise<string> {
@@ -257,7 +256,7 @@ export function useMbwUtils(wahlID: string, wahlbezirkID: string) {
       getAWerteForWahlbezirkAndWahl(wahlbezirkID, wahlID),
     sendSchnellmeldung,
     sendAusdruckNiederschrift,
-    updateStatusAfterSchnellmeldungDrucken,
+    sendAusdruckSchnellmeldung,
     sendNiederschrift,
     getAusdruckNiederschrift,
   };

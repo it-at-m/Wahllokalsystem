@@ -62,15 +62,13 @@ class DummyClientImplTest {
       val result = unitUnderTest.loadBasisdaten(new WahltagWithNummerModel(LocalDate.now(), "0"));
       result
           .basisstrukturdaten()
-          .forEach(
-              (bsd) -> {
-                Assertions.assertThat(result.wahlen())
-                    .anyMatch(w -> w.wahlID().equals(bsd.wahlID()));
-                Assertions.assertThat(result.wahlbezirke())
-                    .anyMatch(wbz -> wbz.wahlbezirkID().equals(bsd.wahlbezirkID()));
-                Assertions.assertThat(result.stimmzettelgebiete())
-                    .anyMatch(szg -> szg.identifikator().equals(bsd.stimmzettelgebietID()));
-              });
+          .forEach(bsd -> {
+            Assertions.assertThat(result.wahlen()).anyMatch(w -> w.wahlID().equals(bsd.wahlID()));
+            Assertions.assertThat(result.wahlbezirke())
+                .anyMatch(wbz -> wbz.wahlbezirkID().equals(bsd.wahlbezirkID()));
+            Assertions.assertThat(result.stimmzettelgebiete())
+                .anyMatch(szg -> szg.identifikator().equals(bsd.stimmzettelgebietID()));
+          });
     }
 
     @Test
@@ -78,13 +76,12 @@ class DummyClientImplTest {
       val result = unitUnderTest.loadBasisdaten(new WahltagWithNummerModel(LocalDate.now(), "0"));
       result
           .wahlen()
-          .forEach(
-              (wahl) -> {
-                Assertions.assertThat(result.basisstrukturdaten())
-                    .anyMatch(bsd -> bsd.wahlID().equals(wahl.wahlID()));
-                Assertions.assertThat(result.wahlbezirke())
-                    .anyMatch(wbz -> wbz.wahlID().equals(wahl.wahlID()));
-              });
+          .forEach(wahl -> {
+            Assertions.assertThat(result.basisstrukturdaten())
+                .anyMatch(bsd -> bsd.wahlID().equals(wahl.wahlID()));
+            Assertions.assertThat(result.wahlbezirke())
+                .anyMatch(wbz -> wbz.wahlID().equals(wahl.wahlID()));
+          });
     }
 
     @Test
@@ -92,13 +89,12 @@ class DummyClientImplTest {
       val result = unitUnderTest.loadBasisdaten(new WahltagWithNummerModel(LocalDate.now(), "0"));
       result
           .wahlbezirke()
-          .forEach(
-              (wbz) -> {
-                Assertions.assertThat(result.basisstrukturdaten())
-                    .anyMatch(bsd -> bsd.wahlbezirkID().equals(wbz.wahlbezirkID()));
-                Assertions.assertThat(result.wahlen())
-                    .anyMatch(wahl -> wahl.wahlID().equals(wbz.wahlID()));
-              });
+          .forEach(wbz -> {
+            Assertions.assertThat(result.basisstrukturdaten())
+                .anyMatch(bsd -> bsd.wahlbezirkID().equals(wbz.wahlbezirkID()));
+            Assertions.assertThat(result.wahlen())
+                .anyMatch(wahl -> wahl.wahlID().equals(wbz.wahlID()));
+          });
     }
 
     @Test

@@ -19,7 +19,6 @@ import de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.WithMockUserAsJwt;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.List;
 import lombok.val;
 import org.assertj.core.api.Assertions;
@@ -56,7 +55,6 @@ public class KonfigurationControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_KONFIGURATION);
     konfigurationRepository.deleteAll();
   }
 
@@ -64,11 +62,7 @@ public class KonfigurationControllerIntegrationTest {
   class GetKonfiguration {
 
     @Test
-    @WithMockUserAsJwt(
-        authorities = {
-          Authorities.SERVICE_GET_KONFIGURATION,
-          Authorities.REPOSITORY_READ_KONFIGURATION
-        })
+    @WithMockUserAsJwt(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_returnNoContent_when_noDataFoundInRepository() throws Exception {
       val request = MockMvcRequestBuilders.get("/businessActions/konfiguration/WILLKOMMENSTEXT");
 
@@ -78,12 +72,7 @@ public class KonfigurationControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUserAsJwt(
-        authorities = {
-          Authorities.SERVICE_GET_KONFIGURATION,
-          Authorities.REPOSITORY_READ_KONFIGURATION,
-          Authorities.REPOSITORY_WRITE_KONFIGURATION
-        })
+    @WithMockUserAsJwt(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_returnData_when_dataIsPresentInRepository() throws Exception {
       val konfiguration1 =
           new Konfiguration("schluessel1", "wert1", "beschreibung1", "standardwert1");
@@ -122,19 +111,13 @@ public class KonfigurationControllerIntegrationTest {
   class PostKonfiguration {
 
     @Test
-    @WithMockUserAsJwt(
-        authorities = {
-          Authorities.SERVICE_POST_KONFIGURATION,
-          Authorities.REPOSITORY_WRITE_KONFIGURATION,
-          Authorities.REPOSITORY_READ_KONFIGURATION
-        })
+    @WithMockUserAsJwt(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_persistData_when_noDataIsPresentInRepository() throws Exception {
       val konfigurationKey = "WILLKOMMENSTEXT";
       val requestBody = new KonfigurationSetDTO("wert", "beschreibung", "standard");
       val request = createPostWithBody(konfigurationKey, requestBody);
 
       val response = api.perform(request).andExpect(status().isOk()).andReturn();
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_KONFIGURATION);
       val savedKonfiguration = konfigurationRepository.findById(konfigurationKey).get();
 
       Assertions.assertThat(response.getResponse().getContentAsString()).isEmpty();
@@ -149,12 +132,7 @@ public class KonfigurationControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUserAsJwt(
-        authorities = {
-          Authorities.SERVICE_POST_KONFIGURATION,
-          Authorities.REPOSITORY_WRITE_KONFIGURATION,
-          Authorities.REPOSITORY_READ_KONFIGURATION
-        })
+    @WithMockUserAsJwt(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_replaceOldData_when_dataIsPresentInRepository() throws Exception {
       val konfigurationKey = "WILLKOMMENSTEXT";
       val requestBody = new KonfigurationSetDTO("wert", "beschreibung", "standard");
@@ -165,7 +143,6 @@ public class KonfigurationControllerIntegrationTest {
       konfigurationRepository.save(konfigurationToOverride);
 
       api.perform(request).andExpect(status().isOk());
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_KONFIGURATION);
       val savedKonfiguration = konfigurationRepository.findById(konfigurationKey).get();
 
       val expectedSavedKonfiguration =
@@ -178,11 +155,7 @@ public class KonfigurationControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUserAsJwt(
-        authorities = {
-          Authorities.SERVICE_POST_KONFIGURATION,
-          Authorities.REPOSITORY_WRITE_KONFIGURATION
-        })
+    @WithMockUserAsJwt(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_returnInternalServerErrorWLSException_when_validationFailed() throws Exception {
       val requestBody = new KonfigurationSetDTO(null, "beschreibung", "standard");
       val request = createPostWithBody("WILLKOMMENSTEXT", requestBody);
@@ -220,12 +193,7 @@ public class KonfigurationControllerIntegrationTest {
   @Nested
   class GetKonfigurationen {
     @Test
-    @WithMockUserAsJwt(
-        authorities = {
-          Authorities.SERVICE_GET_KONFIUGRATIONEN,
-          Authorities.REPOSITORY_READ_KONFIGURATION,
-          Authorities.REPOSITORY_WRITE_KONFIGURATION
-        })
+    @WithMockUserAsJwt(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_returnData_when_dataIsPresentInRepository() throws Exception {
       konfigurationRepository.save(
           new Konfiguration("schluessel1", "wert1", "beschreibung1", "standard1"));
@@ -253,12 +221,7 @@ public class KonfigurationControllerIntegrationTest {
   class GetKennbuchstabenListen {
 
     @Test
-    @WithMockUserAsJwt(
-        authorities = {
-          Authorities.SERVICE_GET_KENNBUCHSTABEN_LISTEN,
-          Authorities.REPOSITORY_READ_KONFIGURATION,
-          Authorities.REPOSITORY_WRITE_KONFIGURATION
-        })
+    @WithMockUserAsJwt(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_returnData_when_dataIsPresentInRepository() throws Exception {
       konfigurationRepository.save(
           new Konfiguration("KENNBUCHSTABEN", "a,b, c;A,B,C$1,2;11,12", "", ""));
@@ -292,7 +255,6 @@ public class KonfigurationControllerIntegrationTest {
     @Test
     @WithAnonymousUser
     void should_returnData_when_dataIsPresentInRepository() throws Exception {
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_KONFIGURATION);
       val schluesel = "WILLKOMMENSTEXT";
       val wert = "hello world";
       val beschreibung = "beschreibung";

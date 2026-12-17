@@ -6,6 +6,7 @@ import de.muenchen.oss.wahllokalsystem.authservice.domain.User;
 import de.muenchen.oss.wahllokalsystem.authservice.domain.Wahlbezirksart;
 import java.time.LocalDate;
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import lombok.val;
 import org.assertj.core.api.Assertions;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import tools.jackson.databind.ObjectMapper;
 
 class UserModelMapperTest {
 
@@ -149,7 +151,10 @@ class UserModelMapperTest {
               Wahlbezirksart.UWB,
               pin,
               authoritiesToLink,
-              userInfo.wbid_wahlnummer(),
+              """
+              {"wbid_wahlnummer":[{"wahlbezirkID":"wahlbezirkID","wahlnummer":"1","wahlID":"wahlID"}]}
+              """
+                  .trim(),
               teamID);
       Assertions.assertThat(result).usingRecursiveComparison().isEqualTo(expectedResult);
     }
@@ -162,9 +167,45 @@ class UserModelMapperTest {
               LocalDate.now(),
               "wahlbezirkID",
               wahlbezirkArt,
-              "wbid_wahlnummer");
+              List.of(new WbidWahlnummerModel("wahlbezirkID", "1", "wahlID")));
       Assertions.assertThat(userInfoModel).hasNoNullFieldsOrProperties();
       return userInfoModel;
+    }
+  }
+
+  @Nested
+  class WbidWahlnummerToJson {
+
+    @Test
+    void should_preserveWrapperAndExactFieldNames_when_multipleEntriesAreGiven() {
+      val entries =
+          List.of(
+              new WbidWahlnummerModel("wbz1", "01", "wahl1"),
+              new WbidWahlnummerModel("wbz2", "02", "wahl2"));
+
+      val result = unitUnderTest.wbidWahlnummerToJson(entries);
+
+      Assertions.assertThat(new ObjectMapper().readTree(result))
+          .isEqualTo(
+              new ObjectMapper()
+                  .readTree(
+                      """
+                      {"wbid_wahlnummer":[
+                        {"wahlbezirkID":"wbz1","wahlnummer":"01","wahlID":"wahl1"},
+                        {"wahlbezirkID":"wbz2","wahlnummer":"02","wahlID":"wahl2"}
+                      ]}
+                      """));
+    }
+
+    @Test
+    void should_returnNull_when_listIsNull() {
+      Assertions.assertThat(unitUnderTest.wbidWahlnummerToJson(null)).isNull();
+    }
+
+    @Test
+    void should_returnWrapperWithEmptyArray_when_listIsEmpty() {
+      Assertions.assertThat(unitUnderTest.wbidWahlnummerToJson(List.of()))
+          .isEqualTo("{\"wbid_wahlnummer\":[]}");
     }
   }
 

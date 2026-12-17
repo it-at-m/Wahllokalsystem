@@ -84,8 +84,22 @@ class WahllokalBenutzerControllerIntegrationTest {
     void should_persistUsers_when_usersAreGiven() throws Exception {
       val wahltagID = "wahltagID";
       val wahltag = LocalDate.now();
-      val user1 = new WahllokalUserInfoDTO("1", wahltag, "wbzID1", WahlbezirksartDTO.UWB, "1_1");
-      val user2 = new WahllokalUserInfoDTO("2", wahltag, "wbzID2", WahlbezirksartDTO.BWB, "2_1");
+      val user1 =
+          new WahllokalUserInfoDTO(
+              "1",
+              wahltag,
+              "wbzID1",
+              WahlbezirksartDTO.UWB,
+              List.of(
+                  new WbidWahlnummerDTO("wbzID1", "1", "wahlID1"),
+                  new WbidWahlnummerDTO("wbzID1Second", "2", "wahlID2")));
+      val user2 =
+          new WahllokalUserInfoDTO(
+              "2",
+              wahltag,
+              "wbzID2",
+              WahlbezirksartDTO.BWB,
+              List.of(new WbidWahlnummerDTO("wbzID2", "3", "wahlID3")));
       val requestBody = List.of(user1, user2);
 
       authorityRepository.save(
@@ -140,8 +154,22 @@ class WahllokalBenutzerControllerIntegrationTest {
       val oldUserToKeepSaved = userRepository.save(oldUserToKeep);
 
       val wahltag = LocalDate.now();
-      val user1 = new WahllokalUserInfoDTO("1", wahltag, "wbzID1", WahlbezirksartDTO.UWB, "1_1");
-      val user2 = new WahllokalUserInfoDTO("2", wahltag, "wbzID2", WahlbezirksartDTO.BWB, "2_1");
+      val user1 =
+          new WahllokalUserInfoDTO(
+              "1",
+              wahltag,
+              "wbzID1",
+              WahlbezirksartDTO.UWB,
+              List.of(
+                  new WbidWahlnummerDTO("wbzID1", "1", "wahlID1"),
+                  new WbidWahlnummerDTO("wbzID1Second", "2", "wahlID2")));
+      val user2 =
+          new WahllokalUserInfoDTO(
+              "2",
+              wahltag,
+              "wbzID2",
+              WahlbezirksartDTO.BWB,
+              List.of(new WbidWahlnummerDTO("wbzID2", "3", "wahlID3")));
       val requestBody = List.of(user1, user2);
 
       authorityRepository.save(

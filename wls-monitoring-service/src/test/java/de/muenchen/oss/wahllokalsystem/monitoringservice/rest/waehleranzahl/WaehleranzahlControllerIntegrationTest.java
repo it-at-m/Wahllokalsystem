@@ -17,7 +17,6 @@ import de.muenchen.oss.wahllokalsystem.monitoringservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDateTime;
 import lombok.val;
 import org.assertj.core.api.Assertions;
@@ -64,7 +63,6 @@ public class WaehleranzahlControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_WAEHLERANZAHL);
     waehleranzahlRepository.deleteAll();
   }
 
@@ -98,7 +96,6 @@ public class WaehleranzahlControllerIntegrationTest {
       val uhrzeit = LocalDateTime.parse("2024-09-13T12:11:21.343");
 
       val waehleranzahlToFind = new Waehleranzahl(bezirkUndWahlID, anzahlWaehler, uhrzeit);
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAEHLERANZAHL);
       waehleranzahlRepository.save(waehleranzahlToFind);
 
       val response =
@@ -120,9 +117,7 @@ public class WaehleranzahlControllerIntegrationTest {
               "/businessActions/wahlbeteiligung/" + wahlID + "/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_WAEHLERANZAHL),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_WAEHLERANZAHL))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
 
@@ -139,7 +134,6 @@ public class WaehleranzahlControllerIntegrationTest {
 
         // store data with bezirkUndWahlID
         val waehleranzahlToFind = new Waehleranzahl(bezirkUndWahlID, anzahlWaehler_1, uhrzeit_1);
-        SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAEHLERANZAHL);
         waehleranzahlRepository.save(waehleranzahlToFind);
 
         // Overwrite existing data with same bezirkUndWahlID
@@ -150,7 +144,6 @@ public class WaehleranzahlControllerIntegrationTest {
         val request_2 = buildPostRequest(wahlID, wahlbezirkID, wahlbezirkID, waehleranzahlDTO_2);
         api.perform(request_2).andExpect(status().isOk()).andReturn();
 
-        SecurityUtils.runWith(Authorities.REPOSITORY_READ_WAEHLERANZAHL);
         val waehleranzahlFromRepo_2 = waehleranzahlRepository.findById(bezirkUndWahlID).get();
         val expectedWaehleranzahl_2 =
             waehleranzahlModelMapper.toEntity(
@@ -184,7 +177,6 @@ public class WaehleranzahlControllerIntegrationTest {
 
       val request = buildPostRequest(wahlID, wahlbezirkID, wahlbezirkID, waehleranzahlDTO);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAEHLERANZAHL);
       Mockito.doThrow(new RuntimeException("DB-Error")).when(wahleranzahlRepository).save(any());
 
       val response = api.perform(request).andExpect(status().isInternalServerError()).andReturn();
@@ -213,9 +205,7 @@ public class WaehleranzahlControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_POST_WAEHLERANZAHL),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_WAEHLERANZAHL))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
           .contentType(MediaType.APPLICATION_JSON)
           .content(objectMapper.writeValueAsString(requestBody));

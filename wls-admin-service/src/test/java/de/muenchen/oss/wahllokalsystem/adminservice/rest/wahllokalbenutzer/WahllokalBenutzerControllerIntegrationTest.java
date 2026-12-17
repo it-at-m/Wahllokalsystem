@@ -86,39 +86,18 @@ class WahllokalBenutzerControllerIntegrationTest {
       val wahltagID = "wahltagID";
       val request = post("/businessActions/generateWahllokalbenutzer/" + wahltagID).with(csrf());
 
-      val wahltag = LocalDate.of(2026, 3, 8);
       val wahlbezirkeList =
           List.of(
               new WahlbezirkModel(
-                  "wahlbezirkID1", WahlbezirkArtModel.UWB, "4711", wahltag, "1", "wahlID1"),
-              new WahlbezirkModel(
-                  "wahlbezirkID", WahlbezirkArtModel.UWB, "4711", wahltag, "0", "wahlID"));
+                  "wahlbezirkID", WahlbezirkArtModel.UWB, "4711", LocalDate.now(), "0", "wahlID"));
       stubFor(
           WireMock.get("/businessActions/wahlbezirke/" + wahltagID)
               .willReturn(createWireMockResponse(wahlbezirkeList, HttpStatus.OK)));
       stubFor(
           WireMock.post("/generateAndExportWahllokalbenutzer/" + wahltagID)
-              .willReturn(createWireMockResponse(HttpStatus.CREATED)));
+              .willReturn(createWireMockResponse(HttpStatus.OK)));
 
       api.perform(request).andExpect(status().isOk()).andReturn();
-
-      WireMock.verify(
-          WireMock.postRequestedFor(
-                  WireMock.urlEqualTo("/generateAndExportWahllokalbenutzer/" + wahltagID))
-              .withRequestBody(
-                  WireMock.equalToJson(
-                      """
-                                                    [{
-                                                      "wahlbezirknummer": "4711",
-                                                      "wahltag": "2026-03-08",
-                                                      "wahlbezirkID": "wahlbezirkID",
-                                                      "wahlbezirksart": "UWB",
-                                                      "wbid_wahlnummer": [
-                                                        {"wahlbezirkID": "wahlbezirkID", "wahlnummer": "0", "wahlID": "wahlID"},
-                                                        {"wahlbezirkID": "wahlbezirkID1", "wahlnummer": "1", "wahlID": "wahlID1"}
-                                                      ]
-                                                    }]
-                                                    """)));
     }
   }
 

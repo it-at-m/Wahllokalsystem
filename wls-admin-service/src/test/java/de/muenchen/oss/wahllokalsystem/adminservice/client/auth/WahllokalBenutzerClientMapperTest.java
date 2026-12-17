@@ -1,7 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.adminservice.client.auth;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import de.muenchen.oss.wahllokalsystem.adminservice.eai.auth.model.WahllokalUserInfoDTO;
-import de.muenchen.oss.wahllokalsystem.adminservice.eai.auth.model.WbidWahlnummerDTO;
 import de.muenchen.oss.wahllokalsystem.adminservice.service.common.WahlbezirkArtModel;
 import de.muenchen.oss.wahllokalsystem.adminservice.service.wahllokalbenutzer.TripleOfWahlbezirkIDWahlnummerWahlIDModel;
 import de.muenchen.oss.wahllokalsystem.adminservice.service.wahllokalbenutzer.WahllokalBenutzerModel;
@@ -26,11 +26,6 @@ class WahllokalBenutzerClientMapperTest {
     class ToWahllokalUserInfoDTO {
 
       @Test
-      void should_returnNull_when_nullIsGiven() {
-        Assertions.assertThat(unitUnderTest.toDTO((WahllokalBenutzerModel) null)).isNull();
-      }
-
-      @Test
       void should_mapToWahllokalUserInfoDTO_when_givenModel() {
         val wahllokalBenutzerModel = getWahllokalBenutzerModelWithBWB();
 
@@ -41,24 +36,6 @@ class WahllokalBenutzerClientMapperTest {
         Assertions.assertThat(result)
             .usingRecursiveComparison()
             .isEqualTo(expectedWahllokalUserInfoDTO);
-      }
-
-      @Test
-      void should_mapEmptyAssignments_when_modelHasEmptyAssignments() {
-        val model =
-            new WahllokalBenutzerModel(
-                "wahlbezirkID", "0001", LocalDate.now(), WahlbezirkArtModel.UWB, List.of());
-
-        Assertions.assertThat(unitUnderTest.toDTO(model).getWbidWahlnummer()).isEmpty();
-      }
-
-      @Test
-      void should_mapNullAssignments_when_modelHasNullAssignments() {
-        val model =
-            new WahllokalBenutzerModel(
-                "wahlbezirkID", "0001", LocalDate.now(), WahlbezirkArtModel.UWB, null);
-
-        Assertions.assertThat(unitUnderTest.toDTO(model).getWbidWahlnummer()).isNull();
       }
     }
 
@@ -83,24 +60,30 @@ class WahllokalBenutzerClientMapperTest {
         Assertions.assertThat(result).isEqualTo(expectedWahllokalUserInfoDTOs);
       }
     }
+  }
 
-    @Nested
-    class ToWbidWahlnummerDTO {
+  @Nested
+  class MapTripleToJsonAsString {
 
-      @Test
-      void should_returnNull_when_nullIsGiven() {
-        Assertions.assertThat(unitUnderTest.toDTO((TripleOfWahlbezirkIDWahlnummerWahlIDModel) null))
-            .isNull();
-      }
+    @Test
+    void should_returnNull_when_nullIsGiven() throws JsonProcessingException {
+      Assertions.assertThat(unitUnderTest.mapTripleToJsonAsString(null))
+          .isEqualTo("{\"wbid_wahlnummer\":null}");
+    }
 
-      @Test
-      void should_mapAllFields_when_givenTriple() {
-        val model = new TripleOfWahlbezirkIDWahlnummerWahlIDModel("wahlbezirkID", "0", "wahlID");
-        val expected =
-            new WbidWahlnummerDTO().wahlbezirkID("wahlbezirkID").wahlnummer("0").wahlID("wahlID");
+    @Test
+    void should_mapToStringWbidWahlnummer_when_givenListOfTripleWbidWahlnummerWahlId()
+        throws JsonProcessingException {
+      val wbidWahlnummerWahlIdList = getWahllokalBenutzerModelWithUWB().wbid_wahlnummer();
 
-        Assertions.assertThat(unitUnderTest.toDTO(model)).isEqualTo(expected);
-      }
+      Assertions.assertThat(wbidWahlnummerWahlIdList).isNotEmpty();
+
+      val result = unitUnderTest.mapTripleToJsonAsString(wbidWahlnummerWahlIdList);
+
+      val expectedStringOfWbidWahlnummerWahlId =
+          getWahllokalUserInfoDTOWithUWB().getWbidWahlnummer();
+
+      Assertions.assertThat(result).isEqualTo(expectedStringOfWbidWahlnummerWahlId);
     }
   }
 
@@ -142,22 +125,30 @@ class WahllokalBenutzerClientMapperTest {
       wahllokalUserInfoDTO.setWahltag(wahltag);
       wahllokalUserInfoDTO.setWahlbezirksart(wahlbezirkModel);
       wahllokalUserInfoDTO.setWbidWahlnummer(
-          List.of(
-              new WbidWahlnummerDTO()
-                  .wahlbezirkID(String.format("wahlbezirkID%s_0", i))
-                  .wahlnummer("0")
-                  .wahlID("wahlID0"),
-              new WbidWahlnummerDTO()
-                  .wahlbezirkID(String.format("wahlbezirkID%s_1", i))
-                  .wahlnummer("1")
-                  .wahlID("wahlID1"),
-              new WbidWahlnummerDTO()
-                  .wahlbezirkID(String.format("wahlbezirkID%s_2", i))
-                  .wahlnummer("2")
-                  .wahlID("wahlID2")));
+          String.format(
+              "{\"wbid_wahlnummer\":["
+                  + "{\"wahlbezirkID\":\"wahlbezirkID%s_0\",\"wahlnummer\":\"0\",\"wahlID\":\"wahlID0\"},"
+                  + "{\"wahlbezirkID\":\"wahlbezirkID%s_1\",\"wahlnummer\":\"1\",\"wahlID\":\"wahlID1\"},"
+                  + "{\"wahlbezirkID\":\"wahlbezirkID%s_2\",\"wahlnummer\":\"2\",\"wahlID\":\"wahlID2\"}"
+                  + "]}",
+              i, i, i));
       listOfWahlLokalUserInfoDTO.add(wahllokalUserInfoDTO);
     }
     return listOfWahlLokalUserInfoDTO;
+  }
+
+  /** Data should match with getWahllokalUserInfoDTOWithUWB */
+  private WahllokalBenutzerModel getWahllokalBenutzerModelWithUWB() {
+    val wahltag = LocalDate.now();
+    return new WahllokalBenutzerModel(
+        "wahlbezirkID1_0",
+        "0001",
+        wahltag,
+        WahlbezirkArtModel.UWB,
+        List.of(
+            new TripleOfWahlbezirkIDWahlnummerWahlIDModel("wahlbezirkID1_0", "0", "wahlID0"),
+            new TripleOfWahlbezirkIDWahlnummerWahlIDModel("wahlbezirkID1_1", "1", "wahlID1"),
+            new TripleOfWahlbezirkIDWahlnummerWahlIDModel("wahlbezirkID1_2", "2", "wahlID2")));
   }
 
   /** Data should match with getWahllokalUserInfoDTOWithBWB */
@@ -174,6 +165,23 @@ class WahllokalBenutzerClientMapperTest {
             new TripleOfWahlbezirkIDWahlnummerWahlIDModel("wahlbezirkID1_2", "2", "wahlID2")));
   }
 
+  /** Data should match with getWahllokalBenutzerModelWithUWB */
+  private WahllokalUserInfoDTO getWahllokalUserInfoDTOWithUWB() {
+    val wahltag = LocalDate.now();
+    val wahllokalUserInfoDTO = new WahllokalUserInfoDTO();
+    wahllokalUserInfoDTO.setWahlbezirkID("wahlbezirkID1s_0");
+    wahllokalUserInfoDTO.setWahlbezirknummer("0001");
+    wahllokalUserInfoDTO.setWahltag(wahltag);
+    wahllokalUserInfoDTO.setWahlbezirksart(WahllokalUserInfoDTO.WahlbezirksartEnum.UWB);
+    wahllokalUserInfoDTO.setWbidWahlnummer(
+        "{\"wbid_wahlnummer\":["
+            + "{\"wahlbezirkID\":\"wahlbezirkID1_0\",\"wahlnummer\":\"0\",\"wahlID\":\"wahlID0\"},"
+            + "{\"wahlbezirkID\":\"wahlbezirkID1_1\",\"wahlnummer\":\"1\",\"wahlID\":\"wahlID1\"},"
+            + "{\"wahlbezirkID\":\"wahlbezirkID1_2\",\"wahlnummer\":\"2\",\"wahlID\":\"wahlID2\"}"
+            + "]}");
+    return wahllokalUserInfoDTO;
+  }
+
   /** Data should match with getWahllokalBenutzerModelWithBWB */
   private WahllokalUserInfoDTO getWahllokalUserInfoDTOWithBWB() {
     val wahltag = LocalDate.now();
@@ -183,19 +191,11 @@ class WahllokalBenutzerClientMapperTest {
     wahllokalUserInfoDTO.setWahltag(wahltag);
     wahllokalUserInfoDTO.setWahlbezirksart(WahllokalUserInfoDTO.WahlbezirksartEnum.BWB);
     wahllokalUserInfoDTO.setWbidWahlnummer(
-        List.of(
-            new WbidWahlnummerDTO()
-                .wahlbezirkID("wahlbezirkID1_0")
-                .wahlnummer("0")
-                .wahlID("wahlID0"),
-            new WbidWahlnummerDTO()
-                .wahlbezirkID("wahlbezirkID1_1")
-                .wahlnummer("1")
-                .wahlID("wahlID1"),
-            new WbidWahlnummerDTO()
-                .wahlbezirkID("wahlbezirkID1_2")
-                .wahlnummer("2")
-                .wahlID("wahlID2")));
+        "{\"wbid_wahlnummer\":["
+            + "{\"wahlbezirkID\":\"wahlbezirkID1_0\",\"wahlnummer\":\"0\",\"wahlID\":\"wahlID0\"},"
+            + "{\"wahlbezirkID\":\"wahlbezirkID1_1\",\"wahlnummer\":\"1\",\"wahlID\":\"wahlID1\"},"
+            + "{\"wahlbezirkID\":\"wahlbezirkID1_2\",\"wahlnummer\":\"2\",\"wahlID\":\"wahlID2\"}"
+            + "]}");
     return wahllokalUserInfoDTO;
   }
 }

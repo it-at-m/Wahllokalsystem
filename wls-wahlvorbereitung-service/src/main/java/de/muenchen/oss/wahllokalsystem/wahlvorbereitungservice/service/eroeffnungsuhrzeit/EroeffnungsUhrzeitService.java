@@ -23,7 +23,7 @@ public class EroeffnungsUhrzeitService {
   private final ExceptionFactory exceptionFactory;
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorbereitung_BUSINESSACTION_GetEroeffnungsuhrzeit')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
   public Optional<EroeffnungsUhrzeitModel> getEroeffnungsUhrzeit(
       @P("wahlbezirkID") final String wahlbezirkID) {
@@ -40,7 +40,7 @@ public class EroeffnungsUhrzeitService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorbereitung_BUSINESSACTION_PostEroeffnungsuhrzeit')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#eroeffnungsuhrzeitToSet.wahlbezirkID(), authentication)")
   public void setEroeffnungsUhrzeit(
       @P("eroeffnungsuhrzeitToSet") final EroeffnungsUhrzeitModel eroeffnungsuhrzeitToSet) {

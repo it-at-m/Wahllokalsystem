@@ -5,9 +5,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.repository.CrudRepository;
-import org.springframework.security.access.prepost.PreAuthorize;
 
-@PreAuthorize("hasAuthority('Wahlvorbereitung_READ_UrnenwahlSchliessungsuhrzeit')")
 public interface UrnenwahlSchliessungsUhrzeitRepository
     extends CrudRepository<UrnenwahlSchliessungsUhrzeit, String> {
 
@@ -22,26 +20,21 @@ public interface UrnenwahlSchliessungsUhrzeitRepository
 
   @Override
   @CachePut(value = CACHE, key = "#p0.wahlbezirkID")
-  @PreAuthorize("hasAuthority('Wahlvorbereitung_WRITE_UrnenwahlSchliessungsuhrzeit')")
   <S extends UrnenwahlSchliessungsUhrzeit> S save(S urnenwahlSchliessungsUhrzeit);
 
   @Override
   @CacheEvict(value = CACHE, key = "#p0")
-  @PreAuthorize("hasAuthority('Wahlvorbereitung_DELETE_UrnenwahlSchliessungsuhrzeit')")
   void deleteById(String wahlbezirkID);
 
   @Override
   @CacheEvict(value = CACHE, key = "#p0.wahlbezirkID")
-  @PreAuthorize("hasAuthority('Wahlvorbereitung_DELETE_UrnenwahlSchliessungsuhrzeit')")
   void delete(UrnenwahlSchliessungsUhrzeit entity);
 
   @Override
   @CacheEvict(value = CACHE, allEntries = true)
-  @PreAuthorize("hasAuthority('Wahlvorbereitung_DELETE_UrnenwahlSchliessungsuhrzeit')")
   void deleteAll(Iterable<? extends UrnenwahlSchliessungsUhrzeit> entities);
 
   @Override
   @CacheEvict(value = CACHE, allEntries = true)
-  @PreAuthorize("hasAuthority('Wahlvorbereitung_DELETE_UrnenwahlSchliessungsuhrzeit')")
   void deleteAll();
 }

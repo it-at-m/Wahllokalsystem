@@ -32,7 +32,7 @@ public class FileMapper {
 
   public byte[] fromRequest(final MultipartHttpServletRequest request) throws IOException {
     val fileName = request.getFileNames().next();
-    log.debug("using filename > {}", fileName);
+    log.debug("fromRequest: using filename > {}", fileName);
     val file = request.getFile(fileName);
 
     if (file == null) {
@@ -47,7 +47,7 @@ public class FileMapper {
     val nachlieferungsbezirke = new ArrayList<String>();
 
     val fileName = request.getFileNames().next();
-    log.debug("using filename > {}", fileName);
+    log.debug("readNachlieferungsbezirke:  filename > {}", fileName);
     val file = request.getFile(fileName);
 
     if (file == null) {

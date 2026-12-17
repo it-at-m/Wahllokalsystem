@@ -1,7 +1,7 @@
 CREATE TABLE Wahlbezirk
 (
     wahlbezirkID    VARCHAR(1024) NOT NULL,
-    wahltag         DATETIME NOT NULL,
+    wahltag         TIMESTAMP NOT NULL,
     nummer          VARCHAR(255) NOT NULL,
     wahlbezirkart   VARCHAR(255) NOT NULL,
     wahlnummer      VARCHAR(255),

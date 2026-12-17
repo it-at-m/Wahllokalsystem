@@ -3,8 +3,8 @@ package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.ungueltigewahl
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -15,7 +15,7 @@ public class UngueltigeWahlscheineValidator {
   public void validUngueltigeWahlscheineReferenceOrThrow(
       final UngueltigeWahlscheineReferenceModel ungueltigeWahlscheineReferenceModel) {
     if (ungueltigeWahlscheineReferenceModel == null
-        || StringUtils.isBlank(ungueltigeWahlscheineReferenceModel.wahltagID())
+        || !StringUtils.hasText(ungueltigeWahlscheineReferenceModel.wahltagID())
         || ungueltigeWahlscheineReferenceModel.wahlbezirksart() == null) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.GETUNGUELTIGEWAHLSCHEINE_PARAMETER_UNVOLLSTAENDIG);
@@ -26,7 +26,7 @@ public class UngueltigeWahlscheineValidator {
       final UngueltigeWahlscheineWriteModel ungueltigeWahlscheineWriteModel) {
     if (ungueltigeWahlscheineWriteModel == null
         || ungueltigeWahlscheineWriteModel.ungueltigeWahlscheineReferenceModel() == null
-        || StringUtils.isBlank(
+        || !StringUtils.hasText(
             ungueltigeWahlscheineWriteModel.ungueltigeWahlscheineReferenceModel().wahltagID())
         || ungueltigeWahlscheineWriteModel.ungueltigeWahlscheineReferenceModel().wahlbezirksart()
             == null

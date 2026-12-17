@@ -4,8 +4,8 @@ import de.muenchen.oss.wahllokalsystem.basisdatenservice.exception.ExceptionCons
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -15,10 +15,8 @@ public class KopfdatenValidator {
 
   public void validWahlIdUndWahlbezirkIDOrThrow(final BezirkUndWahlID bezirkUndWahlID) {
     if (bezirkUndWahlID == null
-        || StringUtils.isEmpty(bezirkUndWahlID.getWahlID())
-        || StringUtils.isEmpty(bezirkUndWahlID.getWahlbezirkID())
-        || StringUtils.isBlank(bezirkUndWahlID.getWahlID())
-        || StringUtils.isBlank(bezirkUndWahlID.getWahlbezirkID())) {
+        || !StringUtils.hasText(bezirkUndWahlID.getWahlID())
+        || !StringUtils.hasText(bezirkUndWahlID.getWahlbezirkID())) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.GETKOPFDATEN_PARAMETER_UNVOLLSTAENDIG);
     }

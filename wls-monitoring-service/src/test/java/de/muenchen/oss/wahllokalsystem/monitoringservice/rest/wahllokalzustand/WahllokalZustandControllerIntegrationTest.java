@@ -66,7 +66,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_POST_LASTSEEN))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID).claim("teamID", teamID)));
       Assertions.assertThatNoException().isThrownBy(() -> mockMvc.perform(request));
     }
@@ -78,7 +78,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_POST_LAST_LOGOUT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(
                           jwt ->
                               jwt.claim("wahlbezirkID", "wahlbezirkID").claim("teamID", "teamID")));
@@ -111,7 +111,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_POST_LASTSEEN))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID).claim("teamID", teamID)));
       val response = mockMvc.perform(request).andExpect(status().isBadRequest()).andReturn();
       val responseBodyAsWlsExceptionDTO =
@@ -141,7 +141,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_POST_LASTSEEN))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID).claim("teamID", teamID)));
       val response = mockMvc.perform(request).andExpect(status().isBadRequest()).andReturn();
       val responseBodyAsWlsExceptionDTO =
@@ -172,7 +172,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_POST_LASTSEEN))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(
                           jwt ->
                               jwt.claim("wahlbezirkID", wahlbezirkID + "sth")
@@ -191,7 +191,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_POST_LASTSEEN))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(
                           jwt ->
                               jwt.claim("wahlbezirkID", wahlbezirkID)
@@ -217,7 +217,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_POST_LAST_LOGOUT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID).claim("teamID", teamID)));
       Assertions.assertThatNoException().isThrownBy(() -> mockMvc.perform(request));
     }
@@ -229,7 +229,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_POST_LAST_LOGOUT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(
                           jwt ->
                               jwt.claim("wahlbezirkID", "wahlbezirkID").claim("teamID", "teamID")));
@@ -265,7 +265,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_POST_LAST_LOGOUT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID).claim("teamID", teamID)));
       val response = mockMvc.perform(request).andExpect(status().isBadRequest()).andReturn();
       val responseBodyAsWlsExceptionDTO =
@@ -298,7 +298,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_POST_LAST_LOGOUT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID).claim("teamID", teamID)));
       val response = mockMvc.perform(request).andExpect(status().isBadRequest()).andReturn();
       val responseBodyAsWlsExceptionDTO =
@@ -332,7 +332,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_POST_LAST_LOGOUT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(
                           jwt ->
                               jwt.claim("wahlbezirkID", wahlbezirkID + "sth")
@@ -354,7 +354,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_POST_LAST_LOGOUT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(
                           jwt ->
                               jwt.claim("wahlbezirkID", wahlbezirkID)
@@ -376,9 +376,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(
-                              Authorities.SERVICE_POST_SCHNELLMELDUNG_SENDUNGSUHRZEIT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID)))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(sendungsDatenDTO_valid));
@@ -392,9 +390,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(
-                              Authorities.SERVICE_POST_SCHNELLMELDUNG_SENDUNGSUHRZEIT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", "wahlbezirkID")))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(null));
@@ -427,9 +423,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(
-                              Authorities.SERVICE_POST_SCHNELLMELDUNG_SENDUNGSUHRZEIT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID + "sth")))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(sendungsDatenDTO));
@@ -450,9 +444,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(
-                              Authorities.SERVICE_POST_SCHNELLMELDUNG_DRUCKUHRZEIT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID)))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(druckDatenDTO_valid));
@@ -466,9 +458,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(
-                              Authorities.SERVICE_POST_SCHNELLMELDUNG_DRUCKUHRZEIT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", "wahlbezirkID")))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(null));
@@ -502,9 +492,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(
-                              Authorities.SERVICE_POST_SCHNELLMELDUNG_DRUCKUHRZEIT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID + "sth")))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(druckDatenDTO));
@@ -525,9 +513,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(
-                              Authorities.SERVICE_POST_NIEDERSCHRIFT_SENDUNGSUHRZEIT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID)))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(sendungsDatenDTO_valid));
@@ -544,9 +530,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(
-                              Authorities.SERVICE_POST_NIEDERSCHRIFT_SENDUNGSUHRZEIT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID)))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(sendungsDatenDTO_wahlID_blank));
@@ -582,9 +566,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(
-                              Authorities.SERVICE_POST_NIEDERSCHRIFT_SENDUNGSUHRZEIT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID + "sth")))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(sendungsDatenDTO));
@@ -605,9 +587,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(
-                              Authorities.SERVICE_POST_NIEDERSCHRIFT_DRUCKUHRZEIT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID)))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(druckDatenDTO_valid));
@@ -622,9 +602,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(
-                              Authorities.SERVICE_POST_NIEDERSCHRIFT_DRUCKUHRZEIT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", "")))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(druckDatenDTO_wahlbezirkID_empty));
@@ -662,9 +640,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(
-                              Authorities.SERVICE_POST_NIEDERSCHRIFT_DRUCKUHRZEIT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", "wahlbezirkID")))
               .contentType(MediaType.APPLICATION_JSON)
               .content(
@@ -692,9 +668,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(
-                              Authorities.SERVICE_POST_NIEDERSCHRIFT_DRUCKUHRZEIT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID)))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(validDruckDatenDTO));
@@ -726,9 +700,7 @@ class WahllokalZustandControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(
-                              Authorities.SERVICE_POST_NIEDERSCHRIFT_DRUCKUHRZEIT))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID + "sth")))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(druckDatenDTO));

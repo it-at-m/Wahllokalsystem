@@ -16,7 +16,6 @@ import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.service.eroeffnun
 import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -55,7 +54,6 @@ public class EroeffnungsUhrzeitControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_EROEFFNUNGSUHRZEIT);
     eroeffnungsUhrzeitRepository.deleteAll();
   }
 
@@ -69,7 +67,6 @@ public class EroeffnungsUhrzeitControllerIntegrationTest {
       eroeffnungsUhrzeitToFind.setWahlbezirkID(wahlbezirkIDToFind);
       eroeffnungsUhrzeitToFind.setEroeffnungsuhrzeit(
           LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS));
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_EROEFFNUNGSUHRZEIT);
       eroeffnungsUhrzeitRepository.save(eroeffnungsUhrzeitToFind);
       val expectedResponseBody =
           eroeffnungsUhrzeitDTOMapper.toDTO(
@@ -94,7 +91,6 @@ public class EroeffnungsUhrzeitControllerIntegrationTest {
       eroeffnungsUhrzeitToFind.setWahlbezirkID(wahlbezirkIDNotEmpty);
       eroeffnungsUhrzeitToFind.setEroeffnungsuhrzeit(
           LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS));
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_EROEFFNUNGSUHRZEIT);
       eroeffnungsUhrzeitRepository.save(eroeffnungsUhrzeitToFind);
 
       val request = buildGetRequest(wahlbezirkIDEmpty, wahlbezirkIDEmpty);
@@ -118,9 +114,7 @@ public class EroeffnungsUhrzeitControllerIntegrationTest {
       return get("/businessActions/eroeffnungsuhrzeit/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_EROEFFNUNGSUHRZEIT),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_EROEFFNUNGSUHRZEIT))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -137,7 +131,6 @@ public class EroeffnungsUhrzeitControllerIntegrationTest {
 
       mockMvc.perform(request).andExpect(status().isCreated());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_EROEFFNUNGSUHRZEIT);
       val eroeffnungsUhrzeitFromRepo = eroeffnungsUhrzeitRepository.findById(wahlbezirkID).get();
       val expectedEroeffnungsUhrzeit =
           eroeffnungsUhrzeitModelMapper.toEntity(
@@ -153,7 +146,6 @@ public class EroeffnungsUhrzeitControllerIntegrationTest {
       val request1 = buildPostRequest(wahlbezirkID, wahlbezirkID, writeDto1);
 
       mockMvc.perform(request1).andExpect(status().isCreated());
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_EROEFFNUNGSUHRZEIT);
       val eroeffnungsUhrzeitFromRepo1 = eroeffnungsUhrzeitRepository.findById(wahlbezirkID).get();
       val expectedEroeffnungsUhrzeit1 =
           eroeffnungsUhrzeitModelMapper.toEntity(
@@ -167,7 +159,6 @@ public class EroeffnungsUhrzeitControllerIntegrationTest {
 
       mockMvc.perform(request2).andExpect(status().isCreated());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_EROEFFNUNGSUHRZEIT);
       val eroeffnungsUhrzeitFromRepo2 = eroeffnungsUhrzeitRepository.findById(wahlbezirkID).get();
       val expectedEroeffnungsUhrzeit2 =
           eroeffnungsUhrzeitModelMapper.toEntity(
@@ -188,7 +179,6 @@ public class EroeffnungsUhrzeitControllerIntegrationTest {
               response.getResponse().getContentAsString(StandardCharsets.UTF_8),
               WlsExceptionDTO.class);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_EROEFFNUNGSUHRZEIT);
       Assertions.assertThat(eroeffnungsUhrzeitRepository.findById(wahlbezirkID)).isEmpty();
 
       val expectedExceptionDTO =
@@ -217,7 +207,6 @@ public class EroeffnungsUhrzeitControllerIntegrationTest {
               response.getResponse().getContentAsString(StandardCharsets.UTF_8),
               WlsExceptionDTO.class);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_EROEFFNUNGSUHRZEIT);
       Assertions.assertThat(eroeffnungsUhrzeitRepository.findById(wahlbezirkID)).isEmpty();
 
       val expectedExceptionDTO =
@@ -249,9 +238,7 @@ public class EroeffnungsUhrzeitControllerIntegrationTest {
       return post("/businessActions/eroeffnungsuhrzeit/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_POST_EROEFFNUNGSUHRZEIT),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_EROEFFNUNGSUHRZEIT))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
           .with(csrf())
           .contentType(MediaType.APPLICATION_JSON)

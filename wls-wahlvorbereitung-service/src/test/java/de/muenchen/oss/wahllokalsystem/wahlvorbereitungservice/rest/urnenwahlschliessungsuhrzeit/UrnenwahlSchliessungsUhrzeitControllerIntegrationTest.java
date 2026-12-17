@@ -16,7 +16,6 @@ import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.service.urnenwahl
 import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -59,7 +58,6 @@ public class UrnenwahlSchliessungsUhrzeitControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_URNENWAHLSCHLIESSUNGSUHRZEIT);
     urnenwahlSchliessungsUhrzeitRepository.deleteAll();
   }
 
@@ -73,7 +71,6 @@ public class UrnenwahlSchliessungsUhrzeitControllerIntegrationTest {
       urnenwahlSchliessungsUhrzeitToFind.setWahlbezirkID(wahlbezirkIDToFind);
       urnenwahlSchliessungsUhrzeitToFind.setSchliessungsuhrzeit(
           LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS));
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_URNENWAHLSCHLIESSUNGSUHRZEIT);
       urnenwahlSchliessungsUhrzeitRepository.save(urnenwahlSchliessungsUhrzeitToFind);
       val expectedResponseBody =
           urnenwahlSchliessungsUhrzeitDTOMapper.toDTO(
@@ -97,7 +94,6 @@ public class UrnenwahlSchliessungsUhrzeitControllerIntegrationTest {
       urnenwahlSchliessungsUhrzeitToFind.setWahlbezirkID(wahlbezirkIDNotEmpty);
       urnenwahlSchliessungsUhrzeitToFind.setSchliessungsuhrzeit(
           LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS));
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_URNENWAHLSCHLIESSUNGSUHRZEIT);
       urnenwahlSchliessungsUhrzeitRepository.save(urnenwahlSchliessungsUhrzeitToFind);
 
       val request = buildGetRequest(wahlbezirkIDEmpty, wahlbezirkIDEmpty);
@@ -121,11 +117,7 @@ public class UrnenwahlSchliessungsUhrzeitControllerIntegrationTest {
       return get("/businessActions/urnenwahlSchliessungsUhrzeit/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(
-                          Authorities.SERVICE_GET_URNENWAHLSCHLIESSUNGSUHRZEIT),
-                      new SimpleGrantedAuthority(
-                          Authorities.REPOSITORY_READ_URNENWAHLSCHLIESSUNGSUHRZEIT))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -143,7 +135,6 @@ public class UrnenwahlSchliessungsUhrzeitControllerIntegrationTest {
 
       mockMvc.perform(request).andExpect(status().isCreated());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_URNENWAHLSCHLIESSUNGSUHRZEIT);
       val urnenwahlSchliessungsUhrzeitFromRepo =
           urnenwahlSchliessungsUhrzeitRepository.findById(wahlbezirkID).get();
       val expectedUrnenwahlSchliessungsUhrzeit =
@@ -162,7 +153,6 @@ public class UrnenwahlSchliessungsUhrzeitControllerIntegrationTest {
       val request1 = buildPostRequest(wahlbezirkID, wahlbezirkID, writeDto1);
 
       mockMvc.perform(request1).andExpect(status().isCreated());
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_URNENWAHLSCHLIESSUNGSUHRZEIT);
       val urnenwahlSchliessungsUhrzeitFromRepo1 =
           urnenwahlSchliessungsUhrzeitRepository.findById(wahlbezirkID).get();
       val expectedUrnenwahlSchliessungsUhrzeit1 =
@@ -179,7 +169,6 @@ public class UrnenwahlSchliessungsUhrzeitControllerIntegrationTest {
 
       mockMvc.perform(request2).andExpect(status().isCreated());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_URNENWAHLSCHLIESSUNGSUHRZEIT);
       val urnenwahlSchliessungsUhrzeitFromRepo2 =
           urnenwahlSchliessungsUhrzeitRepository.findById(wahlbezirkID).get();
       val expectedUrnenwahlSchliessungsUhrzeit2 =
@@ -202,7 +191,6 @@ public class UrnenwahlSchliessungsUhrzeitControllerIntegrationTest {
               response.getResponse().getContentAsString(StandardCharsets.UTF_8),
               WlsExceptionDTO.class);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_URNENWAHLSCHLIESSUNGSUHRZEIT);
       Assertions.assertThat(urnenwahlSchliessungsUhrzeitRepository.findById(wahlbezirkID))
           .isEmpty();
 
@@ -233,7 +221,6 @@ public class UrnenwahlSchliessungsUhrzeitControllerIntegrationTest {
               response.getResponse().getContentAsString(StandardCharsets.UTF_8),
               WlsExceptionDTO.class);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_URNENWAHLSCHLIESSUNGSUHRZEIT);
       Assertions.assertThat(urnenwahlSchliessungsUhrzeitRepository.findById(wahlbezirkID))
           .isEmpty();
 
@@ -266,11 +253,7 @@ public class UrnenwahlSchliessungsUhrzeitControllerIntegrationTest {
       return post("/businessActions/urnenwahlSchliessungsUhrzeit/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(
-                          Authorities.SERVICE_POST_URNENWAHLSCHLIESSUNGSUHRZEIT),
-                      new SimpleGrantedAuthority(
-                          Authorities.REPOSITORY_WRITE_URNENWAHLSCHLIESSUNGSUHRZEIT))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
           .with(csrf())
           .contentType(MediaType.APPLICATION_JSON)

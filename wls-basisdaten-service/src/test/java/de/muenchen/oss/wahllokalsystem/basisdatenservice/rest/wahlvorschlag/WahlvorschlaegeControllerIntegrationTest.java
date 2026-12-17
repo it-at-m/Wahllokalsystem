@@ -4,7 +4,6 @@ import static de.muenchen.oss.wahllokalsystem.basisdatenservice.TestConstants.SP
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.clients.WahlvorschlaegeClientMapper;
@@ -22,8 +21,8 @@ import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExcept
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.Set;
+import java.util.stream.Stream;
 import lombok.val;
-import org.apache.commons.lang3.ArrayUtils;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,9 +30,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
@@ -42,12 +40,14 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
+import org.wiremock.spring.EnableWireMock;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(
     classes = MicroServiceApplication.class,
     webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
-@AutoConfigureWireMock
+@EnableWireMock
 @ActiveProfiles(profiles = {SPRING_TEST_PROFILE})
 public class WahlvorschlaegeControllerIntegrationTest {
 
@@ -162,18 +162,19 @@ public class WahlvorschlaegeControllerIntegrationTest {
               wahlvorschlaegeClientMapper.toModel(
                   createClientWahlvorschlaegeDTO(wahlID, wahlbezirkID)));
       SecurityUtils.runWith(
-          ArrayUtils.addAll(
-              Authorities.ALL_AUTHORITIES_GET_WAHLVORSCHLAEGE,
-              Authorities.REPOSITORY_WRITE_WAHLVORSCHLAG,
-              Authorities.REPOSITORY_WRITE_KANDIDAT));
+          Stream.concat(
+                  java.util.Arrays.stream(Authorities.ALL_AUTHORITIES_GET_WAHLVORSCHLAEGE),
+                  java.util.stream.Stream.of(
+                      Authorities.REPOSITORY_WRITE_WAHLVORSCHLAG,
+                      Authorities.REPOSITORY_WRITE_KANDIDAT))
+              .toArray(String[]::new));
       val savedEntity = wahlvorschlaegeRepository.save(entityToFind);
       entityToFind
           .getWahlvorschlaege()
-          .forEach(
-              wahlvorschlag -> {
-                wahlvorschlagRepository.save(wahlvorschlag);
-                kandidatRepository.saveAll(wahlvorschlag.getKandidaten());
-              });
+          .forEach(wahlvorschlag -> {
+            wahlvorschlagRepository.save(wahlvorschlag);
+            kandidatRepository.saveAll(wahlvorschlag.getKandidaten());
+          });
 
       val response =
           api.perform(createGetRequest(wahlID, wahlbezirkID, wahlbezirkID))

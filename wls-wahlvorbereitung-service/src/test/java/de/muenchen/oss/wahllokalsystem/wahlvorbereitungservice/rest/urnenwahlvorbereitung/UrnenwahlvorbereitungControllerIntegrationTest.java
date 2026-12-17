@@ -18,7 +18,6 @@ import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.Authorities
 import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.testdaten.UrnenwahlVorbereitungTestdatenfactory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
@@ -57,7 +56,6 @@ public class UrnenwahlvorbereitungControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_URNENWAHLVORBEREITUNG);
     urnenwahlVorbereitungRepository.deleteAll();
   }
 
@@ -77,7 +75,6 @@ public class UrnenwahlvorbereitungControllerIntegrationTest {
       val wahlbezirk4 =
           UrnenwahlVorbereitungTestdatenfactory.initValid("wahlbezirk4", "wahlID4").build();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_URNENWAHLVORBEREITUNG);
       urnenwahlVorbereitungRepository.saveAll(
           List.of(wahlbezirk1, wahlbezirk2, wahlbezirkToFind, wahlbezirk4));
 
@@ -107,7 +104,6 @@ public class UrnenwahlvorbereitungControllerIntegrationTest {
           UrnenwahlVorbereitungTestdatenfactory.initValid("wahlbezirk3", "wahlID3").build();
       val wahlbezirk4 =
           UrnenwahlVorbereitungTestdatenfactory.initValid("wahlbezirk4", "wahlID4").build();
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_URNENWAHLVORBEREITUNG);
       urnenwahlVorbereitungRepository.saveAll(
           List.of(wahlbezirk1, wahlbezirk2, wahlbezirkToFind, wahlbezirk4));
 
@@ -132,9 +128,7 @@ public class UrnenwahlvorbereitungControllerIntegrationTest {
       return get("/businessActions/urnenwahlVorbereitung/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_URNENWAHLVORBEREITUNG),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_URNENWAHLVORBEREITUNG))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -150,7 +144,6 @@ public class UrnenwahlvorbereitungControllerIntegrationTest {
 
       mockMvc.perform(request).andExpect(status().isCreated());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_URNENWAHLVORBEREITUNG);
       val vorbereitungFromRepo = urnenwahlVorbereitungRepository.findById(wahlbezirkID).get();
 
       val expectedVorbereitung =
@@ -183,12 +176,10 @@ public class UrnenwahlvorbereitungControllerIntegrationTest {
               requestBody.anzahlWahlkabinen(),
               requestBody.anzahlWahltische(),
               requestBody.anzahlNebenraeume());
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_URNENWAHLVORBEREITUNG);
       urnenwahlVorbereitungRepository.save(entityToWriteOver);
 
       mockMvc.perform(request).andExpect(status().isCreated());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_URNENWAHLVORBEREITUNG);
       val vorbereitungFromRepo = urnenwahlVorbereitungRepository.findById(wahlbezirkID).get();
 
       val expectedVorbereitung =
@@ -216,7 +207,6 @@ public class UrnenwahlvorbereitungControllerIntegrationTest {
               response.getResponse().getContentAsString(StandardCharsets.UTF_8),
               WlsExceptionDTO.class);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_URNENWAHLVORBEREITUNG);
       Assertions.assertThat(urnenwahlVorbereitungRepository.findById(wahlbezirkID)).isEmpty();
 
       val expectedExceptionDTO =
@@ -244,7 +234,6 @@ public class UrnenwahlvorbereitungControllerIntegrationTest {
               response.getResponse().getContentAsString(StandardCharsets.UTF_8),
               WlsExceptionDTO.class);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_URNENWAHLVORBEREITUNG);
       Assertions.assertThat(urnenwahlVorbereitungRepository.findById(wahlbezirkID)).isEmpty();
 
       val expectedExceptionDTO =
@@ -274,10 +263,7 @@ public class UrnenwahlvorbereitungControllerIntegrationTest {
       return post("/businessActions/urnenwahlVorbereitung/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_POST_URNENWAHLVORBEREITUNG),
-                      new SimpleGrantedAuthority(
-                          Authorities.REPOSITORY_WRITE_URNENWAHLVORBEREITUNG))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
           .with(csrf())
           .contentType(MediaType.APPLICATION_JSON)

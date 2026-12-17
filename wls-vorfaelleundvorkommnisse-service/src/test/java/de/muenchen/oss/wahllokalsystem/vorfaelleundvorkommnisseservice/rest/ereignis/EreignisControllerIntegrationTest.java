@@ -11,7 +11,6 @@ import de.muenchen.oss.wahllokalsystem.vorfaelleundvorkommnisseservice.domain.er
 import de.muenchen.oss.wahllokalsystem.vorfaelleundvorkommnisseservice.service.ereignis.EreignisseModelMapper;
 import de.muenchen.oss.wahllokalsystem.vorfaelleundvorkommnisseservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.vorfaelleundvorkommnisseservice.utils.TestdataFactory;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.List;
 import java.util.Set;
 import lombok.val;
@@ -49,7 +48,6 @@ public class EreignisControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_EREIGNISSE);
     ereignisRepository.deleteAll();
   }
 
@@ -63,9 +61,7 @@ public class EreignisControllerIntegrationTest {
           MockMvcRequestBuilders.get("/businessActions/ereignisse/wahlbezirkID")
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(Authorities.SERVICE_GET_EREIGNISSE),
-                          new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_EREIGNISSE))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", "wahlbezirkID")));
       val response = api.perform(request).andExpect(status().isNoContent()).andReturn();
 
@@ -79,9 +75,7 @@ public class EreignisControllerIntegrationTest {
           MockMvcRequestBuilders.get("/businessActions/ereignisse/wahlbezirkID_Wrong")
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(Authorities.SERVICE_GET_EREIGNISSE),
-                          new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_EREIGNISSE))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", null)));
       api.perform(request).andExpect(status().isForbidden());
     }
@@ -90,7 +84,6 @@ public class EreignisControllerIntegrationTest {
     @Transactional
     void should_returnPersistedWahlbezirkEreignisseDTO_when_dataFound() throws Exception {
       val wahlbezirkID = "wahlbezirkID";
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_EREIGNISSE);
       val ereignisList =
           Set.of(
               TestdataFactory.CreateEreignisEntity.withData("beschreibung1"),
@@ -105,9 +98,7 @@ public class EreignisControllerIntegrationTest {
           MockMvcRequestBuilders.get("/businessActions/ereignisse/wahlbezirkID")
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(Authorities.SERVICE_GET_EREIGNISSE),
-                          new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_EREIGNISSE))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID)));
       val response = api.perform(request).andExpect(status().isOk()).andReturn();
       val responseBodyAsDTO =
@@ -139,7 +130,6 @@ public class EreignisControllerIntegrationTest {
       val request = createPostWithBody(wahlbezirkID, mockedEreignisseWriteDto);
       val response = api.perform(request).andExpect(status().isOk()).andReturn();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_EREIGNISSE);
       val savedEreignisse = ereignisRepository.findByWahlbezirkID(wahlbezirkID);
 
       Assertions.assertThat(response.getResponse().getContentAsString()).isEmpty();
@@ -149,8 +139,6 @@ public class EreignisControllerIntegrationTest {
     @Test
     void should_overrideExistingEreignisse_when_newDataIsPosted() throws Exception {
       val wahlbezirkID = "wahlbezirkID";
-      SecurityUtils.runWith(
-          Authorities.REPOSITORY_WRITE_EREIGNISSE, Authorities.REPOSITORY_READ_EREIGNISSE);
       val ereignisList = Set.of(TestdataFactory.CreateEreignisEntity.withData("beschreibung1"));
       val ereignisseToOverride =
           TestdataFactory.CreateEreignisseEntity.withData(wahlbezirkID, ereignisList);
@@ -167,11 +155,9 @@ public class EreignisControllerIntegrationTest {
           ereignisModelMapper.toEntity(
               ereignisDTOMapper.toModel(wahlbezirkID, mockedEreignisseWriteDto));
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_SET_EREIGNISSE);
       val request = createPostWithBody(wahlbezirkID, mockedEreignisseWriteDto);
       api.perform(request).andExpect(status().isOk()).andReturn();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_EREIGNISSE);
       val savedEreignisse = ereignisRepository.findByWahlbezirkID(wahlbezirkID);
       Assertions.assertThat(savedEreignisse.get()).isEqualTo(expectedSavedEreignisse);
     }
@@ -197,10 +183,7 @@ public class EreignisControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_POST_EREIGNISSE),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_DELETE_EREIGNISSE),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_EREIGNISSE))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID)))
           .contentType(MediaType.APPLICATION_JSON)
           .content(objectMapper.writeValueAsString(ereignisseWriteDTO));

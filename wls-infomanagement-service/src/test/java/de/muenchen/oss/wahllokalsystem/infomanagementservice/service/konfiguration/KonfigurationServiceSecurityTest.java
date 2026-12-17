@@ -86,7 +86,7 @@ public class KonfigurationServiceSecurityTest {
     @ParameterizedTest(name = "{index} - {1} missing")
     @MethodSource(
         "de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.SecurityTestUtils#getAuthoritiesVariations")
-    void should_throwException_when_serviceAuthorityIsMissing(
+    void should_throwException_when_anyAuthorityIsMissing(
         final ArgumentsAccessor argumentsAccessor) {
       SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
 

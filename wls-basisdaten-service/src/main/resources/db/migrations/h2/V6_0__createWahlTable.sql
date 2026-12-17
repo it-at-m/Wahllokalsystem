@@ -4,7 +4,7 @@ create table Wahl
     name                        varchar(255) not null,
     reihenfolge                 bigint not null,
     waehlerverzeichnisnummer    bigint not null,
-    wahltag                     datetime not null,
+    wahltag                     timestamp not null,
     wahlart                     varchar(255) not null,
     r                           bigint,
     g                           bigint,

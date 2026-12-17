@@ -1,3 +1,3 @@
-FROM registry.access.redhat.com/ubi10/openjdk-25-runtime@sha256:2ae7ec188336501d8be84045495c742708fe931a0d8e919f821f27af3a537ca5
+FROM registry.access.redhat.com/ubi10/openjdk-25-runtime@sha256:e55b1e5a5e929ba9bb2bb87f73e2f8915a04cfd0c6d687abf8797f6d1668136c
 
 COPY target/*.jar /deployments/spring-boot-application.jar

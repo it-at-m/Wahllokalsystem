@@ -52,9 +52,8 @@ public class HandbuchService {
   private Handbuch findByIDOrThrowNoData(final WahltagIdUndWahlbezirksart handbuchReference) {
     return handbuchRepository
         .findById(handbuchReference)
-        .orElseThrow(
-            () ->
-                exceptionFactory.createTechnischeWlsException(
-                    ExceptionConstants.GETHANDBUCH_KEINE_DATEN));
+        .orElseThrow(() ->
+            exceptionFactory.createTechnischeWlsException(
+                ExceptionConstants.GETHANDBUCH_KEINE_DATEN));
   }
 }

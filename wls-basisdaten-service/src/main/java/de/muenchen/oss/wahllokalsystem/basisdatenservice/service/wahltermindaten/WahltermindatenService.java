@@ -99,13 +99,12 @@ public class WahltermindatenService {
     val wahlIDs = basisstrukturdaten.stream().map(BasisstrukturdatenModel::wahlID).toList();
 
     wahlbezirkRepository.deleteByWahltag(wahltag.wahltag());
-    wahlIDs.forEach(
-        (wahlID) -> {
-          kopfdatenRepository.deleteAllByBezirkUndWahlID_WahlID(wahlID);
-          wahlRepository.deleteById(wahlID);
-          wahlvorschlaegeRepository.deleteAllByBezirkUndWahlID_WahlID(wahlID);
-          referendumvorlagenRepository.deleteAllByBezirkUndWahlID_WahlID(wahlID);
-        });
+    wahlIDs.forEach(wahlID -> {
+      kopfdatenRepository.deleteAllByBezirkUndWahlID_WahlID(wahlID);
+      wahlRepository.deleteById(wahlID);
+      wahlvorschlaegeRepository.deleteAllByBezirkUndWahlID_WahlID(wahlID);
+      referendumvorlagenRepository.deleteAllByBezirkUndWahlID_WahlID(wahlID);
+    });
   }
 
   private WahltagModel getWahltagByIdOrThrow(

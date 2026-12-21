@@ -384,7 +384,11 @@ class UserServiceTest {
       val wahltagID = "wahltagID";
       val user1 =
           new WahllokalUserInfoModel(
-              "101", LocalDate.now(), "wbzID1", WahlbezirksartModel.UWB, "1_1");
+              "101",
+              LocalDate.now(),
+              "wbzID1",
+              WahlbezirksartModel.UWB,
+              List.of(new WbidWahlnummerModel("wbzID1", "1", "wahlID1")));
       val usersOfWahltag = new UsersOfWahltagModel(wahltagID, List.of(user1));
 
       unitUnderTest.schriftfuehrungAuthorityName = "WahlvorstandAuthorityName";
@@ -409,7 +413,11 @@ class UserServiceTest {
       val wahltagID = "wahltagID";
       val user1 =
           new WahllokalUserInfoModel(
-              "101", LocalDate.now(), "wbzID1", WahlbezirksartModel.UWB, "1_1");
+              "101",
+              LocalDate.now(),
+              "wbzID1",
+              WahlbezirksartModel.UWB,
+              List.of(new WbidWahlnummerModel("wbzID1", "1", "wahlID1")));
       val usersOfWahltag = new UsersOfWahltagModel(wahltagID, List.of(user1));
 
       val expectedException =
@@ -429,7 +437,11 @@ class UserServiceTest {
       val wahltagID = "wahltagID";
       val user1 =
           new WahllokalUserInfoModel(
-              "101", LocalDate.now(), "wbzID1", WahlbezirksartModel.UWB, "1_1");
+              "101",
+              LocalDate.now(),
+              "wbzID1",
+              WahlbezirksartModel.UWB,
+              List.of(new WbidWahlnummerModel("wbzID1", "1", "wahlID1")));
       val usersOfWahltag = new UsersOfWahltagModel(wahltagID, List.of(user1));
 
       unitUnderTest.schriftfuehrungAuthorityName = "WahlvorstandAuthorityName";
@@ -453,10 +465,18 @@ class UserServiceTest {
       val wahltagID = "wahltagID";
       val user1 =
           new WahllokalUserInfoModel(
-              "101", LocalDate.now(), "wbzID1", WahlbezirksartModel.UWB, "1_1");
+              "101",
+              LocalDate.now(),
+              "wbzID1",
+              WahlbezirksartModel.UWB,
+              List.of(new WbidWahlnummerModel("wbzID1", "1", "wahlID1")));
       val user2 =
           new WahllokalUserInfoModel(
-              "102", LocalDate.now(), "wbzID2", WahlbezirksartModel.UWB, "1_2");
+              "102",
+              LocalDate.now(),
+              "wbzID2",
+              WahlbezirksartModel.UWB,
+              List.of(new WbidWahlnummerModel("wbzID2", "2", "wahlID2")));
       val usersOfWahltag = new UsersOfWahltagModel(wahltagID, List.of(user1, user2));
 
       unitUnderTest.schriftfuehrungAuthorityName = "WahlvorstandAuthorityName";
@@ -489,7 +509,11 @@ class UserServiceTest {
       val wahltagID = "wahltagID";
       val user1 =
           new WahllokalUserInfoModel(
-              "101", LocalDate.now(), "wbzID1", WahlbezirksartModel.UWB, "1_1");
+              "101",
+              LocalDate.now(),
+              "wbzID1",
+              WahlbezirksartModel.UWB,
+              List.of(new WbidWahlnummerModel("wbzID1", "1", "wahlID1")));
       val usersOfWahltag = new UsersOfWahltagModel(wahltagID, List.of(user1));
 
       val mockedAuthority = new Authority();
@@ -516,7 +540,11 @@ class UserServiceTest {
       val wahltagID = "wahltagID";
       val user1 =
           new WahllokalUserInfoModel(
-              "101", LocalDate.now(), "wbzID1", WahlbezirksartModel.UWB, "1_1");
+              "101",
+              LocalDate.now(),
+              "wbzID1",
+              WahlbezirksartModel.UWB,
+              List.of(new WbidWahlnummerModel("wbzID1", "1", "wahlID1")));
       val usersOfWahltag = new UsersOfWahltagModel(wahltagID, List.of(user1));
 
       val mockedAuthority = new Authority();
@@ -547,7 +575,11 @@ class UserServiceTest {
       val wahltagID = "wahltagID";
       val user1 =
           new WahllokalUserInfoModel(
-              "101", LocalDate.now(), "wbzID1", WahlbezirksartModel.UWB, "1_1");
+              "101",
+              LocalDate.now(),
+              "wbzID1",
+              WahlbezirksartModel.UWB,
+              List.of(new WbidWahlnummerModel("wbzID1", "1", "wahlID1")));
       val usersOfWahltag = new UsersOfWahltagModel(wahltagID, List.of(user1));
 
       val mockedAuthority = new Authority();

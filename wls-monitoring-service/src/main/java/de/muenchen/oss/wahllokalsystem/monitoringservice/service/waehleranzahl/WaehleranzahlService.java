@@ -24,7 +24,7 @@ public class WaehleranzahlService {
   private final WaehleranzahlClient waehleranzahlClient;
 
   @PreAuthorize(
-      "hasAuthority('Monitoring_BUSINESSACTION_GetWahlbeteiligung')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#bezirkUndWahl.wahlbezirkID, authentication)")
   public Optional<WaehleranzahlModel> getWahlbeteiligung(
       @P("bezirkUndWahl") BezirkUndWahlID bezirkUndWahlID) {
@@ -35,7 +35,7 @@ public class WaehleranzahlService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Monitoring_BUSINESSACTION_PostWahlbeteiligung')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param.bezirkUndWahlID().wahlbezirkID, authentication)")
   public void postWahlbeteiligung(@P("param") WaehleranzahlModel waehleranzahl) {
     try {

@@ -1,7 +1,6 @@
 package de.muenchen.oss.wahllokalsystem.vorfaelleundvorkommnisseservice.domain.ereignis;
 
 import de.muenchen.oss.wahllokalsystem.vorfaelleundvorkommnisseservice.MicroServiceApplication;
-import de.muenchen.oss.wahllokalsystem.vorfaelleundvorkommnisseservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.vorfaelleundvorkommnisseservice.utils.TestdataFactory;
 import java.util.Set;
 import lombok.val;
@@ -11,7 +10,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.security.test.context.support.WithMockUser;
 
 @SpringBootTest(classes = MicroServiceApplication.class)
 public class EreignisseRepositoryTest {
@@ -27,12 +25,6 @@ public class EreignisseRepositoryTest {
   class FindByWahlbezirkID {
 
     @Test
-    @WithMockUser(
-        authorities = {
-          Authorities.REPOSITORY_DELETE_EREIGNISSE,
-          Authorities.REPOSITORY_WRITE_EREIGNISSE,
-          Authorities.REPOSITORY_READ_EREIGNISSE
-        })
     void should_findEreignisse_when_givenWahlbezirkID() {
       val wahlbezirkID1 = "wahlbezirkID1";
       val wahlbezirkID2 = "wahlbezirkID2";
@@ -59,12 +51,6 @@ public class EreignisseRepositoryTest {
   class DeleteByWahlbezirkID {
 
     @Test
-    @WithMockUser(
-        authorities = {
-          Authorities.REPOSITORY_DELETE_EREIGNISSE,
-          Authorities.REPOSITORY_WRITE_EREIGNISSE,
-          Authorities.REPOSITORY_READ_EREIGNISSE
-        })
     void should_deleteEreignisseWithMatchingWahlbezirkID_when_givenWahlbezirkID() {
       val wahlbezirkID = "wahlbezirkID";
 

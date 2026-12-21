@@ -26,14 +26,12 @@ flowchart LR
 
     subgraph githubActions
        labeler 
-       auto-assign
        populate-release-pr-links
     end
     subgraph itmAction
         action-dependency-review
     end
     anyPR --> labeler
-    anyPR --> auto-assign
     anyPR --> populate-release-pr-links
     anyPR --> dependencyReview
     dependencyReview --> action-dependency-review

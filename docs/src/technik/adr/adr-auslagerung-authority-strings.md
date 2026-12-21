@@ -2,35 +2,49 @@
 
 ## Status
 
-<adr-status status='rejected'></adr-status>
+<adr-status status='accepted'></adr-status>
 
 ## Kontext
 
-Es stand die Überlegung im Raum, die in den Services verwendeten Authoritystrings, als Konstanten auszulagern.
+Bisher wurden die in den Services verwendeten Autorisierungs-Ausdrücke nicht als Konstanten ausgelagert.
+Eine Auslagerung bot zunächst keinen wesentlichen Vorteil, da die meisten Ausdrücke nur an einer Stelle verwendet wurden.
+Der Aufwand für die Anpassung des bestehenden Codes stand daher in keinem angemessenen Verhältnis zum erwarteten Nutzen.
+
 Beispiel:
 
 ```java
 // Code bisher:
-@PreAuthorize("hasAuthority('VorfaelleUndVorkommnisse_WRITE_Ereignisse')")
+@PreAuthorize("hasAuthority('WLS_WAHLVORSTAND')")
 
 // Vorschlag:
-String AUTHORITY_WRITE_EREIGNIS = "hasAuthority('VorfaelleUndVorkommnisse_WRITE_Ereignisse')";
+String AUTHORITY_WLS_WAHLVORSTAND = "hasAuthority('WLS_WAHLVORSTAND')";
 
-@PreAuthorize(AUTHORITY_WRITE_EREIGNIS)
+@PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
 ```
 
-Dies hätte die Vorteile der Wiederverwendbarkeit, besseren Lesbarkeit und ggf. der Reduzierung von Errors durch Tippfehler, würde aber auf der anderen Seite die Komplexität etwas erhöhen und zu ein paar mehr Codezeilen führen.
+Im Rahmen der Umstellung des Security-Konzepts von einer direkten Berechtigungsprüfung auf eine rollenbasierte Prüfung ändern sich die Rahmenbedingungen:
+
+- Die Anzahl der zu prüfenden Berechtigungen reduziert sich.
+- Einzelne Autorisierungs-Ausdrücke werden künftig häufiger wiederverwendet.
+- Eine zentrale Definition verbessert die Wartbarkeit und Lesbarkeit.
+- Das Risiko von Inkonsistenzen und Tippfehlern wird reduziert.
+
+Unter diesen Voraussetzungen überwiegen die Vorteile der Auslagerung den zusätzlichen Aufwand und die geringfügig erhöhte Komplexität
 
 ## Entscheidung
 
-In einer gemeinsamen Diskussion wurde entschieden, die Auslagerung nicht vorzunehmen. Sie hat keinen signifikanten Vorteil, da die meisten Strings nur einmal verwendet werden. Der Aufwand, den bestehenden Code anzupassen kann nicht mit dem geringen Nutzen der Änderung gerechtfertigt werden.
+Durch die geänderten Umstände wird die Auslagerung im Zuge des Refactoring des Rechte-und Rollenkonzepts mit umgesetzt.
 
 ## Konsequenzen
 
 ### positiv
 
-Es müssen durch den Entschluss keine bestehenden Services angepasst werden. Es entsteht kein zusätzlicher Handlungsbedarf.
+- Wiederverwendung identischer Autorisierungs-Ausdrücke
+- Verbesserte Lesbarkeit an den Verwendungsstellen
+- Zentrale Pflege der verwendeten Ausdrücke
+- Geringeres Risiko von Tippfehlern und inkonsistenten Schreibweisen
 
 ### negativ
 
-Möglicherweise ist der Code weniger übersichtlich und es ergeben sich teilweise redundante/doppelte Codezeilen mit gleichem Inhalt.
+- Einführung zusätzlicher Konstanten und einer zentralen Klasse
+- Leicht erhöhte strukturelle Komplexität

@@ -22,7 +22,7 @@ public class BriefwahlvorbereitungService {
   private final ExceptionFactory exceptionFactory;
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorbereitung_BUSINESSACTION_GetBriefwahlvorbereitung')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
   public Optional<BriefwahlvorbereitungModel> getBriefwahlvorbereitung(
       @P("wahlbezirkID") final String wahlbezirkID) {
@@ -39,7 +39,7 @@ public class BriefwahlvorbereitungService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorbereitung_BUSINESSACTION_PostBriefwahlvorbereitung')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#briefwahlvorbereitungToSet.wahlbezirkID(), authentication)")
   public void setBriefwahlvorbereitung(
       @P("briefwahlvorbereitungToSet")

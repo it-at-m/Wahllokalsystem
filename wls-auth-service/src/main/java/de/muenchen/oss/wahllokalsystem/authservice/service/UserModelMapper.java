@@ -4,6 +4,8 @@ import de.muenchen.oss.wahllokalsystem.authservice.domain.Authority;
 import de.muenchen.oss.wahllokalsystem.authservice.domain.Permission;
 import de.muenchen.oss.wahllokalsystem.authservice.domain.User;
 import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -13,6 +15,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import tools.jackson.databind.ObjectMapper;
 
 @Mapper
 public interface UserModelMapper {
@@ -47,6 +50,13 @@ public interface UserModelMapper {
       String pin,
       String username,
       String teamID);
+
+  default String wbidWahlnummerToJson(List<WbidWahlnummerModel> wbidWahlnummer) {
+    if (wbidWahlnummer == null) {
+      return null;
+    }
+    return new ObjectMapper().writeValueAsString(Map.of("wbid_wahlnummer", wbidWahlnummer));
+  }
 
   default org.springframework.security.core.userdetails.User toSpringSecurityUser(User user) {
     return new org.springframework.security.core.userdetails.User(

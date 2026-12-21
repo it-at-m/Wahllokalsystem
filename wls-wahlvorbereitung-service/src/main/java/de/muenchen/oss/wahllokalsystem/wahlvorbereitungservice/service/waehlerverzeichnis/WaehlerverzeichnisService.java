@@ -27,7 +27,7 @@ public class WaehlerverzeichnisService {
   private final ExceptionFactory exceptionFactory;
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorbereitung_BUSINESSACTION_GetWaehlerverzeichnis')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#ref.wahlbezirkID, authentication)")
   public Optional<WaehlerverzeichnisModel> getWaehlerverzeichnis(
       @P("ref") final BezirkIDUndWaehlerverzeichnisNummer waehlerverzeichnisReference) {
@@ -47,7 +47,7 @@ public class WaehlerverzeichnisService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorbereitung_BUSINESSACTION_PostWaehlerverzeichnis')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param.waehlerverzeichnisReference().wahlbezirkID, authentication)")
   public void setWaehlerverzeichnis(
       @P("param") @NotNull final WaehlerverzeichnisModel waehlververzeichnisToSet) {

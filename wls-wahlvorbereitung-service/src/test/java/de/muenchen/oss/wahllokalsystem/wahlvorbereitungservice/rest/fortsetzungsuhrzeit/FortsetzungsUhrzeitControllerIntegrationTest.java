@@ -16,7 +16,6 @@ import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.service.fortsetzu
 import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -55,7 +54,6 @@ public class FortsetzungsUhrzeitControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_FORTSETZUNGSUHRZEIT);
     fortsetzungsUhrzeitRepository.deleteAll();
   }
 
@@ -69,7 +67,6 @@ public class FortsetzungsUhrzeitControllerIntegrationTest {
       fortsetzungsUhrzeitToFind.setWahlbezirkID(wahlbezirkIDToFind);
       fortsetzungsUhrzeitToFind.setFortsetzungsUhrzeit(
           LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS));
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_FORTSETZUNGSUHRZEIT);
       fortsetzungsUhrzeitRepository.save(fortsetzungsUhrzeitToFind);
       val expectedResponseBody =
           fortsetzungsUhrzeitDTOMapper.toDTO(
@@ -93,7 +90,6 @@ public class FortsetzungsUhrzeitControllerIntegrationTest {
       fortsetzungsUhrzeitToFind.setWahlbezirkID(wahlbezirkIDNotEmpty);
       fortsetzungsUhrzeitToFind.setFortsetzungsUhrzeit(
           LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS));
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_FORTSETZUNGSUHRZEIT);
       fortsetzungsUhrzeitRepository.save(fortsetzungsUhrzeitToFind);
 
       val request = buildGetRequest(wahlbezirkIDEmpty, wahlbezirkIDEmpty);
@@ -117,9 +113,7 @@ public class FortsetzungsUhrzeitControllerIntegrationTest {
       return get("/businessActions/fortsetzungsUhrzeit/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_FORTSETZUNGSUHRZEIT),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_FORTSETZUNGSUHRZEIT))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -135,7 +129,6 @@ public class FortsetzungsUhrzeitControllerIntegrationTest {
 
       mockMvc.perform(request).andExpect(status().isCreated());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_FORTSETZUNGSUHRZEIT);
       val fortsetzungsUhrzeitFromRepo = fortsetzungsUhrzeitRepository.findById(wahlbezirkID).get();
       val expectedFortsetzungsUhrzeit =
           fortsetzungsUhrzeitModelMapper.toEntity(
@@ -151,7 +144,6 @@ public class FortsetzungsUhrzeitControllerIntegrationTest {
       val request1 = buildPostRequest(wahlbezirkID, wahlbezirkID, writeDto1);
 
       mockMvc.perform(request1).andExpect(status().isCreated());
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_FORTSETZUNGSUHRZEIT);
       val fortsetzungsUhrzeitFromRepo1 = fortsetzungsUhrzeitRepository.findById(wahlbezirkID).get();
       val expectedFortsetzungsUhrzeit1 =
           fortsetzungsUhrzeitModelMapper.toEntity(
@@ -165,7 +157,6 @@ public class FortsetzungsUhrzeitControllerIntegrationTest {
 
       mockMvc.perform(request2).andExpect(status().isCreated());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_FORTSETZUNGSUHRZEIT);
       val fortsetzungsUhrzeitFromRepo2 = fortsetzungsUhrzeitRepository.findById(wahlbezirkID).get();
       val expectedFortsetzungsUhrzeit2 =
           fortsetzungsUhrzeitModelMapper.toEntity(
@@ -186,7 +177,6 @@ public class FortsetzungsUhrzeitControllerIntegrationTest {
               response.getResponse().getContentAsString(StandardCharsets.UTF_8),
               WlsExceptionDTO.class);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_FORTSETZUNGSUHRZEIT);
       Assertions.assertThat(fortsetzungsUhrzeitRepository.findById(wahlbezirkID)).isEmpty();
 
       val expectedExceptionDTO =
@@ -215,7 +205,6 @@ public class FortsetzungsUhrzeitControllerIntegrationTest {
               response.getResponse().getContentAsString(StandardCharsets.UTF_8),
               WlsExceptionDTO.class);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_FORTSETZUNGSUHRZEIT);
       Assertions.assertThat(fortsetzungsUhrzeitRepository.findById(wahlbezirkID)).isEmpty();
 
       val expectedExceptionDTO =
@@ -246,9 +235,7 @@ public class FortsetzungsUhrzeitControllerIntegrationTest {
       return post("/businessActions/fortsetzungsUhrzeit/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_FORTSETZUNGSUHRZEIT),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_FORTSETZUNGSUHRZEIT))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
           .with(csrf())
           .contentType(MediaType.APPLICATION_JSON)

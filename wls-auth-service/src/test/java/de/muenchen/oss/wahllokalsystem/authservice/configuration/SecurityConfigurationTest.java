@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import de.muenchen.oss.wahllokalsystem.authservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.authservice.rest.WahlbezirksartDTO;
 import de.muenchen.oss.wahllokalsystem.authservice.rest.WahllokalUserInfoDTO;
+import de.muenchen.oss.wahllokalsystem.authservice.rest.WbidWahlnummerDTO;
 import de.muenchen.oss.wahllokalsystem.authservice.service.SessionService;
 import de.muenchen.oss.wahllokalsystem.authservice.service.UserService;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.filter.UserMdcFilter;
@@ -210,7 +211,11 @@ class SecurityConfigurationTest {
           objectMapper.writeValueAsString(
               new WahllokalUserInfoDTO[] {
                 new WahllokalUserInfoDTO(
-                    "wahlbezirknummer", LocalDate.now(), "wahlbezirkID", WahlbezirksartDTO.UWB, "")
+                    "wahlbezirknummer",
+                    LocalDate.now(),
+                    "wahlbezirkID",
+                    WahlbezirksartDTO.UWB,
+                    List.of(new WbidWahlnummerDTO("wahlbezirkID", "1", "wahlID")))
               });
       api.perform(
               post("/generateAndExportWahllokalbenutzer/wahltagID")
@@ -227,7 +232,11 @@ class SecurityConfigurationTest {
           objectMapper.writeValueAsString(
               new WahllokalUserInfoDTO[] {
                 new WahllokalUserInfoDTO(
-                    "wahlbezirknummer", LocalDate.now(), "wahlbezirkID", WahlbezirksartDTO.UWB, "")
+                    "wahlbezirknummer",
+                    LocalDate.now(),
+                    "wahlbezirkID",
+                    WahlbezirksartDTO.UWB,
+                    List.of(new WbidWahlnummerDTO("wahlbezirkID", "1", "wahlID")))
               });
       api.perform(
               post("/generateAndExportWahllokalbenutzer/wahltagID")

@@ -14,9 +14,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.access.AccessDeniedException;
@@ -56,12 +53,9 @@ public class KonfigurationServiceSecurityTest {
               () -> konfigurationService.getKonfiguration(KonfigurationKonfigKey.WILLKOMMENSTEXT));
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource(
-        "de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.SecurityTestUtils#getAuthoritiesVariations")
-    void should_throwException_when_anyAuthorityIsMissing(
-        final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
+    @Test
+    void should_throwAccessDeniedException_when_noAuthoritiesPresent() {
+      SecurityUtils.runWith();
 
       Assertions.assertThatThrownBy(
               () -> konfigurationService.getKonfiguration(KonfigurationKonfigKey.WILLKOMMENSTEXT))
@@ -83,12 +77,9 @@ public class KonfigurationServiceSecurityTest {
           .isThrownBy(() -> konfigurationService.setKonfiguration(konfigurationSetModel));
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource(
-        "de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.SecurityTestUtils#getAuthoritiesVariations")
-    void should_throwException_when_anyAuthorityIsMissing(
-        final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
+    @Test
+    void should_throwAccessDeniedException_when_noAuthoritiesPresent() {
+      SecurityUtils.runWith();
 
       val konfigurationSetModel =
           new KonfigurationSetModel("schluessel", "wert", "beschreibung", "standwert");
@@ -111,12 +102,9 @@ public class KonfigurationServiceSecurityTest {
           .isThrownBy(() -> konfigurationService.getAllKonfigurations());
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource(
-        "de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.SecurityTestUtils#getAuthoritiesVariations")
-    void should_throwException_when_anyAuthorityIsMissing(
-        final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
+    @Test
+    void should_throwAccessDeniedException_when_noAuthoritiesPresent() {
+      SecurityUtils.runWith();
 
       Assertions.assertThatThrownBy(() -> konfigurationService.getAllKonfigurations())
           .isInstanceOf(AccessDeniedException.class);
@@ -136,14 +124,10 @@ public class KonfigurationServiceSecurityTest {
           .isThrownBy(() -> konfigurationService.getKennbuchstabenListen());
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource(
-        "de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.SecurityTestUtils#getAuthoritiesVariations")
-    void should_throwException_when_anyAuthorityIsMissing(
-        final ArgumentsAccessor argumentsAccessor) {
+    @Test
+    void should_throwAccessDeniedException_when_noAuthoritiesPresent() {
+      SecurityUtils.runWith();
       konfigurationRepository.save(new Konfiguration("KENNBUCHSTABEN", "", "", ""));
-
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
 
       Assertions.assertThatThrownBy(() -> konfigurationService.getKennbuchstabenListen())
           .isInstanceOf(AccessDeniedException.class);

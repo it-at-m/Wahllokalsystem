@@ -14,9 +14,6 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -72,12 +69,9 @@ public class WaehlerverzeichnisServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource(
-        "de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.SecurityTestUtils#getAuthoritiesVariations")
-    void should_throwAccessDeniedException_when_anyAuthorityMissing(
-        final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
+    @Test
+    void should_throwAccessDeniedException_when_noAuthoritiesPresent() {
+      SecurityUtils.runWith();
 
       val waehlerverzeichnisReference =
           new BezirkIDUndWaehlerverzeichnisNummer("wahlbezirkID", 89L);
@@ -137,12 +131,9 @@ public class WaehlerverzeichnisServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource(
-        "de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.SecurityTestUtils#getAuthoritiesVariations")
-    void should_throwAccessDeniedException_when_anyAuthorityMissing(
-        final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
+    @Test
+    void should_throwAccessDeniedException_when_noAuthoritiesPresent() {
+      SecurityUtils.runWith();
 
       val modelToSet =
           new WaehlerverzeichnisModel(

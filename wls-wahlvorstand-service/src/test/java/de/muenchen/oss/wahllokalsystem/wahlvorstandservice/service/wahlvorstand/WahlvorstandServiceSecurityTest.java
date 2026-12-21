@@ -8,16 +8,11 @@ import de.muenchen.oss.wahllokalsystem.wahlvorstandservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wahlvorstandservice.utils.TestDataFactory;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.BezirkIDPermissionEvaluator;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
-import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -70,11 +65,9 @@ public class WahlvorstandServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
-    void should_throwAccessDeniedException_when_anyAuthorityMissing(
-        final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
+    @Test
+    void should_throwAccessDeniedException_when_noAuthoritiesPresent() {
+      SecurityUtils.runWith();
 
       val wahlbezirkID = "wahlbezirkID";
       Mockito.when(
@@ -84,11 +77,6 @@ public class WahlvorstandServiceSecurityTest {
 
       Assertions.assertThatThrownBy(() -> unitUnderTest.getWahlvorstand(wahlbezirkID))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 
@@ -123,11 +111,9 @@ public class WahlvorstandServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
-    void should_throwAccessDeniedException_when_anyAuthorityMissing(
-        final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
+    @Test
+    void should_throwAccessDeniedException_when_noAuthoritiesPresent() {
+      SecurityUtils.runWith();
 
       val wahlbezirkID = "wahlbezirkID";
       Mockito.when(
@@ -137,11 +123,6 @@ public class WahlvorstandServiceSecurityTest {
 
       Assertions.assertThatThrownBy(() -> unitUnderTest.getFallbackWahlvorstand(wahlbezirkID))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 
@@ -176,11 +157,9 @@ public class WahlvorstandServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
-    void should_throwAccessDeniedException_when_anyAuthorityMissing(
-        final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
+    @Test
+    void should_throwAccessDeniedException_when_noAuthoritiesPresent() {
+      SecurityUtils.runWith();
 
       val wahlbezirkID = "wahlbezirkID";
       Mockito.when(
@@ -190,11 +169,6 @@ public class WahlvorstandServiceSecurityTest {
 
       Assertions.assertThatThrownBy(() -> unitUnderTest.updateWahlvorstand(wahlbezirkID))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 
@@ -231,11 +205,9 @@ public class WahlvorstandServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingServiceAuthoritiesVariations")
-    void should_throwAccessDeniedException_when_serviceAuthoritiesMissing(
-        final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
+    @Test
+    void should_throwAccessDeniedException_when_noAuthoritiesPresent() {
+      SecurityUtils.runWith();
       val wahlbezirkID = "wahlbezirkID";
       val mockedWahlvorstandModel = TestDataFactory.CreateWahlvorstandModel.withData();
 
@@ -245,11 +217,6 @@ public class WahlvorstandServiceSecurityTest {
           .thenReturn(true);
       Assertions.assertThatThrownBy(() -> unitUnderTest.postWahlvorstand(mockedWahlvorstandModel))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getMissingServiceAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          new String[] {Authorities.WLS_WAHLVORSTAND});
     }
   }
 }

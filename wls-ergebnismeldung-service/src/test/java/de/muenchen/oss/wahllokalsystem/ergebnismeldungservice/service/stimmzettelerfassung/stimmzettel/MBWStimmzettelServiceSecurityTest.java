@@ -44,7 +44,7 @@ class MBWStimmzettelServiceSecurityTest {
                   Mockito.eq(bezirkUndWahlID.getWahlbezirkID()), Mockito.any()))
           .thenReturn(true);
 
-      SecurityUtils.runWith(Authorities.AUTHORITY_WAHLVORSTAND);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Assertions.assertThatNoException()
           .isThrownBy(() -> unitUnderTest.getStapelA(bezirkUndWahlID));
     }
@@ -58,7 +58,7 @@ class MBWStimmzettelServiceSecurityTest {
                   Mockito.eq(bezirkUndWahlID.getWahlbezirkID()), Mockito.any()))
           .thenReturn(false);
 
-      SecurityUtils.runWith(Authorities.AUTHORITY_WAHLVORSTAND);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.getStapelA(bezirkUndWahlID))
           .isInstanceOf(AccessDeniedException.class);
@@ -92,7 +92,7 @@ class MBWStimmzettelServiceSecurityTest {
                   Mockito.eq(bezirkUndWahlID.getWahlbezirkID()), Mockito.any()))
           .thenReturn(true);
 
-      SecurityUtils.runWith(Authorities.AUTHORITY_WAHLVORSTAND);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Assertions.assertThatNoException()
           .isThrownBy(() -> unitUnderTest.getStapelB(bezirkUndWahlID));
     }
@@ -106,7 +106,7 @@ class MBWStimmzettelServiceSecurityTest {
                   Mockito.eq(bezirkUndWahlID.getWahlbezirkID()), Mockito.any()))
           .thenReturn(false);
 
-      SecurityUtils.runWith(Authorities.AUTHORITY_WAHLVORSTAND);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.getStapelB(bezirkUndWahlID))
           .isInstanceOf(AccessDeniedException.class);
@@ -140,7 +140,7 @@ class MBWStimmzettelServiceSecurityTest {
                   Mockito.eq(bezirkUndWahlID.getWahlbezirkID()), Mockito.any()))
           .thenReturn(true);
 
-      SecurityUtils.runWith(Authorities.AUTHORITY_WAHLVORSTAND);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Assertions.assertThatNoException()
           .isThrownBy(() -> unitUnderTest.getStapelBC(bezirkUndWahlID));
     }
@@ -154,7 +154,7 @@ class MBWStimmzettelServiceSecurityTest {
                   Mockito.eq(bezirkUndWahlID.getWahlbezirkID()), Mockito.any()))
           .thenReturn(false);
 
-      SecurityUtils.runWith(Authorities.AUTHORITY_WAHLVORSTAND);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.getStapelBC(bezirkUndWahlID))
           .isInstanceOf(AccessDeniedException.class);
@@ -188,7 +188,7 @@ class MBWStimmzettelServiceSecurityTest {
                   Mockito.eq(bezirkUndWahlID.getWahlbezirkID()), Mockito.any()))
           .thenReturn(true);
 
-      SecurityUtils.runWith(Authorities.AUTHORITY_WAHLVORSTAND);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Assertions.assertThatNoException()
           .isThrownBy(() -> unitUnderTest.getStapelD(bezirkUndWahlID));
     }
@@ -202,7 +202,7 @@ class MBWStimmzettelServiceSecurityTest {
                   Mockito.eq(bezirkUndWahlID.getWahlbezirkID()), Mockito.any()))
           .thenReturn(false);
 
-      SecurityUtils.runWith(Authorities.AUTHORITY_WAHLVORSTAND);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.getStapelD(bezirkUndWahlID))
           .isInstanceOf(AccessDeniedException.class);

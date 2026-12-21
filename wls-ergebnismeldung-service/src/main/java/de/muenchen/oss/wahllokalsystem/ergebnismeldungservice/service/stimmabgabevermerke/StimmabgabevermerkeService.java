@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.stimmabgabevermerke;
 
+import static de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmabgabevermerke.BezirkUndWahlIDUndWaehlerverzeichnisnummer;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmabgabevermerke.StimmabgabevermerkeRepository;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.exception.ExceptionConstants;
@@ -23,8 +25,8 @@ public class StimmabgabevermerkeService {
   private final ExceptionFactory exceptionFactory;
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_GetStimmabgabevermerke')"
-          + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
+      AUTHORITY_WLS_WAHLVORSTAND
+          + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
   public Optional<StimmabgabevermerkeModel> getStimmabgabevermerke(
       @P("wahlbezirkID") final String wahlbezirkID, final String wahlID, final long wvzNummer) {
     stimmabgabevermerkeValidator.validBezirkIDUndWaehlerverzeichnisnummerOrThrow(
@@ -38,8 +40,8 @@ public class StimmabgabevermerkeService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_PostStimmabgabevermerke')"
-          + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param?.wahlbezirkID(), authentication)")
+      AUTHORITY_WLS_WAHLVORSTAND
+          + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param?.wahlbezirkID(), authentication)")
   public void postStimmabgabevermerke(@P("param") StimmabgabevermerkeModel wahldaten) {
     stimmabgabevermerkeValidator.validBezirkIDUndWaehlerverzeichnisnummerOrThrow(
         new BezirkUndWahlIDUndWaehlerverzeichnisnummer(

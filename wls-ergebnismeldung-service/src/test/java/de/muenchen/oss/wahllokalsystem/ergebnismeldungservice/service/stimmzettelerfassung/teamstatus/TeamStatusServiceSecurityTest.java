@@ -13,17 +13,13 @@ import de.muenchen.oss.wahllokalsystem.wls.common.security.BezirkIDPermissionEva
 import de.muenchen.oss.wahllokalsystem.wls.common.security.TeamIDPermissionEvaluator;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
-import java.util.stream.Stream;
 import lombok.val;
-import org.apache.commons.lang3.ArrayUtils;
 import org.assertj.core.api.Assertions;
 import org.instancio.Instancio;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,11 +52,11 @@ public class TeamStatusServiceSecurityTest {
   @Nested
   class SaveTeamStatus {
 
-    @Test
-    void should_getAccess_when_requiredAuthorityIsPresent() {
-      // grant required authorities
-      de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils.runWith(
-          Authorities.ALL_AUTHORITIES_SAVE_TEAMSTATUS);
+    @ParameterizedTest(name = "{index} - {0}")
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#authoritiesWithAccess")
+    void should_getAccess_when_requiredAuthorityIsPresent(final String authority) {
+      SecurityUtils.runWith(authority);
 
       val teamID = Instancio.create(String.class);
       val wahlbezirkID = Instancio.create(String.class);
@@ -76,11 +72,9 @@ public class TeamStatusServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.saveTeamStatus(id, ErfassungTeamStatusModel.REGISTRIERT));
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
-    void should_throwAccessDeniedException_when_anyRequiredAuthorityIsMissing(
-        final ArgumentsAccessor arguments) {
-      SecurityUtils.runWith(arguments.get(0, String[].class));
+    @Test
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing() {
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND + "sth");
 
       val teamID = Instancio.create(String.class);
       val wahlbezirkID = Instancio.create(String.class);
@@ -97,8 +91,7 @@ public class TeamStatusServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_allRequiredAuthoritiesArePresentButTeamIDEvaluatorReturnsFalse() {
-      de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils.runWith(
-          Authorities.ALL_AUTHORITIES_SAVE_TEAMSTATUS);
+      SecurityUtils.runWith(Authorities.ERFASSUNGSTEAM);
 
       val teamID = Instancio.create(String.class);
       val wahlbezirkID = Instancio.create(String.class);
@@ -118,8 +111,7 @@ public class TeamStatusServiceSecurityTest {
     @Test
     void
         should_getAccess_when_allRequiredAuthoritiesArePresentWithTeamIDEvaluatorReturnsFalseButUserHasWahlvorstandAuthority() {
-      de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils.runWith(
-          ArrayUtils.addAll(Authorities.ALL_AUTHORITIES_SAVE_TEAMSTATUS, "WLS_WAHLVORSTAND"));
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val teamID = Instancio.create(String.class);
       val wahlbezirkID = Instancio.create(String.class);
@@ -138,8 +130,7 @@ public class TeamStatusServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_allRequiredAuthoritiesArePresentButWahlbezirkIDEvaluatorReturnsFalse() {
-      de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils.runWith(
-          Authorities.ALL_AUTHORITIES_SAVE_TEAMSTATUS);
+      SecurityUtils.runWith(Authorities.ERFASSUNGSTEAM);
 
       val teamID = Instancio.create(String.class);
       val wahlbezirkID = Instancio.create(String.class);
@@ -153,20 +144,16 @@ public class TeamStatusServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.saveTeamStatus(id, ErfassungTeamStatusModel.REGISTRIERT))
           .isInstanceOf(AccessDeniedException.class);
     }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_SAVE_TEAMSTATUS);
-    }
   }
 
   @Nested
   class GetTeamStimmzettelerfassungStatus {
 
-    @Test
-    void should_getAccess_when_requiredAuthorityIsPresent() {
-      de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils.runWith(
-          Authorities.SERVICE_GET_STIMMZETTELERFASSUNGTEAMSTATUS);
+    @ParameterizedTest(name = "{index} - {0}")
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#authoritiesWithAccess")
+    void should_getAccess_when_requiredAuthorityIsPresent(final String authority) {
+      SecurityUtils.runWith(authority);
 
       val teamID = Instancio.create(String.class);
       val wahlbezirkID = Instancio.create(String.class);
@@ -200,7 +187,7 @@ public class TeamStatusServiceSecurityTest {
     void
         should_throwAccessDeniedException_when_allRequiredAuthoritiesArePresentButTeamIDEvaluatorReturnsFalse() {
       de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils.runWith(
-          Authorities.SERVICE_GET_STIMMZETTELERFASSUNGTEAMSTATUS);
+          Authorities.ERFASSUNGSTEAM);
 
       val teamID = Instancio.create(String.class);
       val wahlbezirkID = Instancio.create(String.class);
@@ -221,7 +208,7 @@ public class TeamStatusServiceSecurityTest {
     void
         should_throwAccessDeniedException_when_allRequiredAuthoritiesArePresentButWahlbezirkIDEvaluatorReturnsFalse() {
       de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils.runWith(
-          Authorities.SERVICE_GET_STIMMZETTELERFASSUNGTEAMSTATUS);
+          Authorities.ERFASSUNGSTEAM);
 
       val teamID = Instancio.create(String.class);
       val wahlbezirkID = Instancio.create(String.class);
@@ -242,7 +229,7 @@ public class TeamStatusServiceSecurityTest {
 
     @Test
     void should_getAccess_when_requiredAuthorityIsPresent() {
-      SecurityUtils.runWith(Authorities.SERVICE_GET_STIMMZETTELERFASSUNGTEAMSTATUS);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlID = Instancio.create(String.class);
       val wahlbezirkID = Instancio.create(String.class);
@@ -274,7 +261,7 @@ public class TeamStatusServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_allRequiredAuthoritiesArePresentButWahlbezirkIDEvaluatorReturnsFalse() {
-      SecurityUtils.runWith(Authorities.SERVICE_GET_STIMMZETTELERFASSUNGTEAMSTATUS);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlID = Instancio.create(String.class);
       val wahlbezirkID = Instancio.create(String.class);

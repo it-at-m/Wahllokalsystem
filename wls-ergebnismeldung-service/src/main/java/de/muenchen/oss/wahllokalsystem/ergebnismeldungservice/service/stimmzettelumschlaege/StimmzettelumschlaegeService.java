@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.stimmzettelumschlaege;
 
+import static de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettelumschlaege.StimmzettelumschlaegeRepository;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.authentication.AuthenticationService;
@@ -25,8 +27,8 @@ public class StimmzettelumschlaegeService {
   private final AuthenticationService authenticationService;
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_GetStimmzettelumschlaege')"
-          + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param?.getWahlbezirkID(), authentication)")
+      AUTHORITY_WLS_WAHLVORSTAND
+          + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param?.getWahlbezirkID(), authentication)")
   public Optional<StimmzettelumschlaegeModel> getStimmzettelumschlaege(
       @P("param") final BezirkUndWahlID id) {
     log.info("#getStimmzettelumschlaege");
@@ -41,8 +43,8 @@ public class StimmzettelumschlaegeService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_PostStimmzettelumschlaege')"
-          + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param?.getWahlbezirkID(), authentication)")
+      AUTHORITY_WLS_WAHLVORSTAND
+          + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param?.getWahlbezirkID(), authentication)")
   public void setStimmzettelumschlaege(
       @P("param") final BezirkUndWahlID id,
       final StimmzettelumschlaegeModel stimmzettelumschlaege) {

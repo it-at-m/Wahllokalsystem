@@ -1,5 +1,8 @@
 package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.stimmzettelerfassung.status;
 
+import static de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.security.AuthorityExpressions.AUTHORITY_ERFASSUNGSTEAM;
+import static de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettelerfassung.status.ErfassungStatus;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettelerfassung.status.StimmzettelerfassungStatus;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettelerfassung.status.StimmzettelerfassungStatusRepository;
@@ -24,8 +27,12 @@ public class StimmzettelerfassungService {
   private final ErfassungStatusModelMapper erfassungStatusModelMapper;
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_GetStimmzettelerfassungStatus') "
-          + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#bezirkUndWahl.wahlbezirkID, authentication)")
+      "("
+          + AUTHORITY_WLS_WAHLVORSTAND
+          + " OR "
+          + AUTHORITY_ERFASSUNGSTEAM
+          + ")"
+          + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#bezirkUndWahl.wahlbezirkID, authentication)")
   @Transactional
   public boolean isStimmzettelerfassungAbgeschlossen(
       @P("bezirkUndWahl") final BezirkUndWahlID bezirkUndWahlID) {
@@ -42,7 +49,7 @@ public class StimmzettelerfassungService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_SaveStimmzettelerfassungStatus')"
+      AUTHORITY_WLS_WAHLVORSTAND
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#bezirkUndWahl.wahlbezirkID, authentication)")
   public void saveStimmzettelerfassungStatus(
       @P("bezirkUndWahl") final BezirkUndWahlID bezirkUndWahlID,
@@ -58,7 +65,11 @@ public class StimmzettelerfassungService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_RegisterStimmzettelerfassungStart')"
+      "("
+          + AUTHORITY_WLS_WAHLVORSTAND
+          + " OR "
+          + AUTHORITY_ERFASSUNGSTEAM
+          + ")"
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#bezirkUndWahl.wahlbezirkID, authentication)")
   @Transactional
   public void registerStimmzettelerfassungStart(
@@ -72,9 +83,12 @@ public class StimmzettelerfassungService {
   }
 
   @PreAuthorize(
-      "(hasAuthority('Ergebnismeldung_BUSINESSACTION_GetStimmzettelerfassungStatus') "
-          + "or hasAuthority('Ergebnismeldung_BUSINESSACTION_SendErgebnisse')) "
-          + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#bezirkUndWahl.wahlbezirkID, authentication)")
+      "("
+          + AUTHORITY_WLS_WAHLVORSTAND
+          + " OR "
+          + AUTHORITY_ERFASSUNGSTEAM
+          + ")"
+          + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#bezirkUndWahl.wahlbezirkID, authentication)")
   public Optional<ErfassungStatusModel> getStimmzettelerfassungStatus(
       @P("bezirkUndWahl") final BezirkUndWahlID bezirkUndWahlID) {
     stimmzettelerfassungValidator.validBezirkUndWahlIdOrThrow(

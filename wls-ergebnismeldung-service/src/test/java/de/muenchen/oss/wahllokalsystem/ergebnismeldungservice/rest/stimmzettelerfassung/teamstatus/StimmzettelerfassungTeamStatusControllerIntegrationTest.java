@@ -1,6 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.rest.stimmzettelerfassung.teamstatus;
 
 import static de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.TestConstants.SPRING_TEST_PROFILE;
+import static de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Authorities.WLS_WAHLVORSTAND;
 import static org.instancio.Select.field;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -20,7 +21,6 @@ import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExcept
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ServiceIDFormatter;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
-import java.util.Arrays;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.instancio.Instancio;
@@ -380,10 +380,7 @@ public class StimmzettelerfassungTeamStatusControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(
-                      Arrays.stream(Authorities.ALL_AUTHORITIES_SAVE_TEAMSTATUS)
-                          .map(SimpleGrantedAuthority::new)
-                          .toArray(SimpleGrantedAuthority[]::new))
+                  .authorities(new SimpleGrantedAuthority(WLS_WAHLVORSTAND))
                   .jwt(
                       jwt ->
                           jwt.claim("wahlbezirkID", claimWahlbezirkID)
@@ -475,9 +472,7 @@ public class StimmzettelerfassungTeamStatusControllerIntegrationTest {
                   + "/status")
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(
-                          Authorities.SERVICE_GET_STIMMZETTELERFASSUNGTEAMSTATUS))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(
                       jwt ->
                           jwt.claim("wahlbezirkID", claimWahlbezirkID)
@@ -554,9 +549,7 @@ public class StimmzettelerfassungTeamStatusControllerIntegrationTest {
                   + "/teamstatus")
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(
-                          Authorities.SERVICE_GET_STIMMZETTELERFASSUNGTEAMSTATUS))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -659,10 +652,7 @@ public class StimmzettelerfassungTeamStatusControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(
-                      Arrays.stream(Authorities.ALL_AUTHORITIES_SAVE_TEAMSTATUS)
-                          .map(SimpleGrantedAuthority::new)
-                          .toArray(SimpleGrantedAuthority[]::new))
+                  .authorities(new SimpleGrantedAuthority(WLS_WAHLVORSTAND))
                   .jwt(
                       jwt ->
                           jwt.claim("wahlbezirkID", claimWahlbezirkID)

@@ -40,7 +40,6 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Testdaten;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -103,18 +102,10 @@ class ErgebnismeldungControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_STATUS);
     statusRepository.deleteAll();
-
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_AWERTE);
     aWerteRepository.deleteAll();
-
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_ERGEBNISSE);
     ergebnisseRepository.deleteAll();
-
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_STIMMABGABEVERMERKE);
     stimmabgabevermerkeRepository.deleteAll();
-
     reset();
   }
 
@@ -140,7 +131,6 @@ class ErgebnismeldungControllerIntegrationTest {
           val wahlID = "wahlID";
           val waehlerverzeichnisNummer = 1L;
 
-          SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_STATUS);
           val statusToSend =
               new Status(
                   new BezirkUndWahlID(wahlID, wahlbezirkID),
@@ -170,11 +160,7 @@ class ErgebnismeldungControllerIntegrationTest {
                   .with(csrf())
                   .with(
                       jwt()
-                          .authorities(
-                              new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_STATUS),
-                              new SimpleGrantedAuthority(Authorities.SERVICE_UPDATE_SENDUNGSZEITEN),
-                              new SimpleGrantedAuthority(Authorities.SERVICE_GET_STATUS),
-                              new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_STATUS))
+                          .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                           .jwt(
                               jwt ->
                                   jwt.claim("wahlbezirkID", wahlbezirkID)
@@ -207,7 +193,6 @@ class ErgebnismeldungControllerIntegrationTest {
           val wahlID = "wahlID";
           val waehlerverzeichnisNummer = 1L;
 
-          SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_STATUS);
           val statusToSend =
               new Status(
                   new BezirkUndWahlID(wahlID, wahlbezirkID),
@@ -232,11 +217,7 @@ class ErgebnismeldungControllerIntegrationTest {
                   .with(csrf())
                   .with(
                       jwt()
-                          .authorities(
-                              new SimpleGrantedAuthority(Authorities.SERVICE_UPDATE_SENDUNGSZEITEN),
-                              new SimpleGrantedAuthority(Authorities.SERVICE_GET_STATUS),
-                              new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_STATUS),
-                              new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_STATUS))
+                          .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                           .jwt(
                               jwt ->
                                   jwt.claim("wahlbezirkID", "wahlbezirkID1_Wrong")
@@ -252,7 +233,6 @@ class ErgebnismeldungControllerIntegrationTest {
           val wahlbezirkID = "wahlbezirkID";
           val wahlID = "wahlID";
           val waehlerverzeichnisNummer = 1L;
-          SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_STATUS);
           val statusToSend =
               new Status(
                   new BezirkUndWahlID(wahlID, wahlbezirkID),
@@ -275,10 +255,7 @@ class ErgebnismeldungControllerIntegrationTest {
                   .with(csrf())
                   .with(
                       jwt()
-                          .authorities(
-                              new SimpleGrantedAuthority(Authorities.SERVICE_UPDATE_SENDUNGSZEITEN),
-                              new SimpleGrantedAuthority(Authorities.SERVICE_GET_STATUS),
-                              new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_STATUS))
+                          .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                           .jwt(
                               jwt ->
                                   jwt.claim("wahlbezirkID", wahlbezirkID)
@@ -303,11 +280,6 @@ class ErgebnismeldungControllerIntegrationTest {
         val wahlbezirkID = "wahlbezirkID";
         val wahlID = "wahlID";
         val waehlerverzeichnisNummer = 1L;
-        SecurityUtils.runWith(
-            Authorities.REPOSITORY_WRITE_STATUS,
-            Authorities.REPOSITORY_WRITE_ERGEBNISSE,
-            Authorities.REPOSITORY_WRITE_STIMMABGABEVERMERKE,
-            Authorities.REPOSITORY_WRITE_AWERTE);
         insertDataForErgebnismeldungIntoRepositories(
             wahlID, wahlbezirkID, waehlerverzeichnisNummer);
 
@@ -340,27 +312,7 @@ class ErgebnismeldungControllerIntegrationTest {
                 .with(csrf())
                 .with(
                     jwt()
-                        .authorities(
-                            new SimpleGrantedAuthority(Authorities.SERVICE_UPDATE_SENDUNGSZEITEN),
-                            new SimpleGrantedAuthority(Authorities.SERVICE_GET_STATUS),
-                            new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_STATUS),
-                            new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_STATUS),
-                            new SimpleGrantedAuthority(Authorities.SERVICE_SEND_ERGEBNISSE),
-                            new SimpleGrantedAuthority(
-                                Authorities.REPOSITORY_READ_STIMMABGABEVERMERKE),
-                            new SimpleGrantedAuthority(
-                                Authorities.REPOSITORY_WRITE_STIMMABGABEVERMERKE),
-                            new SimpleGrantedAuthority(Authorities.SERVICE_GET_STIMMABGABEVERMERKE),
-                            new SimpleGrantedAuthority(
-                                Authorities.REPOSITORY_READ_STIMMZETTELUMSCHLAEGE),
-                            new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_AWERTE),
-                            new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_AWERTE),
-                            new SimpleGrantedAuthority(Authorities.SERVICE_GET_AWERTE),
-                            new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_ERGEBNISSE),
-                            new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_ERGEBNISSE),
-                            new SimpleGrantedAuthority(
-                                Authorities.SERVICE_GET_BEDENKLICHE_STIMMZETTEL),
-                            new SimpleGrantedAuthority(Authorities.SERVICE_GET_ERGEBNISSE))
+                        .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                         .jwt(
                             jwt ->
                                 jwt.claim("wahlbezirkID", wahlbezirkID)
@@ -382,11 +334,6 @@ class ErgebnismeldungControllerIntegrationTest {
         val wahlbezirkID = "wahlbezirkID";
         val wahlID = "wahlID";
         val waehlerverzeichnisNummer = 1L;
-        SecurityUtils.runWith(
-            Authorities.REPOSITORY_WRITE_STATUS,
-            Authorities.REPOSITORY_WRITE_ERGEBNISSE,
-            Authorities.REPOSITORY_WRITE_STIMMABGABEVERMERKE,
-            Authorities.REPOSITORY_WRITE_AWERTE);
         insertDataForErgebnismeldungIntoRepositories(
             wahlID, wahlbezirkID, waehlerverzeichnisNummer);
 
@@ -420,25 +367,7 @@ class ErgebnismeldungControllerIntegrationTest {
                 .with(csrf())
                 .with(
                     jwt()
-                        .authorities(
-                            new SimpleGrantedAuthority(Authorities.SERVICE_UPDATE_SENDUNGSZEITEN),
-                            new SimpleGrantedAuthority(Authorities.SERVICE_GET_STATUS),
-                            new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_STATUS),
-                            new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_STATUS),
-                            new SimpleGrantedAuthority(Authorities.SERVICE_SEND_ERGEBNISSE),
-                            new SimpleGrantedAuthority(
-                                Authorities.REPOSITORY_READ_STIMMABGABEVERMERKE),
-                            new SimpleGrantedAuthority(
-                                Authorities.REPOSITORY_WRITE_STIMMABGABEVERMERKE),
-                            new SimpleGrantedAuthority(Authorities.SERVICE_GET_STIMMABGABEVERMERKE),
-                            new SimpleGrantedAuthority(
-                                Authorities.REPOSITORY_READ_STIMMZETTELUMSCHLAEGE),
-                            new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_AWERTE),
-                            new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_AWERTE),
-                            new SimpleGrantedAuthority(Authorities.SERVICE_GET_AWERTE),
-                            new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_ERGEBNISSE),
-                            new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_ERGEBNISSE),
-                            new SimpleGrantedAuthority(Authorities.SERVICE_GET_ERGEBNISSE))
+                        .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                         .jwt(
                             jwt ->
                                 jwt.claim("wahlbezirkID", "wahlbezirkID_wrong")

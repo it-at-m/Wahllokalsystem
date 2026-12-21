@@ -45,7 +45,7 @@ class AusdruckServiceSecurityTest {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_GET_AUSDRUCK);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val idModel =
           new WahlUndBezirkIDUndDokumentartModel("wahlbezirkID", "wahlID", DokumentartModel.V1);
@@ -70,7 +70,7 @@ class AusdruckServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_requiredAuthorityIsPresentButBezirkIDEvaluatorReturnsFalse() {
-      SecurityUtils.runWith(Authorities.SERVICE_GET_AUSDRUCK);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val idModel =
           new WahlUndBezirkIDUndDokumentartModel("wahlbezirkID", "wahlID", DokumentartModel.V1);
@@ -93,7 +93,7 @@ class AusdruckServiceSecurityTest {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_GET_AUSDRUCK);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val wahlID = "wahlID";
@@ -119,7 +119,7 @@ class AusdruckServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_requiredAuthorityIsPresentButBezirkIDEvaluatorReturnsFalse() {
-      SecurityUtils.runWith(Authorities.SERVICE_GET_AUSDRUCK);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val wahlID = "wahlID";
@@ -139,7 +139,7 @@ class AusdruckServiceSecurityTest {
 
     @Test
     void should_getAccess_when_requiredAuthorityIsPresent() {
-      SecurityUtils.runWith(Authorities.SERVICE_POST_AUSDRUCK);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val ausdruckModel =
@@ -158,7 +158,7 @@ class AusdruckServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_requiredAuthorityIsPresentButBezirkIDEvaluatorReturnsFalse() {
-      SecurityUtils.runWith(Authorities.SERVICE_POST_AUSDRUCK);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val ausdruckModel =

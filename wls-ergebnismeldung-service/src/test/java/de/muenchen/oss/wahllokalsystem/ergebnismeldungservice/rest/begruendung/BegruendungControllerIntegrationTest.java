@@ -17,7 +17,6 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.rest.common.Stapel
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
@@ -50,7 +49,6 @@ public class BegruendungControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_BEGRUENDUNG);
     begruendungRepository.deleteAll();
   }
 
@@ -83,7 +81,7 @@ public class BegruendungControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_SET_BEGRUENDUNG))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID1)))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(requestBody));
@@ -121,7 +119,6 @@ public class BegruendungControllerIntegrationTest {
       begruendung1.setGrund2("grund2");
       begruendung1.setUnstimmigkeiten(true);
       begruendung1.setNachzaehlung(true);
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_BEGRUENDUNG);
       begruendungRepository.save(begruendung1);
 
       val begruendung2 = new Begruendung();
@@ -168,9 +165,7 @@ public class BegruendungControllerIntegrationTest {
               "/businessActions/begruendung/" + wahlbezirkID + "/" + wahlID + "/" + stapelart)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_BEGRUENDUNG),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_BEGRUENDUNG))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -230,7 +225,6 @@ public class BegruendungControllerIntegrationTest {
       api.perform(createPostRequest(wahlID, wahlbezirkID, wahlbezirkID, stapelart, requestBody))
           .andExpect(status().isOk());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_BEGRUENDUNG);
       val repoResponse =
           begruendungRepository
               .findById(new BezirkUndWahlIDStapelart(wahlbezirkID, wahlID, stapelart))
@@ -270,9 +264,7 @@ public class BegruendungControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_SET_BEGRUENDUNG),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_BEGRUENDUNG))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
           .contentType(MediaType.APPLICATION_JSON)
           .content(objectMapper.writeValueAsString(requestBody));

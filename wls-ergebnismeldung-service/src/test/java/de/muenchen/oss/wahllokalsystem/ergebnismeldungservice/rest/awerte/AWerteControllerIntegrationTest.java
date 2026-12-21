@@ -13,7 +13,6 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.eai.aou.model.Wahl
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.awerte.AWerteModelMapper;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.awerte.AsyncAWerteService;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Authorities;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.List;
 import lombok.val;
 import org.assertj.core.api.Assertions;
@@ -67,7 +66,6 @@ public class AWerteControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_AWERTE);
     awerteRepository.deleteAll();
   }
 
@@ -108,7 +106,6 @@ public class AWerteControllerIntegrationTest {
           .andExpect(status().isOk())
           .andReturn();
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_USER_GET_AWERTE);
       val aWerteFromRepo = awerteRepository.findByBezirkUndWahlID_WahlbezirkID(wahlbezirkID);
       val expectedEntities =
           aWerteModelMapper.fromListOfAWerteModelToListOfAWerteEntity(
@@ -130,10 +127,7 @@ public class AWerteControllerIntegrationTest {
       return MockMvcRequestBuilders.get("/businessActions/awerte/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_AWERTE),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_AWERTE),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_AWERTE))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -147,10 +141,7 @@ public class AWerteControllerIntegrationTest {
 
       val request =
           MockMvcRequestBuilders.post("/businessActions/awerte/init")
-              .with(
-                  jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(Authorities.ADMIN_LOADWAHLTERMINDATEN)))
+              .with(jwt().authorities(new SimpleGrantedAuthority(Authorities.ADMIN)))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(wahlbezirkIDs));
 

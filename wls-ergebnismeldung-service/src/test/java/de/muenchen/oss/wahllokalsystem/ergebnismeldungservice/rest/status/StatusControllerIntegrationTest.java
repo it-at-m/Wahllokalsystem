@@ -20,7 +20,6 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.TimePrecisio
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDateTime;
 import lombok.val;
 import org.assertj.core.api.Assertions;
@@ -57,7 +56,6 @@ public class StatusControllerIntegrationTest {
 
   @BeforeEach
   void setup() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_STATUS);
     statusRepository.deleteAll();
   }
 
@@ -69,7 +67,6 @@ public class StatusControllerIntegrationTest {
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_STATUS);
       val schnellMeldung = createMeldung();
       val niederschrift = createMeldung();
       val entityToFind =
@@ -145,9 +142,7 @@ public class StatusControllerIntegrationTest {
       return MockMvcRequestBuilders.get("/businessActions/status/" + wahlID + "/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_STATUS),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_STATUS))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -173,7 +168,6 @@ public class StatusControllerIntegrationTest {
           .andReturn()
           .getResponse();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_STATUS);
       val entityFromRepo = statusRepository.findById(requestBody.bezirkUndWahlID()).get();
       val expectedEntity = statusModelMapper.toEntity(statusDTOMapper.toModel(requestBody));
       Assertions.assertThat(entityFromRepo)
@@ -191,7 +185,6 @@ public class StatusControllerIntegrationTest {
           new StatusDTO(
               new BezirkUndWahlID(wahlID, wahlbezirkID), createMeldungDTO(), createMeldungDTO());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_STATUS);
       val schnellmeldung = createMeldung();
       schnellmeldung.setGedruckt(!requestBody.schnellmeldung().gedruckt());
       val niederschrift = createMeldung();
@@ -211,7 +204,6 @@ public class StatusControllerIntegrationTest {
           .andReturn()
           .getResponse();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_STATUS);
       val entityFromRepo = statusRepository.findById(requestBody.bezirkUndWahlID()).get();
       val expectedEntity = statusModelMapper.toEntity(statusDTOMapper.toModel(requestBody));
       Assertions.assertThat(entityFromRepo)
@@ -295,10 +287,7 @@ public class StatusControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_SET_STATUS),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_STATUS),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_STATUS))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
           .contentType(MediaType.APPLICATION_JSON)
           .content(objectMapper.writeValueAsString(requestBody));

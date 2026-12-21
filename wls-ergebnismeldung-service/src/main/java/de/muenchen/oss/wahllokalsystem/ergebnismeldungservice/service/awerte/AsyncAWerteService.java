@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.awerte;
 
+import static de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.security.AuthorityExpressions.AUTHORITY_ADMIN;
+
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.awerte.AWerteRepository;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
 import java.util.Base64;
@@ -31,7 +33,7 @@ public class AsyncAWerteService extends AbstractAWerteService {
   }
 
   @Async
-  @PreAuthorize("hasAuthority('Admin_BUSINESSACTION_LoadWahltermindaten')")
+  @PreAuthorize(AUTHORITY_ADMIN)
   public void initialiseAWerte(List<String> wahlbezirkIDs) {
     log.info("Initialisiere A-Werte für {} Wahllokale", wahlbezirkIDs.size());
     asyncProgress.reset(wahlbezirkIDs.size());

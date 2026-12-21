@@ -2,10 +2,7 @@ package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.rest.ergebnismeld
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.getAllServeEvents;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.reset;
-import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
 import static de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.TestConstants.SPRING_TEST_PROFILE;
 import static org.mockito.Mockito.mockStatic;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -13,6 +10,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.admin.model.ServeEventQuery;
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.MicroServiceApplication;
@@ -63,6 +61,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -71,7 +70,8 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
     classes = MicroServiceApplication.class,
     webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
-@AutoConfigureWireMock
+@AutoConfigureWireMock(port = 0)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @ActiveProfiles(profiles = {SPRING_TEST_PROFILE})
 class ErgebnismeldungControllerIntegrationTest {
 
@@ -86,6 +86,8 @@ class ErgebnismeldungControllerIntegrationTest {
   @Autowired AWerteRepository aWerteRepository;
 
   @Autowired ObjectMapper objectMapper;
+
+  @Autowired WireMockServer wireMockServer;
 
   private static final MockedStatic<LocalDateTime> mockedStaticLocalDateTime =
       mockStatic(LocalDateTime.class, Mockito.CALLS_REAL_METHODS);
@@ -106,7 +108,7 @@ class ErgebnismeldungControllerIntegrationTest {
     aWerteRepository.deleteAll();
     ergebnisseRepository.deleteAll();
     stimmabgabevermerkeRepository.deleteAll();
-    reset();
+    wireMockServer.resetAll();
   }
 
   @AfterAll
@@ -141,13 +143,13 @@ class ErgebnismeldungControllerIntegrationTest {
           val mockedNow = LocalDateTime.now();
 
           val schnellmeldungSendungsuhrzeitStubbing =
-              stubFor(
+              wireMockServer.stubFor(
                   post("/businessActions/schnellmeldungSendungsuhrzeit")
                       .willReturn(aResponse().withStatus(HttpStatus.OK.value())));
 
           val mockedUrnenwahlschliessungsUhrzeit =
               new UrnenwahlSchliessungsUhrzeitDTO().schliessungsuhrzeit(mockedNow);
-          stubFor(
+          wireMockServer.stubFor(
               get(createURIUrnenwahlSchliessungsUhrzeit(wahlbezirkID))
                   .willReturn(
                       createWireMockResponse(mockedUrnenwahlschliessungsUhrzeit, HttpStatus.OK)));
@@ -168,8 +170,10 @@ class ErgebnismeldungControllerIntegrationTest {
           mockMvc.perform(request).andExpect(status().isOk());
 
           val statusRequest =
-              getAllServeEvents(
+              wireMockServer
+                  .getServeEvents(
                       ServeEventQuery.forStubMapping(schnellmeldungSendungsuhrzeitStubbing))
+                  .getServeEvents()
                   .get(0);
           val sendStatusRequestBodyAsDTO =
               objectMapper.readValue(statusRequest.getRequest().getBody(), SendungsdatenDTO.class);
@@ -204,7 +208,7 @@ class ErgebnismeldungControllerIntegrationTest {
 
           val mockedUrnenwahlschliessungsUhrzeit =
               new UrnenwahlSchliessungsUhrzeitDTO().schliessungsuhrzeit(mockedNow);
-          stubFor(
+          wireMockServer.stubFor(
               get(createURIUrnenwahlSchliessungsUhrzeit(wahlbezirkID))
                   .willReturn(
                       createWireMockResponse(mockedUrnenwahlschliessungsUhrzeit, HttpStatus.OK)));
@@ -242,7 +246,7 @@ class ErgebnismeldungControllerIntegrationTest {
 
           val mockedUrnenwahlschliessungsUhrzeit =
               new UrnenwahlSchliessungsUhrzeitDTO().schliessungsuhrzeit(null);
-          stubFor(
+          wireMockServer.stubFor(
               get(createURIUrnenwahlSchliessungsUhrzeit(wahlbezirkID))
                   .willReturn(
                       createWireMockResponse(mockedUrnenwahlschliessungsUhrzeit, HttpStatus.OK)));
@@ -286,24 +290,25 @@ class ErgebnismeldungControllerIntegrationTest {
         // define wiremock stubbings
         val mockedWahltagID = "wahltagID";
         val mockedKonfigurierterWahltag = new KonfigurierterWahltagDTO().wahltagID(mockedWahltagID);
-        stubFor(
+        wireMockServer.stubFor(
             get("/businessActions/konfigurierterWahltag")
                 .willReturn(createWireMockResponse(mockedKonfigurierterWahltag, HttpStatus.OK)));
 
         val mockedWahlenOfWahltag =
             List.of(new WahlDTO().wahlart(WahlDTO.WahlartEnum.EUW).wahlID(wahlID));
-        stubFor(
+        wireMockServer.stubFor(
             get("/businessActions/wahlen/" + mockedWahltagID)
                 .willReturn(createWireMockResponse(mockedWahlenOfWahltag, HttpStatus.OK)));
 
         val mockedUrnenwahlschliessungsUhrzeit =
             new UrnenwahlSchliessungsUhrzeitDTO().schliessungsuhrzeit(LocalDateTime.now());
-        stubFor(
+        wireMockServer.stubFor(
             get(createURIUrnenwahlSchliessungsUhrzeit(wahlbezirkID))
                 .willReturn(
                     createWireMockResponse(mockedUrnenwahlschliessungsUhrzeit, HttpStatus.OK)));
         val eaiServiceStubbing =
-            stubFor(post("/ergebnismeldung").willReturn(createWireMockResponse(HttpStatus.OK)));
+            wireMockServer.stubFor(
+                post("/ergebnismeldung").willReturn(createWireMockResponse(HttpStatus.OK)));
 
         val request =
             MockMvcRequestBuilders.post(
@@ -319,7 +324,10 @@ class ErgebnismeldungControllerIntegrationTest {
                                     .claim("wahlbezirksArt", "UWB")));
         mockMvc.perform(request).andExpect(status().isOk());
 
-        val eaiEvents = getAllServeEvents(ServeEventQuery.forStubMapping(eaiServiceStubbing));
+        val eaiEvents =
+            wireMockServer
+                .getServeEvents(ServeEventQuery.forStubMapping(eaiServiceStubbing))
+                .getServeEvents();
         Assertions.assertThat(eaiEvents.size()).isEqualTo(1);
 
         val sendErgebnismeldungToEAI =
@@ -340,24 +348,25 @@ class ErgebnismeldungControllerIntegrationTest {
         // define wiremock stubbings
         val mockedWahltagID = "wahltagID";
         val mockedKonfigurierterWahltag = new KonfigurierterWahltagDTO().wahltagID(mockedWahltagID);
-        stubFor(
+        wireMockServer.stubFor(
             get("/businessActions/konfigurierterWahltag")
                 .willReturn(createWireMockResponse(mockedKonfigurierterWahltag, HttpStatus.OK)));
 
         val mockedWahlenOfWahltag =
             List.of(new WahlDTO().wahlart(WahlDTO.WahlartEnum.EUW).wahlID(wahlID));
-        stubFor(
+        wireMockServer.stubFor(
             get("/businessActions/wahlen/" + mockedWahltagID)
                 .willReturn(createWireMockResponse(mockedWahlenOfWahltag, HttpStatus.OK)));
 
         val mockedUrnenwahlschliessungsUhrzeit =
             new UrnenwahlSchliessungsUhrzeitDTO().schliessungsuhrzeit((LocalDateTime.now()));
-        stubFor(
+        wireMockServer.stubFor(
             get(createURIUrnenwahlSchliessungsUhrzeit(wahlbezirkID))
                 .willReturn(
                     createWireMockResponse(mockedUrnenwahlschliessungsUhrzeit, HttpStatus.OK)));
         val eaiServiceStubbing =
-            stubFor(post("/ergebnismeldung").willReturn(createWireMockResponse(HttpStatus.OK)));
+            wireMockServer.stubFor(
+                post("/ergebnismeldung").willReturn(createWireMockResponse(HttpStatus.OK)));
 
         val request =
             MockMvcRequestBuilders.post(

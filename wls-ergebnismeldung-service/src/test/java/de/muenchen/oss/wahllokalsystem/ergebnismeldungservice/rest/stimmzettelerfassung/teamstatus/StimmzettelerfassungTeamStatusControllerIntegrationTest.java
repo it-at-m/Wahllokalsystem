@@ -1,6 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.rest.stimmzettelerfassung.teamstatus;
 
 import static de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.TestConstants.SPRING_TEST_PROFILE;
+import static de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Authorities.ERFASSUNGSTEAM;
 import static de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Authorities.WLS_WAHLVORSTAND;
 import static org.instancio.Select.field;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -220,6 +221,32 @@ public class StimmzettelerfassungTeamStatusControllerIntegrationTest {
     }
 
     @Test
+    void should_persistData_when_wahlvorstandHasDifferentTeamClaim() throws Exception {
+      val requestBody = new StimmzettelerfassungTeamStatusDTO(ErfassungTeamStatusDTO.REGISTRIERT);
+
+      mockMvc
+          .perform(
+              createPostRequest(
+                      "wahlID", "wahlbezirkID", "teamID", "wahlbezirkID", "otherTeam", requestBody)
+                  .with(
+                      jwt()
+                          .authorities(new SimpleGrantedAuthority(WLS_WAHLVORSTAND))
+                          .jwt(
+                              jwt ->
+                                  jwt.claim("wahlbezirkID", "wahlbezirkID")
+                                      .claim("teamID", "otherTeam"))))
+          .andExpect(status().isCreated());
+
+      Assertions.assertThat(
+              teamstatusRepository.findById(
+                  new TeamBezirkUndWahlID("wahlID", "wahlbezirkID", "teamID")))
+          .contains(
+              new StimmzettelerfassungTeamStatus(
+                  new TeamBezirkUndWahlID("wahlID", "wahlbezirkID", "teamID"),
+                  ErfassungTeamStatus.REGISTRIERT));
+    }
+
+    @Test
     void should_notSaveStimmzettelerfassungStatus_when_savingTeamstatusFailed() throws Exception {
       val id = Instancio.create(TeamBezirkUndWahlID.class);
 
@@ -380,7 +407,7 @@ public class StimmzettelerfassungTeamStatusControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(new SimpleGrantedAuthority(WLS_WAHLVORSTAND))
+                  .authorities(new SimpleGrantedAuthority(ERFASSUNGSTEAM))
                   .jwt(
                       jwt ->
                           jwt.claim("wahlbezirkID", claimWahlbezirkID)
@@ -635,6 +662,36 @@ public class StimmzettelerfassungTeamStatusControllerIntegrationTest {
           .contains(existingWorkflowStatus);
     }
 
+    @Test
+    void should_reopenStimmzettelerfassung_when_wahlvorstandHasDifferentTeamClaim()
+        throws Exception {
+      mockMvc
+          .perform(
+              createReopenRequest("wahlID", "wahlbezirkID", "teamID", "wahlbezirkID", "otherTeam")
+                  .with(
+                      jwt()
+                          .authorities(new SimpleGrantedAuthority(WLS_WAHLVORSTAND))
+                          .jwt(
+                              jwt ->
+                                  jwt.claim("wahlbezirkID", "wahlbezirkID")
+                                      .claim("teamID", "otherTeam"))))
+          .andExpect(status().isCreated());
+
+      Assertions.assertThat(
+              teamstatusRepository.findById(
+                  new TeamBezirkUndWahlID("wahlID", "wahlbezirkID", "teamID")))
+          .contains(
+              new StimmzettelerfassungTeamStatus(
+                  new TeamBezirkUndWahlID("wahlID", "wahlbezirkID", "teamID"),
+                  ErfassungTeamStatus.IN_BEARBEITUNG));
+      Assertions.assertThat(
+              stimmzettelerfassungStatusRepository.findById(
+                  new BezirkUndWahlID("wahlID", "wahlbezirkID")))
+          .contains(
+              new StimmzettelerfassungStatus(
+                  new BezirkUndWahlID("wahlID", "wahlbezirkID"), ErfassungStatus.STE_BEARBEITUNG));
+    }
+
     private MockHttpServletRequestBuilder createReopenRequest(
         final String wahlID,
         final String wahlbezirkID,
@@ -652,7 +709,7 @@ public class StimmzettelerfassungTeamStatusControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(new SimpleGrantedAuthority(WLS_WAHLVORSTAND))
+                  .authorities(new SimpleGrantedAuthority(ERFASSUNGSTEAM))
                   .jwt(
                       jwt ->
                           jwt.claim("wahlbezirkID", claimWahlbezirkID)

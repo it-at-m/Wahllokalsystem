@@ -28,6 +28,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
       "de.muenchen.oss.wahllokalsystem.wls.common.exception",
       "de.muenchen.oss.wahllokalsystem.wls.common.security",
       "de.muenchen.oss.wahllokalsystem.wls.common.openapi",
+      "de.muenchen.oss.wahllokalsystem.wls.common.swagger",
       "de.muenchen.oss.wahllokalsystem.wls.common.web"
     },
     includeFilters =

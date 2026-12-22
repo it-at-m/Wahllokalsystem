@@ -11,6 +11,8 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.access.AccessDeniedException;
@@ -38,9 +40,12 @@ class KonfigurierterWahltagServiceSecurityTest {
       Assertions.assertThatNoException().isThrownBy(() -> unitUnderTest.getKonfigurierterWahltag());
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_noAuthoritiesPresent() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.getKonfigurierterWahltag())
           .isInstanceOf(AccessDeniedException.class);
@@ -59,9 +64,12 @@ class KonfigurierterWahltagServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.setKonfigurierterWahltag(konfigurierterWahltag));
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_noAuthoritiesPresent() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val konfigurierterWahltag =
           new KonfigurierterWahltagModel(LocalDate.now(), "wahltagID", false, "0");
       Assertions.assertThatException()
@@ -80,9 +88,12 @@ class KonfigurierterWahltagServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.deleteKonfigurierterWahltag("wahltagID"));
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_noAuthoritiesPresent() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.deleteKonfigurierterWahltag("wahltagID"))
@@ -99,9 +110,12 @@ class KonfigurierterWahltagServiceSecurityTest {
       Assertions.assertThatNoException().isThrownBy(() -> unitUnderTest.getKonfigurierteWahltage());
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_noAuthoritiesPresent() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.getKonfigurierteWahltage())
           .isInstanceOf(AccessDeniedException.class);

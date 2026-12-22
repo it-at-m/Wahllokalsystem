@@ -8,9 +8,7 @@ public class SecurityTestUtils {
 
   public static Stream<Named<Runnable>> securitySetupsWithoutRequiredAuthority() {
     return Stream.of(
-        Named.of("SecurityUtils.runWith()", SecurityUtils::runWith),
-        Named.of(
-            "SecurityUtils.runWith(\"SOME_AUTHORITY\")",
-            () -> SecurityUtils.runWith("SOME_AUTHORITY")));
+        Named.of("no Authority", SecurityUtils::runWith),
+        Named.of("wrong Authority", () -> SecurityUtils.runWith("SOME_AUTHORITY")));
   }
 }

@@ -46,9 +46,11 @@ public class KonfigurationServiceSecurityTest {
   @Nested
   class GetKonfiguration {
 
-    @Test
-    void should_notThrowException_when_callingAuthorized() {
-      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_notThrowException_when_callingAuthorized(final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatNoException()
           .isThrownBy(
@@ -101,10 +103,11 @@ public class KonfigurationServiceSecurityTest {
   @Nested
   class GetAllKonfigurations {
 
-    @Test
-    void should_notThrowException_when_callingAuthorized() {
-
-      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.infomanagementservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_notThrowException_when_callingAuthorized(final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatNoException()
           .isThrownBy(() -> konfigurationService.getAllKonfigurations());

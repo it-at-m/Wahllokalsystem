@@ -53,14 +53,16 @@ public class WahllokalZustandServiceSecurityTest {
   @Nested
   class PostLastSeen {
 
-    @Test
-    void should_grantAccessAndThrowNoException_when_authoritiesAreValid() {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.monitoringservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_notThrowException_when_callingAuthorized(final Runnable securitySetup) {
+      securitySetup.run();
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
       Mockito.when(teamIDPermissionEvaluator.tokenUserteamIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val wahlbezirkID = "wahlbezirkID01";
       val teamID = "B";
 
@@ -139,14 +141,16 @@ public class WahllokalZustandServiceSecurityTest {
   @Nested
   class PostLetzteAbmeldung {
 
-    @Test
-    void should_grantAccessAndThrowNoException_when_authoritiesAreValid() throws Exception {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.monitoringservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_notThrowException_when_callingAuthorized(final Runnable securitySetup) {
+      securitySetup.run();
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
       Mockito.when(teamIDPermissionEvaluator.tokenUserteamIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val wahlbezirkID = "wahlbezirkID01";
       val teamID = "B";
 

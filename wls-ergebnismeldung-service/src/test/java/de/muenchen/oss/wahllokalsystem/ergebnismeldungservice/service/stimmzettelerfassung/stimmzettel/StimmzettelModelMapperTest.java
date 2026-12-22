@@ -47,42 +47,38 @@ class StimmzettelModelMapperTest {
       private StimmzettelOfTeamModel createExpectedStimmzettel(final Stimmzettel stimmzettel) {
         val expectedWahlvorstandBeschlussvorschlag =
             stimmzettel.getWahlvorstandBeschlussvorschlag().stream()
-                .map(
-                    givenWahlvorstandBeschlussvorschlag ->
-                        new WahlvorstandBeschlussgrundModel(
-                            givenWahlvorstandBeschlussvorschlag.getText()))
+                .map(givenWahlvorstandBeschlussvorschlag ->
+                    new WahlvorstandBeschlussgrundModel(
+                        givenWahlvorstandBeschlussvorschlag.getText()))
                 .toList();
         val expectedSystemBeschlussvorschlag =
             stimmzettel.getSystemBeschlussvorschlag().stream()
-                .map(
-                    givenSystemBeschlussvorschlag ->
-                        new SystemBeschlussgrundModel(
-                            SystemBeschlussgrundEnumModel.valueOf(
-                                givenSystemBeschlussvorschlag.getReason().name())))
+                .map(givenSystemBeschlussvorschlag ->
+                    new SystemBeschlussgrundModel(
+                        SystemBeschlussgrundEnumModel.valueOf(
+                            givenSystemBeschlussvorschlag.getReason().name())))
                 .toList();
         val expectedWahlvorschlaege =
             stimmzettel.getWahlvorschlaege().stream()
-                .map(
-                    givenWahlvorschlag -> {
-                      val expectedKandidaten =
-                          givenWahlvorschlag.getKandidaten().stream()
-                              .map(
-                                  givenKandidaten ->
-                                      new KandidatModel(
-                                          new KandidatIdModel(
-                                              givenKandidaten.getKandidatID().getKandidatID(),
-                                              givenKandidaten.getKandidatID().getNennungsNummer()),
-                                          givenKandidaten.isDiscarded(),
-                                          givenKandidaten.getVotesByVoter(),
-                                          givenKandidaten.getInvalidVotes(),
-                                          givenKandidaten.getVotesByWahlvorschlag()))
-                              .toList();
+                .map(givenWahlvorschlag -> {
+                  val expectedKandidaten =
+                      givenWahlvorschlag.getKandidaten().stream()
+                          .map(givenKandidaten ->
+                              new KandidatModel(
+                                  new KandidatIdModel(
+                                      givenKandidaten.getKandidatID().getKandidatID(),
+                                      givenKandidaten.getKandidatID().getNennungsNummer()),
+                                  givenKandidaten.isDiscarded(),
+                                  givenKandidaten.getVotesByVoter(),
+                                  givenKandidaten.getInvalidVotes(),
+                                  givenKandidaten.getVotesByWahlvorschlag()))
+                          .toList();
 
-                      return new WahlvorschlagModel(
-                          givenWahlvorschlag.getWahlvorschlagID(),
-                          givenWahlvorschlag.isSelected(),
-                          expectedKandidaten);
-                    })
+                  return new WahlvorschlagModel(
+                      givenWahlvorschlag.getWahlvorschlagID(),
+                      givenWahlvorschlag.isSelected(),
+                      expectedKandidaten);
+                })
                 .toList();
         return new StimmzettelOfTeamModel(
             stimmzettel.getId().getStimmzettelkennung(),
@@ -189,26 +185,23 @@ class StimmzettelModelMapperTest {
 
         val expectedWahlvorstandBeschlussvorschlag =
             stimmzettel.wahlvorstandBeschlussvorschlag().stream()
-                .map(
-                    givenBeschlussvorschlag ->
-                        createExpectedWahlvorstandBeschlussgrund(
-                            givenBeschlussvorschlag, expectedResult))
+                .map(givenBeschlussvorschlag ->
+                    createExpectedWahlvorstandBeschlussgrund(
+                        givenBeschlussvorschlag, expectedResult))
                 .toList();
 
         val expectedSystemBeschlussvorschlag =
             stimmzettel.systemBeschlussvorschlag().stream()
-                .map(
-                    givenSystemBeschlussvorschlag ->
-                        createExpectedSystemBeschlussgrund(
-                            givenSystemBeschlussvorschlag, expectedResult))
+                .map(givenSystemBeschlussvorschlag ->
+                    createExpectedSystemBeschlussgrund(
+                        givenSystemBeschlussvorschlag, expectedResult))
                 .toList();
         val expectedBeschlussfassung =
             createExpectedBeschlussfassung(stimmzettel.beschlussfassung());
         val expectedWahlvorschlaege =
             stimmzettel.wahlvorschlaege().stream()
-                .map(
-                    givenWahlvorschlaag ->
-                        createExpectedWahlvorschlag(givenWahlvorschlaag, expectedResult))
+                .map(givenWahlvorschlaag ->
+                    createExpectedWahlvorschlag(givenWahlvorschlaag, expectedResult))
                 .toList();
 
         expectedResult.setId(

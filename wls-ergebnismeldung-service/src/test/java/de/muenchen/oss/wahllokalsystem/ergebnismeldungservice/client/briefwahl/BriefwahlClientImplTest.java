@@ -70,10 +70,9 @@ class BriefwahlClientImplTest {
           .getBeanstandeteWahlbriefe(eq(wahlbezirkID), eq(waehlerverzeichnissNummer));
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.getAnzahlZurueckgewiesenerWahlbriefe(
-                      wahlbezirkID, wahlID, waehlerverzeichnissNummer))
+          .isThrownBy(() ->
+              unitUnderTest.getAnzahlZurueckgewiesenerWahlbriefe(
+                  wahlbezirkID, wahlID, waehlerverzeichnissNummer))
           .isSameAs(mockedApiWlsException);
     }
 
@@ -95,10 +94,9 @@ class BriefwahlClientImplTest {
           .thenReturn(mockedWlsException);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.getAnzahlZurueckgewiesenerWahlbriefe(
-                      wahlbezirkID, wahlID, waehlerverzeichnissNummer))
+          .isThrownBy(() ->
+              unitUnderTest.getAnzahlZurueckgewiesenerWahlbriefe(
+                  wahlbezirkID, wahlID, waehlerverzeichnissNummer))
           .isSameAs(mockedWlsException);
     }
 

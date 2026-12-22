@@ -4,8 +4,8 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.exception.Exceptio
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.FachlicheWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -16,8 +16,8 @@ public class ErgebnisseValidator {
       final ErgebnisseReferenceModel ergebnisseReferenceModel,
       final FachlicheWlsException exceptionOnInvalid)
       throws FachlicheWlsException {
-    if (StringUtils.isBlank(ergebnisseReferenceModel.wahlbezirkID())
-        || StringUtils.isBlank(ergebnisseReferenceModel.wahlID())
+    if (!StringUtils.hasText(ergebnisseReferenceModel.wahlbezirkID())
+        || !StringUtils.hasText(ergebnisseReferenceModel.wahlID())
         || ergebnisseReferenceModel.stapelart() == null) {
       throw exceptionOnInvalid;
     }
@@ -26,7 +26,7 @@ public class ErgebnisseValidator {
   public void validIDOrThrow(
       final String wahlID, String wahlbezirkID, final FachlicheWlsException exceptionOnInvalid)
       throws FachlicheWlsException {
-    if (StringUtils.isBlank(wahlbezirkID) || StringUtils.isBlank(wahlID)) {
+    if (!StringUtils.hasText(wahlbezirkID) || !StringUtils.hasText(wahlID)) {
       throw exceptionOnInvalid;
     }
   }

@@ -83,10 +83,9 @@ class ErgebnismeldungErgebnisseServiceTest {
       Mockito.when(firstErgebnisseMapper.canHandleWahlart(WahlartModel.MBW)).thenReturn(false);
       Mockito.when(secondErgebnisseMapper.canHandleWahlart(WahlartModel.MBW)).thenReturn(false);
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  unitUnderTest.getErgebnisse(
-                      WAHL_ID, WAHLBEZIRK_ID, WahlartModel.MBW, MeldungsartModel.V1))
+      Assertions.assertThatThrownBy(() ->
+              unitUnderTest.getErgebnisse(
+                  WAHL_ID, WAHLBEZIRK_ID, WahlartModel.MBW, MeldungsartModel.V1))
           .isInstanceOf(IllegalArgumentException.class)
           .hasMessage("No mapper found for wahlart MBW");
 

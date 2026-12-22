@@ -14,14 +14,13 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.common.Stap
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.rest.begruendung.BegruendungDTO;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.rest.common.BezirkUndWahlIDStapelartDTO;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.rest.common.StapelartDTO;
-import java.net.URI;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 @SpringBootTest(
     classes = {MicroServiceApplication.class},
@@ -41,7 +40,7 @@ class UnicodeConfigurationTest {
   /** Composed string: String "Ä-é" represented with unicode letters "Ä-é". */
   private static final String TEXT_ATTRIBUTE_COMPOSED = "\u00c4-\u00e9";
 
-  @Autowired private TestRestTemplate testRestTemplate;
+  @Autowired private RestTestClient restTestClient;
 
   @Autowired private BegruendungRepository begruendungRepository;
 
@@ -55,11 +54,13 @@ class UnicodeConfigurationTest {
         .isEqualTo(begruendungDTO.grund().length());
 
     // store Begruendung
-    testRestTemplate.postForEntity(
-        URI.create(
-            ENTITY_ENDPOINT_URL + id.wahlbezirkID() + "/" + id.wahlID() + "/" + id.stapelart()),
-        begruendungDTO,
-        Void.class);
+    restTestClient
+        .post()
+        .uri(ENTITY_ENDPOINT_URL + id.wahlbezirkID() + "/" + id.wahlID() + "/" + id.stapelart())
+        .body(begruendungDTO)
+        .exchange()
+        .expectStatus()
+        .is2xxSuccessful();
 
     // Check if persisted entity contains a composed string via JPA repository.
     val begruendung =

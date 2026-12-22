@@ -3,8 +3,8 @@ package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.stimmzett
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.FachlicheWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -14,8 +14,8 @@ public class StimmzettelerfassungValidator {
       final BezirkUndWahlID bezirkUndWahlId, final FachlicheWlsException exceptionOnInvalid)
       throws FachlicheWlsException {
     if (bezirkUndWahlId == null
-        || StringUtils.isBlank(bezirkUndWahlId.getWahlID())
-        || StringUtils.isBlank(bezirkUndWahlId.getWahlbezirkID())) {
+        || !StringUtils.hasText(bezirkUndWahlId.getWahlID())
+        || !StringUtils.hasText(bezirkUndWahlId.getWahlbezirkID())) {
       throw exceptionOnInvalid;
     }
   }

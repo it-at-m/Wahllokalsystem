@@ -29,14 +29,12 @@ public class AuthenticationService {
             .findFirst();
     val wahlbezirkOfUser =
         authDetailRetriver
-            .flatMap(
-                retriever ->
-                    retriever.getDetail(WAHLBEZIRK_ART_USER_DETAIL_KEY, currentAuthentication))
+            .flatMap(retriever ->
+                retriever.getDetail(WAHLBEZIRK_ART_USER_DETAIL_KEY, currentAuthentication))
             .map(WahlbezirkArtModel::valueOf);
 
-    return wahlbezirkOfUser.orElseThrow(
-        () ->
-            exceptionFactory.createFachlicheWlsException(
-                ExceptionConstants.WAHLBEZIRKART_NOT_LOADABLE));
+    return wahlbezirkOfUser.orElseThrow(() ->
+        exceptionFactory.createFachlicheWlsException(
+            ExceptionConstants.WAHLBEZIRKART_NOT_LOADABLE));
   }
 }

@@ -42,10 +42,8 @@ class StimmabgabevermerkeValidatorTest {
     void should_throwGivenException_when_parameterIsNull() {
       val givenWlsException = FachlicheWlsException.withCode("").buildWithMessage("");
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  underTest.validBezirkIDUndWaehlerverzeichnisnummerOrThrow(
-                      null, givenWlsException))
+      Assertions.assertThatThrownBy(() ->
+              underTest.validBezirkIDUndWaehlerverzeichnisnummerOrThrow(null, givenWlsException))
           .isSameAs(givenWlsException);
     }
 
@@ -54,9 +52,8 @@ class StimmabgabevermerkeValidatorTest {
       val id = new BezirkUndWahlIDUndWaehlerverzeichnisnummer("wahlbezirkID", "wahlID", null);
       val givenWlsException = FachlicheWlsException.withCode("").buildWithMessage("");
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  underTest.validBezirkIDUndWaehlerverzeichnisnummerOrThrow(id, givenWlsException))
+      Assertions.assertThatThrownBy(() ->
+              underTest.validBezirkIDUndWaehlerverzeichnisnummerOrThrow(id, givenWlsException))
           .isSameAs(givenWlsException);
     }
 
@@ -69,9 +66,8 @@ class StimmabgabevermerkeValidatorTest {
           new BezirkUndWahlIDUndWaehlerverzeichnisnummer(
               arguments.get(0, String.class), "wahlID", 1L);
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  underTest.validBezirkIDUndWaehlerverzeichnisnummerOrThrow(id, givenWlsException))
+      Assertions.assertThatThrownBy(() ->
+              underTest.validBezirkIDUndWaehlerverzeichnisnummerOrThrow(id, givenWlsException))
           .isSameAs(givenWlsException);
     }
 
@@ -84,9 +80,8 @@ class StimmabgabevermerkeValidatorTest {
           new BezirkUndWahlIDUndWaehlerverzeichnisnummer(
               "wahlbezirkID", arguments.get(0, String.class), 1L);
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  underTest.validBezirkIDUndWaehlerverzeichnisnummerOrThrow(id, givenWlsException))
+      Assertions.assertThatThrownBy(() ->
+              underTest.validBezirkIDUndWaehlerverzeichnisnummerOrThrow(id, givenWlsException))
           .isSameAs(givenWlsException);
     }
 

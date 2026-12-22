@@ -77,7 +77,7 @@ class SchnellmeldungSendungsuhrzeitSenderTest {
       Mockito.verifyNoInteractions(statusClient);
     }
 
-    @ParameterizedTest()
+    @ParameterizedTest
     @EnumSource(ValidierungsstatusModel.class)
     void
         should_notCallStatusClientPostSchnellmeldungSendungsuhrzeit_when_oldAndNewValidierungsstatusAreEqual(
@@ -104,17 +104,13 @@ class SchnellmeldungSendungsuhrzeitSenderTest {
 
     public static Stream<Arguments> pairsOfUnequalValidierungsstatus() {
       return Stream.of(ValidierungsstatusModel.values())
-          .map(
-              validierungsstatusOneOfPair ->
-                  Stream.of(ValidierungsstatusModel.values())
-                      .filter(
-                          validierungsstatusTwoOfPair ->
-                              validierungsstatusOneOfPair != validierungsstatusTwoOfPair)
-                      .map(
-                          validierungsstatusTwoOfPair ->
-                              Arguments.of(
-                                  validierungsstatusOneOfPair, validierungsstatusTwoOfPair))
-                      .toList())
+          .map(validierungsstatusOneOfPair ->
+              Stream.of(ValidierungsstatusModel.values())
+                  .filter(validierungsstatusTwoOfPair ->
+                      validierungsstatusOneOfPair != validierungsstatusTwoOfPair)
+                  .map(validierungsstatusTwoOfPair ->
+                      Arguments.of(validierungsstatusOneOfPair, validierungsstatusTwoOfPair))
+                  .toList())
           .flatMap(Collection::stream);
     }
 

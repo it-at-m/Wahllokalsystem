@@ -2,17 +2,17 @@ service:
   config:
     clients:
       eai:
-        basePath: http://localhost:${wiremock.server.port}/
+        basePath: http://localhost:${wiremock.server.port:0}/
       monitoring:
-        basePath: http://localhost:${wiremock.server.port}/
+        basePath: http://localhost:${wiremock.server.port:0}/
       infomanagement:
-        basePath: http://localhost:${wiremock.server.port}/
+        basePath: http://localhost:${wiremock.server.port:0}/
       basisdaten:
-        basePath: http://localhost:${wiremock.server.port}/
+        basePath: http://localhost:${wiremock.server.port:0}/
       briefwahl:
-        basePath: http://localhost:${wiremock.server.port}/
+        basePath: http://localhost:${wiremock.server.port:0}/
       wahlvorbereitung:
-        basePath: http://localhost:${wiremock.server.port}/
+        basePath: http://localhost:${wiremock.server.port:0}/
 
 spring:
   datasource.url: jdbc:h2:mem:${random.uuid}

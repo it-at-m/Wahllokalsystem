@@ -8,11 +8,14 @@ import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
-@DataJpaTest
-@ActiveProfiles(profiles = TestConstants.SPRING_TEST_PROFILE)
+@SpringBootTest
+@Transactional
+@ActiveProfiles(
+    profiles = {TestConstants.SPRING_TEST_PROFILE, TestConstants.SPRING_NO_SECURITY_PROFILE})
 public class ErgebnisseRepositoryTest {
 
   @Autowired private ErgebnisseRepository ergebnisseRepository;

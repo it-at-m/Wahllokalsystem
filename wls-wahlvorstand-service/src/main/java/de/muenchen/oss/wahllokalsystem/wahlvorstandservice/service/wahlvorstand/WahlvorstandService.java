@@ -13,12 +13,12 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
-import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 @Slf4j
 @Service
@@ -98,17 +98,16 @@ public class WahlvorstandService {
             .build();
 
     Arrays.stream(FunktionModel.values())
-        .forEach(
-            funktion -> {
-              WahlvorstandsmitgliedModel mitglied =
-                  WahlvorstandsmitgliedModel.builder()
-                      .identifikator(FALLBACK_STRING + funktion + wahlbezirkID)
-                      .funktion(funktion)
-                      .familienname("______________")
-                      .vorname("______________")
-                      .build();
-              fallbackWahlvorstand.wahlvorstandsmitglieder().add(mitglied);
-            });
+        .forEach(funktion -> {
+          WahlvorstandsmitgliedModel mitglied =
+              WahlvorstandsmitgliedModel.builder()
+                  .identifikator(FALLBACK_STRING + funktion + wahlbezirkID)
+                  .funktion(funktion)
+                  .familienname("______________")
+                  .vorname("______________")
+                  .build();
+          fallbackWahlvorstand.wahlvorstandsmitglieder().add(mitglied);
+        });
 
     val konfigurierterWahltagModel = konfigurierterWahltagClient.getKonfigurierterWahltag();
     return Optional.of(persistWahlvorstand(fallbackWahlvorstand, konfigurierterWahltagModel));
@@ -147,9 +146,8 @@ public class WahlvorstandService {
       WahlvorstandModel wahlvorstand, Wahlvorstand wahlvorstandDB) throws IllegalStateException {
     val collect =
         wahlvorstand.wahlvorstandsmitglieder().stream()
-            .map(
-                mitglied ->
-                    populateWahlvorstandsmitgliedFunktionsnameOffline(mitglied, wahlvorstandDB))
+            .map(mitglied ->
+                populateWahlvorstandsmitgliedFunktionsnameOffline(mitglied, wahlvorstandDB))
             .toList();
     wahlvorstand.wahlvorstandsmitglieder().clear();
     wahlvorstand.wahlvorstandsmitglieder().addAll(collect);
@@ -162,24 +160,21 @@ public class WahlvorstandService {
     val functionOfMitglied = wahlvorstandModelMapper.toEntity(mitglied.funktion());
     val mitgliedDB =
         wahlvorstandDB.getWahlvorstandsmitglieder().stream()
-            .filter(
-                wahlvorstandsmitglied ->
-                    wahlvorstandsmitglied.getFunktion().equals(functionOfMitglied))
+            .filter(wahlvorstandsmitglied ->
+                wahlvorstandsmitglied.getFunktion().equals(functionOfMitglied))
             .findFirst();
     return mitgliedDB
-        .map(
-            m ->
-                new WahlvorstandsmitgliedModel(
-                    mitglied.identifikator(),
-                    mitglied.familienname(),
-                    mitglied.vorname(),
-                    mitglied.funktion(),
-                    m.getFunktionsname(),
-                    mitglied.anwesend()))
-        .orElseThrow(
-            () ->
-                new IllegalStateException(
-                    "Bisher unbekannte Funktion in Wahlvorstand gefunden. Muss neu gemappt werden."));
+        .map(m ->
+            new WahlvorstandsmitgliedModel(
+                mitglied.identifikator(),
+                mitglied.familienname(),
+                mitglied.vorname(),
+                mitglied.funktion(),
+                m.getFunktionsname(),
+                mitglied.anwesend()))
+        .orElseThrow(() ->
+            new IllegalStateException(
+                "Bisher unbekannte Funktion in Wahlvorstand gefunden. Muss neu gemappt werden."));
   }
 
   private WahlvorstandModel populateFunktionsnameOnline(
@@ -194,10 +189,9 @@ public class WahlvorstandService {
 
     val collect =
         wahlvorstand.wahlvorstandsmitglieder().stream()
-            .map(
-                mitglied ->
-                    populateWahlvorstandsmitgliedFunktionsnameOnline(
-                        mitglied, zuerstAuszuzaehlendeWahlArt, wahlbezirkArt))
+            .map(mitglied ->
+                populateWahlvorstandsmitgliedFunktionsnameOnline(
+                    mitglied, zuerstAuszuzaehlendeWahlArt, wahlbezirkArt))
             .toList();
     wahlvorstand.wahlvorstandsmitglieder().clear();
     wahlvorstand.wahlvorstandsmitglieder().addAll(collect);
@@ -247,12 +241,11 @@ public class WahlvorstandService {
           authDetailRetriever.get().getDetail("wahlbezirksArt", currentAuthentication);
       return wahlbezirkOfUser
           .map(WahlbezirkArtModel::valueOf)
-          .orElseGet(
-              () -> {
-                log.error(
-                    "#getKonfiguration Error: Wahlbezirkart konnte nicht erkannt werden. UWB wurde als Standardwert angenommen");
-                return WAHLBEZIRK_ART_FALLBACK;
-              });
+          .orElseGet(() -> {
+            log.error(
+                "#getKonfiguration Error: Wahlbezirkart konnte nicht erkannt werden. UWB wurde als Standardwert angenommen");
+            return WAHLBEZIRK_ART_FALLBACK;
+          });
     } else {
       log.error(
           "kein handler für authentication class {} vorhanden. Verwende Wahlbezirksart-Fallback {}",

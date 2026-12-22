@@ -13,6 +13,7 @@ spring:
         - dummy.clients
         - dummy.nobezirkid.check
     include: funktionsnamen
+  datasource.url: jdbc:h2:mem:${random.uuid}
   flyway:
     locations:
       - classpath:db/migrations/{vendor}
@@ -28,6 +29,12 @@ spring:
       resourceserver:
         jwt:
           jwk-set-uri: http://host.docker.internal:8100/oauth2/jwks
+  web:
+    error:
+      include-exception: false
+      include-stacktrace: never
+      whitelabel:
+        enabled: false
 
 security:
   # possible values: none, all, changing (With changing, only changing requests such as POST, PUT, DELETE are logged)
@@ -36,17 +43,17 @@ security:
     resource.user-info-uri: http://host.docker.internal:8100/user
 
 service:
+  swagger.title: Wahlvorstandservice
   info:
     oid: WLS-WAHLVORSTAND
+  config:
+    # Use true when the trusted proxy sends Forwarded instead of X-Forwarded-* headers.
+    # The proxy must remove untrusted forwarded headers from incoming requests.
+    forwarded.use-standard-header: false
 
 server:
   shutdown: "graceful"
   port: 8080
-  error:
-    include-exception: false
-    include-stacktrace: never
-    whitelabel:
-      enabled: false
   max-http-request-header-size: 32KB
 
 # Config for spring actuator endpoints
@@ -61,9 +68,12 @@ management:
     access:
       default: none
   endpoint:
-    health.enabled: true
-    info.enabled: true
-    prometheus.enabled: true
+    health:
+      access: unrestricted
+    info:
+      access: unrestricted
+    prometheus:
+      access: unrestricted
   health:
     db:
       enabled: false

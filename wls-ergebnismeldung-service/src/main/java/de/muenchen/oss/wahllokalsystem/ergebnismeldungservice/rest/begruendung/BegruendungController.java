@@ -48,7 +48,7 @@ public class BegruendungController {
         @ApiResponse(
             responseCode = "204",
             description = "Es existieren keine Begruendungen zu den entsprechenden Kriterien",
-            content = {@Content})
+            content = {@Content()})
       })
   @GetMapping("{wahlbezirkID}/{wahlID}/{stapelart}")
   public ResponseEntity<BegruendungDTO> getBegruendung(

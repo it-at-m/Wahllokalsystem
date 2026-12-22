@@ -42,7 +42,7 @@ public class WahlscheineController extends AbstractController {
         @ApiResponse(
             responseCode = "204",
             description = "Es existieren keine Stimmabgabevermerke zu den entsprechenden Kriterien",
-            content = {@Content})
+            content = {@Content()})
       })
   @GetMapping("{wahlID}/{wahlbezirkID}")
   public ResponseEntity<WahlscheineDTO> getWahlscheine(

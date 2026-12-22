@@ -44,7 +44,7 @@ public class StimmabgabevermerkeController extends AbstractController {
             responseCode = "204",
             description =
                 "Es existieren keine Stimmabgabevermerke entsprechend der Such-Kriterien.",
-            content = {@Content})
+            content = {@Content()})
       })
   @GetMapping(
       "/businessActions/stimmabgabevermerke/{wahlbezirkID}/{wahlID}/{waehlerverzeichnisNummer}")

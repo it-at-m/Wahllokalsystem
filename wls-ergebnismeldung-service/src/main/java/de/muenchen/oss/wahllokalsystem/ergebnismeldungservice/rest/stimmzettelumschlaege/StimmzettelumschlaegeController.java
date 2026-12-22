@@ -42,7 +42,7 @@ public class StimmzettelumschlaegeController extends AbstractController {
             responseCode = "204",
             description =
                 "Es existiert keine Anzahl an Stimmzettelumschlaegen zu den entsprechenden Kriterien",
-            content = {@Content})
+            content = {@Content()})
       })
   @GetMapping("{wahlID}/{wahlbezirkID}")
   public ResponseEntity<StimmzettelumschlaegeDTO> getStimmzettelumschlaege(

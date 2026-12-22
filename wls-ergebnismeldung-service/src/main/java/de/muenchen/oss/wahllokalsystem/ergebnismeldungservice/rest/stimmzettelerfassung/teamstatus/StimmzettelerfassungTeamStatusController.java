@@ -61,7 +61,7 @@ public class StimmzettelerfassungTeamStatusController extends AbstractController
         @ApiResponse(
             responseCode = "204",
             description = "Es wurden kein Status gepflegt",
-            content = {@Content})
+            content = {@Content()})
       })
   @GetMapping("/wahl/{wahlID}/wahlbezirk/{wahlbezirkID}/team/{teamID}/status")
   public ResponseEntity<StimmzettelerfassungTeamStatusDTO> getStimmzettelerfassungTeamStatus(
@@ -85,7 +85,7 @@ public class StimmzettelerfassungTeamStatusController extends AbstractController
         @ApiResponse(
             responseCode = "204",
             description = "Es wurde kein Team-Status gefunden",
-            content = {@Content})
+            content = {@Content()})
       })
   @GetMapping("/wahl/{wahlID}/wahlbezirk/{wahlbezirkID}/teamstatus")
   public ResponseEntity<List<StimmzettelerfassungTeamStatusEntryDTO>>

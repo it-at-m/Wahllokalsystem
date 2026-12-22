@@ -51,7 +51,7 @@ public class StimmzettelerfassungController extends AbstractController {
         @ApiResponse(
             responseCode = "204",
             description = "Es wurden kein Status gepflegt",
-            content = {@Content})
+            content = {@Content()})
       })
   @GetMapping("wahl/{wahlID}/wahlbezirk/{wahlbezirkID}")
   public ResponseEntity<StimmzettelerfassungStatusDTO> getStimmzettelerfassungStatus(

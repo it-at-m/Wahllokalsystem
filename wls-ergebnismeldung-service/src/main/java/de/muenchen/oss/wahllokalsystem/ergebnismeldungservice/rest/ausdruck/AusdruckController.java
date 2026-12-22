@@ -51,7 +51,7 @@ public class AusdruckController {
         @ApiResponse(
             responseCode = "204",
             description = "Es existiert kein Ausdruck zu den entsprechenden Kriterien",
-            content = {@Content})
+            content = {@Content()})
       })
   @GetMapping("{wahlID}/{wahlbezirkID}/{dokumentart}/html")
   public ResponseEntity<AusdruckReadDTO> getAusdruck(
@@ -87,7 +87,7 @@ public class AusdruckController {
         @ApiResponse(
             responseCode = "204",
             description = "Es existiert kein Ausdruck zu den entsprechenden Kriterien",
-            content = {@Content})
+            content = {@Content()})
       })
   @GetMapping("{wahlID}/{wahlbezirkID}")
   public ResponseEntity<List<AusdruckReadDTO>> getAllAusdrucke(

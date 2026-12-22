@@ -6,6 +6,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.matching.UrlPattern;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.MicroServiceApplication;
@@ -17,7 +18,6 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
@@ -30,6 +30,7 @@ import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -37,7 +38,8 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 @SpringBootTest(classes = MicroServiceApplication.class)
 @AutoConfigureMockMvc
-@AutoConfigureWireMock
+@AutoConfigureWireMock(port = 0)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @ActiveProfiles(profiles = {SPRING_TEST_PROFILE})
 public class WahlscheineControllerIntegrationTest {
 
@@ -49,11 +51,12 @@ public class WahlscheineControllerIntegrationTest {
 
   @Autowired ObjectMapper objectMapper;
 
+  @Autowired WireMockServer wireMockServer;
+
   @Autowired MockMvc mockMvc;
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_WAHLSCHEINE);
     wahlscheineRepository.deleteAll();
   }
 
@@ -66,7 +69,6 @@ public class WahlscheineControllerIntegrationTest {
       val wahlbezirkID = "wahlbezirkID";
       val stimmabgabevermerke = 33;
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAHLSCHEINE);
       val entityToFind =
           new Wahlscheine(new BezirkUndWahlID(wahlID, wahlbezirkID), stimmabgabevermerke);
       wahlscheineRepository.save(entityToFind);
@@ -139,9 +141,7 @@ public class WahlscheineControllerIntegrationTest {
               "/businessActions/wahlscheine/" + wahlID + "/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_WAHLSCHEINE),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_WAHLSCHEINE))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -157,7 +157,7 @@ public class WahlscheineControllerIntegrationTest {
       val requestBody =
           new WahlscheineDTO(new BezirkUndWahlID(wahlID, wahlbezirkID), stimmabgabevermerke);
 
-      WireMock.stubFor(
+      wireMockServer.stubFor(
           WireMock.post(UrlPattern.ANY)
               .willReturn(WireMock.aResponse().withStatus(HttpStatus.OK.value())));
 
@@ -167,7 +167,6 @@ public class WahlscheineControllerIntegrationTest {
           .andReturn()
           .getResponse();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_WAHLSCHEINE);
       val entityFromRepo = wahlscheineRepository.findById(requestBody.bezirkUndWahlID()).get();
       val expectedEntity =
           wahlscheineModelMapper.toEntity(wahlscheineDTOMapper.toModel(requestBody));
@@ -182,12 +181,11 @@ public class WahlscheineControllerIntegrationTest {
       val requestBody =
           new WahlscheineDTO(new BezirkUndWahlID(wahlID, wahlbezirkID), stimmabgabevermerke);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAHLSCHEINE);
       val entityToReplace = new Wahlscheine(requestBody.bezirkUndWahlID(), 77L);
       Assertions.assertThat(entityToReplace).usingRecursiveComparison().isNotEqualTo(requestBody);
       wahlscheineRepository.save(entityToReplace);
 
-      WireMock.stubFor(
+      wireMockServer.stubFor(
           WireMock.post(UrlPattern.ANY)
               .willReturn(WireMock.aResponse().withStatus(HttpStatus.OK.value())));
 
@@ -197,7 +195,6 @@ public class WahlscheineControllerIntegrationTest {
           .andReturn()
           .getResponse();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_WAHLSCHEINE);
       val entityFromRepo = wahlscheineRepository.findById(requestBody.bezirkUndWahlID()).get();
       val expectedEntity =
           wahlscheineModelMapper.toEntity(wahlscheineDTOMapper.toModel(requestBody));
@@ -254,9 +251,7 @@ public class WahlscheineControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_SET_WAHLSCHEINE),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_WAHLSCHEINE))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(
                       jwt ->
                           jwt.claim("wahlbezirkID", claimWahlbezirkID)

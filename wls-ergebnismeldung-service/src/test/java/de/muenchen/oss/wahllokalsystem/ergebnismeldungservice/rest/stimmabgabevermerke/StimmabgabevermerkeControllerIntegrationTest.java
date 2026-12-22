@@ -17,7 +17,6 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmabgabe
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.stimmabgabevermerke.StimmabgabevermerkeModelMapper;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Testdaten;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.List;
 import java.util.UUID;
 import lombok.val;
@@ -52,7 +51,6 @@ public class StimmabgabevermerkeControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_STIMMABGABEVERMERKE);
     stimmabgabevermerkeRepository.deleteAll();
   }
 
@@ -67,7 +65,6 @@ public class StimmabgabevermerkeControllerIntegrationTest {
 
       val entityToFind = createWahldaten(wahlbezirkID, wahlID, waehlerverzeichnisNummer);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_STIMMABGABEVERMERKE);
       stimmabgabevermerkeRepository.save(entityToFind);
 
       val response =
@@ -128,9 +125,7 @@ public class StimmabgabevermerkeControllerIntegrationTest {
                   + waehlerverzeichnisNummer)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_STIMMABGABEVERMERKE),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_STIMMABGABEVERMERKE))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -159,7 +154,6 @@ public class StimmabgabevermerkeControllerIntegrationTest {
                   waehlerverzeichnisNummer, wahlID, wahlbezirkID, wahlbezirkID, requestBody))
           .andExpect(status().isOk());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_STIMMABGABEVERMERKE);
       val persistedEntity = stimmabgabevermerkeRepository.findById(id).get();
 
       Assertions.assertThat(persistedEntity)
@@ -180,7 +174,6 @@ public class StimmabgabevermerkeControllerIntegrationTest {
           Testdaten.Stimmabgabevermerke.createEntity(
               wahlbezirkID, wahlID, waehlerverzeichnisNummer);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_STIMMABGABEVERMERKE);
       stimmabgabevermerkeRepository.save(entityToReplace);
 
       val id =
@@ -198,7 +191,6 @@ public class StimmabgabevermerkeControllerIntegrationTest {
                   waehlerverzeichnisNummer, wahlID, wahlbezirkID, wahlbezirkID, requestBody))
           .andExpect(status().isOk());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_STIMMABGABEVERMERKE);
       val persistedEntity = stimmabgabevermerkeRepository.findById(id).get();
 
       Assertions.assertThat(persistedEntity)
@@ -217,7 +209,6 @@ public class StimmabgabevermerkeControllerIntegrationTest {
           .perform(createPostRequest(0L, "wahlID", " ", "wahlbezirkID", null))
           .andExpect(status().isBadRequest());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_STIMMABGABEVERMERKE);
       Assertions.assertThat(stimmabgabevermerkeRepository.count()).isEqualTo(0);
     }
 
@@ -260,10 +251,7 @@ public class StimmabgabevermerkeControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_SET_STIMMABGABEVERMERKE),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_STIMMABGABEVERMERKE),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_STIMMABGABEVERMERKE))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
           .contentType(MediaType.APPLICATION_JSON)
           .content(objectMapper.writeValueAsString(requestBody));

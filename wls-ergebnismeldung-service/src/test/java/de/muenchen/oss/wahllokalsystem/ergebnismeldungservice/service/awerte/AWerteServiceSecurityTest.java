@@ -2,6 +2,7 @@ package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.awerte;
 
 import ch.qos.logback.classic.Level;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.TestConstants;
@@ -24,12 +25,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest(classes = MicroServiceApplication.class)
 @ActiveProfiles(TestConstants.SPRING_TEST_PROFILE)
-@AutoConfigureWireMock
+@AutoConfigureWireMock(port = 0)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class AWerteServiceSecurityTest {
 
   @Autowired AWerteService aWerteService;
@@ -37,6 +40,8 @@ class AWerteServiceSecurityTest {
   @Autowired AWerteRepository aWerteRepository;
 
   @Autowired ObjectMapper objectMapper;
+
+  @Autowired WireMockServer wireMockServer;
 
   @MockitoBean BezirkIDPermissionEvaluator bezirkIDPermissionEvaluator;
 
@@ -47,7 +52,6 @@ class AWerteServiceSecurityTest {
 
     @AfterEach
     void teardown() {
-      SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_AWERTE);
       aWerteRepository.deleteAll();
     }
 
@@ -57,12 +61,12 @@ class AWerteServiceSecurityTest {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_USER_GET_AWERTE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val eaiWahlberechtigte = createListOfWahlberechtigteDTO();
 
-      WireMock.stubFor(
+      wireMockServer.stubFor(
           WireMock.get("/wahldaten/wahlbezirke/" + wahlbezirkID + "/wahlberechtigte")
               .willReturn(
                   WireMock.aResponse()
@@ -85,12 +89,12 @@ class AWerteServiceSecurityTest {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_ADMIN_GET_AWERTE);
+      SecurityUtils.runWith(Authorities.ADMIN);
 
       val wahlbezirkID = "wahlbezirkID";
       val eaiWahlberechtigte = createListOfWahlberechtigteDTO();
 
-      WireMock.stubFor(
+      wireMockServer.stubFor(
           WireMock.get("/wahldaten/wahlbezirke/" + wahlbezirkID + "/wahlberechtigte")
               .willReturn(
                   WireMock.aResponse()
@@ -108,35 +112,6 @@ class AWerteServiceSecurityTest {
     }
 
     @Test
-    void should_logErrorAndThrowNoException_when_repositorySaveAWerteAuthorityIsMissing()
-        throws Exception {
-      Mockito.when(
-              bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
-          .thenReturn(true);
-      SecurityUtils.runWith(Authorities.SERVICE_GET_AWERTE);
-
-      val wahlbezirkID = "wahlbezirkID";
-      val eaiWahlberechtigte = createListOfWahlberechtigteDTO();
-
-      WireMock.stubFor(
-          WireMock.get("/wahldaten/wahlbezirke/" + wahlbezirkID + "/wahlberechtigte")
-              .willReturn(
-                  WireMock.aResponse()
-                      .withHeader("Content-Type", "application/json")
-                      .withStatus(HttpStatus.OK.value())
-                      .withBody(objectMapper.writeValueAsBytes(eaiWahlberechtigte))));
-
-      aWerteService.getAWerte(wahlbezirkID);
-
-      Assertions.assertThat(
-              loggerExtension
-                  .getLoggedEventsStream()
-                  .filter(event -> event.getLevel() == Level.ERROR)
-                  .count())
-          .isEqualTo(1);
-    }
-
-    @Test
     void should_failWithAccessDeniedException_when_anyAuthorityIsMissing() throws Exception {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
@@ -145,7 +120,7 @@ class AWerteServiceSecurityTest {
       val wahlbezirkID = "wahlbezirkID";
       val eaiWahlberechtigte = createListOfWahlberechtigteDTO();
 
-      WireMock.stubFor(
+      wireMockServer.stubFor(
           WireMock.get("/wahldaten/wahlbezirke/" + wahlbezirkID + "/wahlberechtigte")
               .willReturn(
                   WireMock.aResponse()
@@ -162,7 +137,7 @@ class AWerteServiceSecurityTest {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(false);
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_USER_GET_AWERTE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
 
@@ -199,12 +174,11 @@ class AWerteServiceSecurityTest {
 
     @AfterEach
     void teardown() {
-      SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_AWERTE);
       aWerteRepository.deleteAll();
     }
 
     @Test
-    void should_failWithAccessDeniedException_when_adminLoadwahltermindatenAuthorityIsMissing() {
+    void should_failWithAccessDeniedException_when_adminAuthorityIsMissing() {
       SecurityUtils.runWith();
       val wahlbezirkID = "wahlbezirkID";
       val wahlbezirkIDList = List.of(wahlbezirkID);
@@ -214,15 +188,14 @@ class AWerteServiceSecurityTest {
     }
 
     @Test
-    void should_grantAccessAndThrowNoException_when_adminLoadwahltermindatenAuthorityIsValid()
-        throws Exception {
-      SecurityUtils.runWith(Authorities.ADMIN_LOADWAHLTERMINDATEN);
+    void should_grantAccessAndThrowNoException_when_adminAuthorityIsValid() throws Exception {
+      SecurityUtils.runWith(Authorities.ADMIN);
 
       val wahlbezirkID = "wahlbezirkID";
       val wahlbezirkIDList = List.of(wahlbezirkID);
       val eaiWahlberechtigte = getAWerteForWahlbezirkID(wahlbezirkID);
 
-      WireMock.stubFor(
+      wireMockServer.stubFor(
           WireMock.get("/wahldaten/wahlbezirke/" + wahlbezirkID + "/wahlberechtigte")
               .willReturn(
                   WireMock.aResponse()

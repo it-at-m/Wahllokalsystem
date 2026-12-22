@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.begruendung;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.begruendung.Begruendung;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.begruendung.BegruendungRepository;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.common.BezirkUndWahlIDStapelart;
@@ -27,7 +29,7 @@ public class BegruendungService {
   private final ExceptionFactory exceptionFactory;
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_GetBegruendung')"
+      AUTHORITY_WLS_WAHLVORSTAND
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param.wahlbezirkID(), authentication)")
   public BegruendungModel getBegruendung(
       @P("param") @NotNull final BegruendungReferenceModel begruendungReferenceModel) {
@@ -40,7 +42,7 @@ public class BegruendungService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_PostBegruendung')"
+      AUTHORITY_WLS_WAHLVORSTAND
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param.wahlbezirkID(), authentication)")
   public void postBegruendung(
       @P("param") final BegruendungReferenceModel begruendungReferenceModel,

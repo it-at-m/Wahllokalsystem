@@ -120,9 +120,7 @@ public class StimmzettelerfassungControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(
-                          Authorities.SERVICE_SAVE_STIMMZETTELERFASSUNGSTATUS))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
           .contentType(MediaType.APPLICATION_JSON)
           .content(objectMapper.writeValueAsString(requestBody));
@@ -198,9 +196,7 @@ public class StimmzettelerfassungControllerIntegrationTest {
               "/stimmzettelerfassungsWorkflow/wahl/" + wahlID + "/wahlbezirk/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(
-                          Authorities.SERVICE_GET_STIMMZETTELERFASSUNGSTATUS))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }

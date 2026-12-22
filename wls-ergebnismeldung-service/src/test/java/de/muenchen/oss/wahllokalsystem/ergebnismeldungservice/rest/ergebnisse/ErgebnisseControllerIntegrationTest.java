@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.matching.UrlPattern;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.MicroServiceApplication;
@@ -23,7 +24,6 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.ergebnisse
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.stream.Stream;
@@ -43,6 +43,7 @@ import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -51,13 +52,16 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
     classes = MicroServiceApplication.class,
     webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
-@AutoConfigureWireMock
+@AutoConfigureWireMock(port = 0)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @ActiveProfiles(profiles = {SPRING_TEST_PROFILE})
 public class ErgebnisseControllerIntegrationTest {
 
   @Autowired MockMvc api;
 
   @Autowired ObjectMapper objectMapper;
+
+  @Autowired WireMockServer wireMockServer;
 
   @Autowired ErgebnisseModelMapper ergebnisseModelMapper;
 
@@ -69,7 +73,6 @@ public class ErgebnisseControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_ERGEBNISSE);
     ergebnisseRepository.deleteAll();
   }
 
@@ -105,7 +108,6 @@ public class ErgebnisseControllerIntegrationTest {
       val newErgebnisList3 = new ArrayList<Ergebnis>();
       newErgebnisList3.add(ergebnis3);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_ERGEBNISSE);
       val ergebnisse1 = new Ergebnisse();
       ergebnisse1.setBezirkUndWahlIDStapelart(
           new BezirkUndWahlIDStapelart(wahlbezirkID1, wahlID1, stapelart1));
@@ -132,9 +134,7 @@ public class ErgebnisseControllerIntegrationTest {
           get("/businessActions/ergebnisse/" + wahlbezirkID1 + "/" + wahlID1 + "/" + stapelart1)
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(Authorities.SERVICE_GET_ERGEBNISSE),
-                          new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_ERGEBNISSE))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID1)));
       val response = api.perform(request).andExpect(status().isOk()).andReturn();
 
@@ -160,9 +160,7 @@ public class ErgebnisseControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(Authorities.SERVICE_SET_ERGEBNISSE),
-                          new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_ERGEBNISSE))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID1)))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(requestBody));
@@ -191,9 +189,7 @@ public class ErgebnisseControllerIntegrationTest {
           get("/businessActions/ergebnisse/" + wahlbezirkID + "/" + wahlID + "/" + stapelart)
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(Authorities.SERVICE_GET_ERGEBNISSE),
-                          new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_ERGEBNISSE))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID + "sth")));
       api.perform(request).andExpect(status().isForbidden());
     }
@@ -231,7 +227,6 @@ public class ErgebnisseControllerIntegrationTest {
       val newErgebnisList3 = new ArrayList<Ergebnis>();
       newErgebnisList3.add(ergebnis3);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_ERGEBNISSE);
       val ergebnisse1 = new Ergebnisse();
       ergebnisse1.setBezirkUndWahlIDStapelart(
           new BezirkUndWahlIDStapelart(wahlbezirkID1, wahlID1, stapelart1));
@@ -258,9 +253,7 @@ public class ErgebnisseControllerIntegrationTest {
           get("/businessActions/ergebnisse/" + wahlbezirkID1 + "/" + wahlID1)
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(Authorities.SERVICE_GET_ERGEBNISSE),
-                          new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_ERGEBNISSE))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID1)));
       val response = api.perform(request).andExpect(status().isOk()).andReturn();
 
@@ -286,9 +279,7 @@ public class ErgebnisseControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(Authorities.SERVICE_GET_ERGEBNISSE),
-                          new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_ERGEBNISSE))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID1)))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(requestBody));
@@ -305,9 +296,7 @@ public class ErgebnisseControllerIntegrationTest {
           get("/businessActions/ergebnisse/" + wahlbezirkID + "/" + wahlID)
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(Authorities.SERVICE_GET_ERGEBNISSE),
-                          new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_ERGEBNISSE))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID + "sth")));
       api.perform(request).andExpect(status().isForbidden());
     }
@@ -325,9 +314,7 @@ public class ErgebnisseControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(Authorities.SERVICE_SET_ERGEBNISSE),
-                          new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_ERGEBNISSE))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID)))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(requestBody));
@@ -372,9 +359,7 @@ public class ErgebnisseControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(Authorities.SERVICE_SET_ERGEBNISSE),
-                          new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_ERGEBNISSE))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID)))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(requestBody));
@@ -386,7 +371,6 @@ public class ErgebnisseControllerIntegrationTest {
 
       api.perform(request).andExpect(status().isOk());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_ERGEBNISSE);
       val repoResponse =
           ergebnisseRepository
               .findById(new BezirkUndWahlIDStapelart(wahlbezirkID, wahlID, stapelart))
@@ -419,9 +403,7 @@ public class ErgebnisseControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(Authorities.SERVICE_SET_ERGEBNISSE),
-                          new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_ERGEBNISSE))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID)))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(requestBody));
@@ -430,18 +412,16 @@ public class ErgebnisseControllerIntegrationTest {
       val newErgebnisList2 = new ArrayList<Ergebnis>();
       newErgebnisList2.add(ergebnis2);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_ERGEBNISSE);
       val entityToReplace = new Ergebnisse(bezirkUndWahlIDStapelart, newErgebnisList2);
       Assertions.assertThat(entityToReplace).usingRecursiveComparison().isNotEqualTo(requestBody);
       ergebnisseRepository.save(entityToReplace);
 
-      WireMock.stubFor(
+      wireMockServer.stubFor(
           WireMock.post(UrlPattern.ANY)
               .willReturn(WireMock.aResponse().withStatus(HttpStatus.OK.value())));
 
       mockMvc.perform(request).andExpect(status().isOk()).andReturn().getResponse();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_ERGEBNISSE);
       val entityFromRepo = ergebnisseRepository.findById(bezirkUndWahlIDStapelart).get();
       val expectedEntity = ergebnisseModelMapper.toEntity(ergebnisseDTOMapper.toModel(requestBody));
       Assertions.assertThat(entityFromRepo).usingRecursiveComparison().isEqualTo(expectedEntity);
@@ -461,9 +441,7 @@ public class ErgebnisseControllerIntegrationTest {
               .with(csrf())
               .with(
                   jwt()
-                      .authorities(
-                          new SimpleGrantedAuthority(Authorities.SERVICE_SET_ERGEBNISSE),
-                          new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_ERGEBNISSE))
+                      .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                       .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID + "sth")))
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(requestBody));

@@ -1,5 +1,8 @@
 package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.stimmzettelerfassung.stimmzettel;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_ERFASSUNGSTEAM;
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettelerfassung.stimmzettel.StimmzettelRepository;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.stimmzettelerfassung.TeamBezirkUndWahlIDModel;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
@@ -20,11 +23,16 @@ public class StimmzettelService {
   private final StimmzettelRepository stimmzettelRepository;
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_GetStimmzettelOfTeam')"
+      "("
+          + AUTHORITY_WLS_WAHLVORSTAND
+          + " OR "
+          + AUTHORITY_ERFASSUNGSTEAM
+          + ")"
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param.wahlbezirkID(), authentication)"
           + " and ("
           + "@teamIDPermissionEvaluator.tokenUserteamIdMatches(#param.teamID(), authentication)"
-          + " or hasAuthority('WLS_WAHLVORSTAND')"
+          + " or "
+          + AUTHORITY_WLS_WAHLVORSTAND
           + ")")
   public List<StimmzettelOfTeamModel> getStimmzettel(
       @P("param") final TeamBezirkUndWahlIDModel stimmzettelOwner) {
@@ -37,11 +45,16 @@ public class StimmzettelService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_WriteStimmzettelOfTeam')"
+      "("
+          + AUTHORITY_WLS_WAHLVORSTAND
+          + " OR "
+          + AUTHORITY_ERFASSUNGSTEAM
+          + ")"
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param.wahlbezirkID(), authentication)"
           + " and ("
           + "@teamIDPermissionEvaluator.tokenUserteamIdMatches(#param.teamID(), authentication)"
-          + " or hasAuthority('WLS_WAHLVORSTAND')"
+          + " or "
+          + AUTHORITY_WLS_WAHLVORSTAND
           + ")")
   @Transactional
   public void saveStimmzettel(
@@ -61,11 +74,16 @@ public class StimmzettelService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_WriteStimmzettelOfTeam')"
+      "("
+          + AUTHORITY_WLS_WAHLVORSTAND
+          + " OR "
+          + AUTHORITY_ERFASSUNGSTEAM
+          + ")"
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param.wahlbezirkID(), authentication)"
           + " and ("
           + "@teamIDPermissionEvaluator.tokenUserteamIdMatches(#param.teamID(), authentication)"
-          + " or hasAuthority('WLS_WAHLVORSTAND')"
+          + " or "
+          + AUTHORITY_WLS_WAHLVORSTAND
           + ")")
   @Transactional
   public void saveStimmzettel(
@@ -79,7 +97,7 @@ public class StimmzettelService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_ReadCountStimmzettel')"
+      AUTHORITY_WLS_WAHLVORSTAND
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param.getWahlbezirkID(), authentication)")
   public int getAnzahlStimmzettel(@P("param") final BezirkUndWahlID bezirkUndWahlID) {
     stimmzettelValidator.validOrThrow(bezirkUndWahlID);

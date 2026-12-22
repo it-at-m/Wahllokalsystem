@@ -6,6 +6,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.matching.UrlPattern;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.MicroServiceApplication;
@@ -20,7 +21,6 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.TimePrecisio
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDateTime;
 import lombok.val;
 import org.assertj.core.api.Assertions;
@@ -34,6 +34,7 @@ import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -41,7 +42,8 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 @SpringBootTest(classes = MicroServiceApplication.class)
 @AutoConfigureMockMvc
-@AutoConfigureWireMock
+@AutoConfigureWireMock(port = 0)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @ActiveProfiles(profiles = {SPRING_TEST_PROFILE})
 public class StatusControllerIntegrationTest {
 
@@ -55,9 +57,10 @@ public class StatusControllerIntegrationTest {
 
   @Autowired MockMvc mockMvc;
 
+  @Autowired WireMockServer wireMockServer;
+
   @BeforeEach
   void setup() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_STATUS);
     statusRepository.deleteAll();
   }
 
@@ -69,7 +72,6 @@ public class StatusControllerIntegrationTest {
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_STATUS);
       val schnellMeldung = createMeldung();
       val niederschrift = createMeldung();
       val entityToFind =
@@ -145,9 +147,7 @@ public class StatusControllerIntegrationTest {
       return MockMvcRequestBuilders.get("/businessActions/status/" + wahlID + "/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_STATUS),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_STATUS))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -163,7 +163,7 @@ public class StatusControllerIntegrationTest {
           new StatusDTO(
               new BezirkUndWahlID(wahlID, wahlbezirkID), createMeldungDTO(), createMeldungDTO());
 
-      WireMock.stubFor(
+      wireMockServer.stubFor(
           WireMock.post(UrlPattern.ANY)
               .willReturn(WireMock.aResponse().withStatus(HttpStatus.OK.value())));
 
@@ -173,7 +173,6 @@ public class StatusControllerIntegrationTest {
           .andReturn()
           .getResponse();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_STATUS);
       val entityFromRepo = statusRepository.findById(requestBody.bezirkUndWahlID()).get();
       val expectedEntity = statusModelMapper.toEntity(statusDTOMapper.toModel(requestBody));
       Assertions.assertThat(entityFromRepo)
@@ -191,7 +190,6 @@ public class StatusControllerIntegrationTest {
           new StatusDTO(
               new BezirkUndWahlID(wahlID, wahlbezirkID), createMeldungDTO(), createMeldungDTO());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_STATUS);
       val schnellmeldung = createMeldung();
       schnellmeldung.setGedruckt(!requestBody.schnellmeldung().gedruckt());
       val niederschrift = createMeldung();
@@ -201,7 +199,7 @@ public class StatusControllerIntegrationTest {
       Assertions.assertThat(entityToReplace).usingRecursiveComparison().isNotEqualTo(requestBody);
       statusRepository.save(entityToReplace);
 
-      WireMock.stubFor(
+      wireMockServer.stubFor(
           WireMock.post(UrlPattern.ANY)
               .willReturn(WireMock.aResponse().withStatus(HttpStatus.OK.value())));
 
@@ -211,7 +209,6 @@ public class StatusControllerIntegrationTest {
           .andReturn()
           .getResponse();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_STATUS);
       val entityFromRepo = statusRepository.findById(requestBody.bezirkUndWahlID()).get();
       val expectedEntity = statusModelMapper.toEntity(statusDTOMapper.toModel(requestBody));
       Assertions.assertThat(entityFromRepo)
@@ -255,16 +252,16 @@ public class StatusControllerIntegrationTest {
           new StatusDTO(
               new BezirkUndWahlID(wahlID, wahlbezirkID), createMeldungDTO(), createMeldungDTO());
 
-      WireMock.stubFor(
+      wireMockServer.stubFor(
           WireMock.post("/businessActions/niederschriftDruckuhrzeit")
               .willReturn(WireMock.aResponse().withStatus(HttpStatus.OK.value())));
-      WireMock.stubFor(
+      wireMockServer.stubFor(
           WireMock.post("/businessActions/niederschriftSendungsuhrzeit")
               .willReturn(WireMock.aResponse().withStatus(HttpStatus.OK.value())));
-      WireMock.stubFor(
+      wireMockServer.stubFor(
           WireMock.post("/businessActions/schnellmeldungDruckuhrzeit")
               .willReturn(WireMock.aResponse().withStatus(HttpStatus.OK.value())));
-      WireMock.stubFor(
+      wireMockServer.stubFor(
           WireMock.post("/businessActions/schnellmeldungSendungsuhrzeit")
               .willReturn(WireMock.aResponse().withStatus(HttpStatus.OK.value())));
 
@@ -295,10 +292,7 @@ public class StatusControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_SET_STATUS),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_STATUS),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_STATUS))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
           .contentType(MediaType.APPLICATION_JSON)
           .content(objectMapper.writeValueAsString(requestBody));

@@ -32,17 +32,11 @@ import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Stream;
 import lombok.val;
-import org.apache.commons.lang3.ArrayUtils;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -73,14 +67,6 @@ class ErgebnismeldungServiceSecurityTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(
-        Authorities.REPOSITORY_DELETE_STATUS,
-        Authorities.REPOSITORY_DELETE_STIMMZETTELUMSCHLAEGE,
-        Authorities.REPOSITORY_DELETE_STIMMZETTELUMSCHLAEGE,
-        Authorities.REPOSITORY_DELETE_AWERTE,
-        Authorities.REPOSITORY_DELETE_ERGEBNISSE,
-        Authorities.REPOSITORY_DELETE_STIMMABGABEVERMERKE,
-        Authorities.REPOSITORY_DELETE_WAHLSCHEINE);
     statusRepository.deleteAll();
     stimmzettelumschlaegeRepository.deleteAll();
     aWerteRepository.deleteAll();
@@ -101,9 +87,6 @@ class ErgebnismeldungServiceSecurityTest {
       void should_notThrowException_when_allRequiredAuthoritiesAreGiven() {
         val bezirkUndWahlID = new BezirkUndWahlID("wahlID", "wahlbezirkID");
 
-        SecurityUtils.runWith(
-            Authorities.REPOSITORY_WRITE_STATUS,
-            Authorities.REPOSITORY_WRITE_STIMMZETTELUMSCHLAEGE);
         statusRepository.save(
             new Status(
                 bezirkUndWahlID,
@@ -117,21 +100,16 @@ class ErgebnismeldungServiceSecurityTest {
         Mockito.when(authenticationService.getWahlbezirkArtOfCurrentAuthenticationOrThrow())
             .thenReturn(WAHLBEZIRKART);
 
-        SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_UPDATESENDUNGSZEITEN_BWB);
+        SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
         Assertions.assertThatNoException()
             .isThrownBy(() -> unitUnderTest.updateSendungszeiten(bezirkUndWahlID));
       }
 
-      @ParameterizedTest(name = "{index} - {1} missing")
-      @MethodSource("getMissingAuthoritiesVariations")
-      void should_throwException_when_anyRequiredAuthorityIsMissing(
-          final ArgumentsAccessor argumentsAccessor) {
+      @Test
+      void should_throwException_when_requiredAuthorityIsMissing() {
         try {
           val bezirkUndWahlID = new BezirkUndWahlID("wahlID", "wahlbezirkID");
 
-          SecurityUtils.runWith(
-              Authorities.REPOSITORY_WRITE_STATUS,
-              Authorities.REPOSITORY_WRITE_STIMMZETTELUMSCHLAEGE);
           statusRepository.save(
               new Status(
                   bezirkUndWahlID,
@@ -145,21 +123,11 @@ class ErgebnismeldungServiceSecurityTest {
           Mockito.when(authenticationService.getWahlbezirkArtOfCurrentAuthenticationOrThrow())
               .thenReturn(WAHLBEZIRKART);
 
-          SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
           Assertions.assertThatException()
               .isThrownBy(() -> unitUnderTest.updateSendungszeiten(bezirkUndWahlID));
         } finally {
           teardown();
         }
-      }
-
-      private static Stream<Arguments> getMissingAuthoritiesVariations() {
-        return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-            ArrayUtils.removeElements(
-                Authorities.ALL_AUTHORITIES_UPDATESENDUNGSZEITEN_BWB,
-                // Except authorities that were caught during processing
-                Authorities.SERVICE_GET_STIMMZETTELUMSCHLAEGE,
-                Authorities.REPOSITORY_READ_STIMMZETTELUMSCHLAEGE));
       }
     }
 
@@ -172,9 +140,6 @@ class ErgebnismeldungServiceSecurityTest {
       void should_notThrowException_when_allRequiredAuthoritiesAreGiven() {
         val bezirkUndWahlID = new BezirkUndWahlID("wahlID", "wahlbezirkID");
 
-        SecurityUtils.runWith(
-            Authorities.REPOSITORY_WRITE_STATUS,
-            Authorities.REPOSITORY_WRITE_STIMMZETTELUMSCHLAEGE);
         statusRepository.save(
             new Status(
                 bezirkUndWahlID,
@@ -188,21 +153,16 @@ class ErgebnismeldungServiceSecurityTest {
         Mockito.when(authenticationService.getWahlbezirkArtOfCurrentAuthenticationOrThrow())
             .thenReturn(WAHLBEZIRKART);
 
-        SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_UPDATESENDUNGSZEITEN_UWB);
+        SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
         Assertions.assertThatNoException()
             .isThrownBy(() -> unitUnderTest.updateSendungszeiten(bezirkUndWahlID));
       }
 
-      @ParameterizedTest(name = "{index} - {1} missing")
-      @MethodSource("getMissingAuthoritiesVariations")
-      void should_throwException_when_anyRequiredAuthorityIsMissing(
-          final ArgumentsAccessor argumentsAccessor) {
+      @Test
+      void should_throwException_when_requiredAuthorityIsMissing() {
         try {
           val bezirkUndWahlID = new BezirkUndWahlID("wahlID", "wahlbezirkID");
 
-          SecurityUtils.runWith(
-              Authorities.REPOSITORY_WRITE_STATUS,
-              Authorities.REPOSITORY_WRITE_STIMMZETTELUMSCHLAEGE);
           statusRepository.save(
               new Status(
                   bezirkUndWahlID,
@@ -216,17 +176,11 @@ class ErgebnismeldungServiceSecurityTest {
           Mockito.when(authenticationService.getWahlbezirkArtOfCurrentAuthenticationOrThrow())
               .thenReturn(WAHLBEZIRKART);
 
-          SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
           Assertions.assertThatException()
               .isThrownBy(() -> unitUnderTest.updateSendungszeiten(bezirkUndWahlID));
         } finally {
           teardown();
         }
-      }
-
-      private static Stream<Arguments> getMissingAuthoritiesVariations() {
-        return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-            ArrayUtils.removeElements(Authorities.ALL_AUTHORITIES_UPDATESENDUNGSZEITEN_UWB));
       }
     }
   }
@@ -243,9 +197,6 @@ class ErgebnismeldungServiceSecurityTest {
       void should_throwNoException_when_allRequiredAuthoritiesAreGiven() {
         val bezirkUndWahlID = new BezirkUndWahlID("wahlID", "wahlbezirkID");
 
-        SecurityUtils.runWith(
-            Authorities.REPOSITORY_WRITE_STATUS,
-            Authorities.REPOSITORY_WRITE_STIMMZETTELUMSCHLAEGE);
         statusRepository.save(
             new Status(
                 bezirkUndWahlID,
@@ -254,7 +205,6 @@ class ErgebnismeldungServiceSecurityTest {
         stimmzettelumschlaegeRepository.save(
             new Stimmzettelumschlaege(bezirkUndWahlID, LocalDateTime.now(), 0L, 0L));
 
-        SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_ERGEBNISSE);
         ergebnisseRepository.save(
             new Ergebnisse(
                 new BezirkUndWahlIDStapelart(
@@ -291,7 +241,6 @@ class ErgebnismeldungServiceSecurityTest {
                     Stapelart.EUW_C_UNGUELTIG),
                 List.of(new Ergebnis("wahlvorschlagID", "kandidatID", 0L, 0L, 0L))));
 
-        SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAHLSCHEINE);
         wahlscheineRepository.save(new Wahlscheine(bezirkUndWahlID, 0L));
 
         Mockito.when(bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(any(), any()))
@@ -299,7 +248,7 @@ class ErgebnismeldungServiceSecurityTest {
         Mockito.when(authenticationService.getWahlbezirkArtOfCurrentAuthenticationOrThrow())
             .thenReturn(WAHLBEZIRKART);
 
-        SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_SEND_ERGEBNISSE_BWB);
+        SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
         val sendErgebnisseModel =
             new ErgebnisseToSendCriteriaModel(
                 bezirkUndWahlID.getWahlID(),
@@ -311,15 +260,10 @@ class ErgebnismeldungServiceSecurityTest {
             .isThrownBy(() -> unitUnderTest.sendErgebnisse(sendErgebnisseModel));
       }
 
-      @ParameterizedTest(name = "{index} - {1} missing")
-      @MethodSource("getMissingAuthoritiesVariations")
-      void should_throwException_when_anyRequiredAuthoritiesIsMissing(
-          final ArgumentsAccessor argumentsAccessor) {
+      @Test
+      void should_throwException_when_requiredAuthoritiesIsMissing() {
         val bezirkUndWahlID = new BezirkUndWahlID("wahlID", "wahlbezirkID");
 
-        SecurityUtils.runWith(
-            Authorities.REPOSITORY_WRITE_STATUS,
-            Authorities.REPOSITORY_WRITE_STIMMZETTELUMSCHLAEGE);
         statusRepository.save(
             new Status(
                 bezirkUndWahlID,
@@ -328,7 +272,6 @@ class ErgebnismeldungServiceSecurityTest {
         stimmzettelumschlaegeRepository.save(
             new Stimmzettelumschlaege(bezirkUndWahlID, LocalDateTime.now(), 0L, 0L));
 
-        SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_ERGEBNISSE);
         ergebnisseRepository.save(
             new Ergebnisse(
                 new BezirkUndWahlIDStapelart(
@@ -365,7 +308,6 @@ class ErgebnismeldungServiceSecurityTest {
                     Stapelart.EUW_C_UNGUELTIG),
                 List.of(new Ergebnis("wahlvorschlagID", "kandidatID", 0L, 0L, 0L))));
 
-        SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAHLSCHEINE);
         wahlscheineRepository.save(new Wahlscheine(bezirkUndWahlID, 0L));
 
         Mockito.when(bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(any(), any()))
@@ -373,7 +315,6 @@ class ErgebnismeldungServiceSecurityTest {
         Mockito.when(authenticationService.getWahlbezirkArtOfCurrentAuthenticationOrThrow())
             .thenReturn(WAHLBEZIRKART);
 
-        SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
         val sendErgebnisseModel =
             new ErgebnisseToSendCriteriaModel(
                 bezirkUndWahlID.getWahlID(),
@@ -383,15 +324,6 @@ class ErgebnismeldungServiceSecurityTest {
                 bezirkUndWahlID.getWahlbezirkID());
         Assertions.assertThatException()
             .isThrownBy(() -> unitUnderTest.sendErgebnisse(sendErgebnisseModel));
-      }
-
-      private static Stream<Arguments> getMissingAuthoritiesVariations() {
-        return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-            ArrayUtils.removeElements(
-                Authorities.ALL_AUTHORITIES_SEND_ERGEBNISSE_BWB,
-                // Except authorities that were caught during processing
-                Authorities.SERVICE_GET_STIMMZETTELUMSCHLAEGE,
-                Authorities.REPOSITORY_READ_STIMMZETTELUMSCHLAEGE));
       }
     }
 
@@ -404,9 +336,6 @@ class ErgebnismeldungServiceSecurityTest {
       void should_throwNoException_when_allRequiredAuthoritiesAreGiven() {
         val bezirkUndWahlID = new BezirkUndWahlID("wahlID", "wahlbezirkID");
 
-        SecurityUtils.runWith(
-            Authorities.REPOSITORY_WRITE_STATUS,
-            Authorities.REPOSITORY_WRITE_STIMMZETTELUMSCHLAEGE);
         statusRepository.save(
             new Status(
                 bezirkUndWahlID,
@@ -415,7 +344,6 @@ class ErgebnismeldungServiceSecurityTest {
         stimmzettelumschlaegeRepository.save(
             new Stimmzettelumschlaege(bezirkUndWahlID, LocalDateTime.now(), 0L, 0L));
 
-        SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_ERGEBNISSE);
         ergebnisseRepository.save(
             new Ergebnisse(
                 new BezirkUndWahlIDStapelart(
@@ -452,10 +380,8 @@ class ErgebnismeldungServiceSecurityTest {
                     Stapelart.EUW_C_UNGUELTIG),
                 List.of(new Ergebnis("wahlvorschlagID", "kandidatID", 0L, 0L, 0L))));
 
-        SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_AWERTE);
         aWerteRepository.save(new AWerte(bezirkUndWahlID, 0L, 0L));
 
-        SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_STIMMABGABEVERMERKE);
         val vermerk = Testdaten.Vermerk.createEntity(0L);
         val eingenommeneWahlscheine = Testdaten.EigenommenerWahlschein.createEntity(0L);
         val stimmabgabevermerk =
@@ -472,7 +398,7 @@ class ErgebnismeldungServiceSecurityTest {
         Mockito.when(authenticationService.getWahlbezirkArtOfCurrentAuthenticationOrThrow())
             .thenReturn(WAHLBEZIRKART);
 
-        SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_SEND_ERGEBNISSE_UWB);
+        SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
         val sendErgebnisseModel =
             new ErgebnisseToSendCriteriaModel(
                 bezirkUndWahlID.getWahlID(),
@@ -484,15 +410,10 @@ class ErgebnismeldungServiceSecurityTest {
             .isThrownBy(() -> unitUnderTest.sendErgebnisse(sendErgebnisseModel));
       }
 
-      @ParameterizedTest(name = "{index} - {1} missing")
-      @MethodSource("getMissingAuthoritiesVariations")
-      void should_throwException_when_anyRequiredAuthoritiesIsMissing(
-          final ArgumentsAccessor argumentsAccessor) {
+      @Test
+      void should_throwException_when_anyRequiredAuthoritiesIsMissing() {
         val bezirkUndWahlID = new BezirkUndWahlID("wahlID", "wahlbezirkID");
 
-        SecurityUtils.runWith(
-            Authorities.REPOSITORY_WRITE_STATUS,
-            Authorities.REPOSITORY_WRITE_STIMMZETTELUMSCHLAEGE);
         statusRepository.save(
             new Status(
                 bezirkUndWahlID,
@@ -501,7 +422,6 @@ class ErgebnismeldungServiceSecurityTest {
         stimmzettelumschlaegeRepository.save(
             new Stimmzettelumschlaege(bezirkUndWahlID, LocalDateTime.now(), 0L, 0L));
 
-        SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_ERGEBNISSE);
         ergebnisseRepository.save(
             new Ergebnisse(
                 new BezirkUndWahlIDStapelart(
@@ -538,10 +458,8 @@ class ErgebnismeldungServiceSecurityTest {
                     Stapelart.EUW_C_UNGUELTIG),
                 List.of(new Ergebnis("wahlvorschlagID", "kandidatID", 0L, 0L, 0L))));
 
-        SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_AWERTE);
         aWerteRepository.save(new AWerte(bezirkUndWahlID, 0L, 0L));
 
-        SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_STIMMABGABEVERMERKE);
         val vermerk = Testdaten.Vermerk.createEntity(0L);
         val eingenommeneWahlscheine = Testdaten.EigenommenerWahlschein.createEntity(0L);
         val stimmabgabevermerk =
@@ -558,7 +476,6 @@ class ErgebnismeldungServiceSecurityTest {
         Mockito.when(authenticationService.getWahlbezirkArtOfCurrentAuthenticationOrThrow())
             .thenReturn(WAHLBEZIRKART);
 
-        SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
         val sendErgebnisseModel =
             new ErgebnisseToSendCriteriaModel(
                 bezirkUndWahlID.getWahlID(),
@@ -568,15 +485,6 @@ class ErgebnismeldungServiceSecurityTest {
                 bezirkUndWahlID.getWahlbezirkID());
         Assertions.assertThatException()
             .isThrownBy(() -> unitUnderTest.sendErgebnisse(sendErgebnisseModel));
-      }
-
-      private static Stream<Arguments> getMissingAuthoritiesVariations() {
-        return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-            ArrayUtils.removeElements(
-                Authorities.ALL_AUTHORITIES_SEND_ERGEBNISSE_UWB,
-                // Except authorities that were caught during processing
-                Authorities.SERVICE_GET_STIMMZETTELUMSCHLAEGE,
-                Authorities.REPOSITORY_READ_STIMMZETTELUMSCHLAEGE));
       }
     }
   }

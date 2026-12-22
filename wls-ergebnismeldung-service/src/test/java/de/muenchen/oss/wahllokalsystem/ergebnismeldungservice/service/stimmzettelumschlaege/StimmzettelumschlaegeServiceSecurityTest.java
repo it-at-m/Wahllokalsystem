@@ -9,21 +9,15 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettel
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.WithMockUserAsJwt;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.FachlicheWlsException;
-import de.muenchen.oss.wahllokalsystem.wls.common.exception.TechnischeWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.BezirkIDPermissionEvaluator;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDateTime;
-import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -43,7 +37,6 @@ class StimmzettelumschlaegeServiceSecurityTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_STIMMZETTELUMSCHLAEGE);
     stimmzettelumschlaegeRepository.deleteAll();
   }
 
@@ -52,7 +45,7 @@ class StimmzettelumschlaegeServiceSecurityTest {
 
     @Test
     void should_getAccess_when_allRequiredAuthoritiesArePresent() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_STIMMZETTELUMSCHLAEGE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkUndWahlID("wahlID", wahlbezirkID);
@@ -65,12 +58,8 @@ class StimmzettelumschlaegeServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.getStimmzettelumschlaege(id));
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
-    void should_throwAccessDeniedException_when_anyRequiredAuthorityIsMissing(
-        final ArgumentsAccessor arguments) {
-      SecurityUtils.runWith(arguments.get(0, String[].class));
-
+    @Test
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing() {
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkUndWahlID("wahlID", wahlbezirkID);
 
@@ -78,6 +67,7 @@ class StimmzettelumschlaegeServiceSecurityTest {
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(eq(wahlbezirkID), notNull()))
           .thenReturn(true);
 
+      SecurityUtils.runWith();
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.getStimmzettelumschlaege(id))
           .isInstanceOf(AccessDeniedException.class);
@@ -86,7 +76,7 @@ class StimmzettelumschlaegeServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_allRequiredAuthoritiesArePresentButBezirkIDEvaluatorReturnsFalse() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_STIMMZETTELUMSCHLAEGE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkUndWahlID("wahlID", wahlbezirkID);
@@ -99,11 +89,6 @@ class StimmzettelumschlaegeServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.getStimmzettelumschlaege(id))
           .isInstanceOf(AccessDeniedException.class);
     }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_GET_STIMMZETTELUMSCHLAEGE);
-    }
   }
 
   @Nested
@@ -111,10 +96,7 @@ class StimmzettelumschlaegeServiceSecurityTest {
 
     @Test
     @WithMockUserAsJwt(
-        authorities = {
-          Authorities.SERVICE_SET_STIMMZETTELUMSCHLAEGE,
-          Authorities.REPOSITORY_WRITE_STIMMZETTELUMSCHLAEGE
-        },
+        authorities = {Authorities.WLS_WAHLVORSTAND},
         claimProperties = {"wahlbezirksArt=BWB"})
     void should_getAccess_when_allRequiredAuthoritiesArePresent() {
       val wahlbezirkID = "wahlbezirkID";
@@ -132,7 +114,7 @@ class StimmzettelumschlaegeServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_allRequiredAuthoritiesArePresentButBezirkIDEvaluatorReturnsFalse() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_SET_STIMMZETTELUMSCHLAEGE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkUndWahlID("wahlID", wahlbezirkID);
@@ -148,10 +130,7 @@ class StimmzettelumschlaegeServiceSecurityTest {
     }
 
     @Test
-    void
-        should_throwAccessDeniedException_when_serviceSetStimmzettelumschlaegeAuthorityIsMissing() {
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_STIMMZETTELUMSCHLAEGE);
-
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing() {
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkUndWahlID("wahlID", wahlbezirkID);
       val stimmzettelumschlaege = createStimmzettelumschlaegeModel(id);
@@ -160,36 +139,14 @@ class StimmzettelumschlaegeServiceSecurityTest {
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(eq(wahlbezirkID), notNull()))
           .thenReturn(true);
 
+      SecurityUtils.runWith();
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.setStimmzettelumschlaege(id, stimmzettelumschlaege))
           .isInstanceOf(AccessDeniedException.class);
     }
 
     @Test
-    @WithMockUserAsJwt(
-        authorities = {Authorities.SERVICE_SET_STIMMZETTELUMSCHLAEGE},
-        claimProperties = {"wahlbezirksArt=BWB"})
-    void
-        should_throwTechnischeWlsException_when_repositoryWriteStimmzettelumschlaegeAuthorityIsMissing() {
-      val wahlbezirkID = "wahlbezirkID";
-      val id = new BezirkUndWahlID("wahlID", wahlbezirkID);
-      val stimmzettelumschlaege = createStimmzettelumschlaegeModel(id);
-
-      Mockito.when(
-              bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(eq(wahlbezirkID), notNull()))
-          .thenReturn(true);
-
-      Assertions.assertThatException()
-          .isThrownBy(() -> unitUnderTest.setStimmzettelumschlaege(id, stimmzettelumschlaege))
-          .isInstanceOf(TechnischeWlsException.class);
-    }
-
-    @Test
-    @WithMockUserAsJwt(
-        authorities = {
-          Authorities.SERVICE_SET_STIMMZETTELUMSCHLAEGE,
-          Authorities.REPOSITORY_WRITE_STIMMZETTELUMSCHLAEGE
-        })
+    @WithMockUserAsJwt(authorities = {Authorities.WLS_WAHLVORSTAND})
     void should_throwFachlicheWlsException_when_claimPropertyWahlbezirksArtIsMissing() {
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkUndWahlID("wahlID", wahlbezirkID);

@@ -10,7 +10,6 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.BezirkIDPermissionEvaluator;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
-import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
@@ -44,9 +43,11 @@ public class StimmzettelerfassungServiceSecurityTest {
   @Nested
   class IsStimmzettelerfassungAbgeschlossen {
 
-    @Test
-    void should_getAccess_when_requiredAuthorityIsPresent() {
-      SecurityUtils.runWith(Authorities.SERVICE_GET_STIMMZETTELERFASSUNGSTATUS);
+    @ParameterizedTest(name = "{index} - {0}")
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#authoritiesWithAccess")
+    void should_getAccess_when_requiredWahlvorstandAuthorityIsPresent(final String authority) {
+      SecurityUtils.runWith(authority);
 
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkUndWahlID("wahlID", wahlbezirkID);
@@ -77,7 +78,7 @@ public class StimmzettelerfassungServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_allRequiredAuthoritiesArePresentButBezirkIDEvaluatorReturnsFalse() {
-      SecurityUtils.runWith(Authorities.SERVICE_GET_STIMMZETTELERFASSUNGSTATUS);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkUndWahlID("wahlID", wahlbezirkID);
@@ -97,7 +98,7 @@ public class StimmzettelerfassungServiceSecurityTest {
 
     @Test
     void should_getAccess_when_requiredAuthorityIsPresent() {
-      SecurityUtils.runWith(Authorities.SERVICE_SAVE_STIMMZETTELERFASSUNGSTATUS);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkUndWahlID("wahlID", wahlbezirkID);
@@ -134,7 +135,7 @@ public class StimmzettelerfassungServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_allRequiredAuthoritiesArePresentButBezirkIDEvaluatorReturnsFalse() {
-      SecurityUtils.runWith(Authorities.SERVICE_GET_STIMMZETTELERFASSUNGSTATUS);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkUndWahlID("wahlID", wahlbezirkID);
@@ -154,8 +155,10 @@ public class StimmzettelerfassungServiceSecurityTest {
 
   @Nested
   class GetStimmzettelerfassungStatus {
+
     @ParameterizedTest(name = "{index} - {0}")
-    @MethodSource("authoritiesWithAccess")
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#authoritiesWithAccess")
     void should_getAccess_when_anAllowedAuthorityIsPresent(final String authority) {
       SecurityUtils.runWith(authority);
 
@@ -188,7 +191,7 @@ public class StimmzettelerfassungServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_allRequiredAuthoritiesArePresentButBezirkIDEvaluatorReturnsFalse() {
-      SecurityUtils.runWith(Authorities.SERVICE_GET_STIMMZETTELERFASSUNGSTATUS);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkUndWahlID("wahlID", wahlbezirkID);
@@ -201,19 +204,16 @@ public class StimmzettelerfassungServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.getStimmzettelerfassungStatus(id))
           .isInstanceOf(AccessDeniedException.class);
     }
-
-    private static Stream<String> authoritiesWithAccess() {
-      return Stream.of(
-          Authorities.SERVICE_GET_STIMMZETTELERFASSUNGSTATUS, Authorities.SERVICE_SEND_ERGEBNISSE);
-    }
   }
 
   @Nested
   class RegisterStimmzettelerfassungStart {
 
-    @Test
-    void should_getAccess_when_requiredAuthorityIsPresent() {
-      SecurityUtils.runWith(Authorities.SERVICE_SAVE_STIMMZETTELERFASSUNGTEAMSTATUS_START);
+    @ParameterizedTest(name = "{index} - {0}")
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#authoritiesWithAccess")
+    void should_getAccess_when_requiredAuthorityIsPresent(final String authority) {
+      SecurityUtils.runWith(authority);
 
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkUndWahlID("wahlID", wahlbezirkID);
@@ -244,7 +244,7 @@ public class StimmzettelerfassungServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_allRequiredAuthoritiesArePresentButBezirkIDEvaluatorReturnsFalse() {
-      SecurityUtils.runWith(Authorities.SERVICE_SAVE_STIMMZETTELERFASSUNGTEAMSTATUS_START);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkUndWahlID("wahlID", wahlbezirkID);

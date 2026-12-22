@@ -16,7 +16,6 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.TimePrecisio
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDateTime;
 import lombok.val;
 import org.assertj.core.api.Assertions;
@@ -51,7 +50,6 @@ public class StimmzettelumschlaegeControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_STIMMZETTELUMSCHLAEGE);
     stimmzettelumschlaegeRepository.deleteAll();
   }
 
@@ -66,7 +64,6 @@ public class StimmzettelumschlaegeControllerIntegrationTest {
       val anzahlWaehler = 47;
       val anzahlWaehler2 = 11L;
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_STIMMZETTELUMSCHLAEGE);
       val entityToFind =
           new Stimmzettelumschlaege(
               new BezirkUndWahlID(wahlID, wahlbezirkID),
@@ -149,9 +146,7 @@ public class StimmzettelumschlaegeControllerIntegrationTest {
               "/businessActions/stimmzettelumschlaege/" + wahlID + "/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_STIMMZETTELUMSCHLAEGE),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_STIMMZETTELUMSCHLAEGE))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -179,7 +174,6 @@ public class StimmzettelumschlaegeControllerIntegrationTest {
           .andReturn()
           .getResponse();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_STIMMZETTELUMSCHLAEGE);
       val entityFromRepo =
           stimmzettelumschlaegeRepository.findById(requestBody.bezirkUndWahlID()).get();
 
@@ -254,7 +248,6 @@ public class StimmzettelumschlaegeControllerIntegrationTest {
         val entityToReplace =
             new Stimmzettelumschlaege(
                 new BezirkUndWahlID("wahlID", "wahlbezirkID"), LocalDateTime.now(), 47, 11L);
-        SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_STIMMZETTELUMSCHLAEGE);
         entityFromRepo = stimmzettelumschlaegeRepository.save(entityToReplace);
       }
 
@@ -280,7 +273,6 @@ public class StimmzettelumschlaegeControllerIntegrationTest {
             .andReturn()
             .getResponse();
 
-        SecurityUtils.runWith(Authorities.REPOSITORY_READ_STIMMZETTELUMSCHLAEGE);
         val replacedEntityFromRepo =
             stimmzettelumschlaegeRepository.findById(requestBody.bezirkUndWahlID()).get();
 
@@ -307,10 +299,7 @@ public class StimmzettelumschlaegeControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_SET_STIMMZETTELUMSCHLAEGE),
-                      new SimpleGrantedAuthority(
-                          Authorities.REPOSITORY_WRITE_STIMMZETTELUMSCHLAEGE))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(
                       jwt ->
                           jwt.claim("wahlbezirkID", claimWahlbezirkID)

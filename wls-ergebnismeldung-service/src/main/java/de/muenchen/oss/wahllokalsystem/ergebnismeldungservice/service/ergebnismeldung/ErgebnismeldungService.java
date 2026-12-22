@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.ergebnismeldung;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.eai.aou.model.ErgebnismeldungDTO;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.ausdruck.MeldungsartModel;
@@ -46,8 +48,8 @@ public class ErgebnismeldungService {
   private final AuthenticationService authenticationService;
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_ForceErgebnisse')"
-          + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#bezirkUndWahl.wahlbezirkID, authentication)")
+      AUTHORITY_WLS_WAHLVORSTAND
+          + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#bezirkUndWahl.wahlbezirkID, authentication)")
   public void updateSendungszeiten(@P("bezirkUndWahl") final BezirkUndWahlID bezirkUndWahlID) {
     log.info("#updateSendungszeiten");
 
@@ -59,8 +61,8 @@ public class ErgebnismeldungService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_SendErgebnisse')"
-          + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#criteria.wahlbezirkID, authentication)")
+      AUTHORITY_WLS_WAHLVORSTAND
+          + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#criteria.wahlbezirkID, authentication)")
   public boolean sendErgebnisse(
       @P("criteria") final ErgebnisseToSendCriteriaModel ergebnisseToSendCriteria) {
     ergebnismeldungValidator.validErgebnisseToSendCriteriaOrThrow(ergebnisseToSendCriteria);

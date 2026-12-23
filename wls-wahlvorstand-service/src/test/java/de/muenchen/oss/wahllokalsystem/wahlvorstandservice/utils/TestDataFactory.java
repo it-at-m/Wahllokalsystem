@@ -80,15 +80,14 @@ public class TestDataFactory {
         final String wahlbezirkID, WahlvorstandWriteDTO wahlvorstandDto) {
       List<WahlvorstandsmitgliedModel> wahlvorstandsmitgliedModelList =
           wahlvorstandDto.wahlvorstandsmitglieder().stream()
-              .map(
-                  mitglied ->
-                      new WahlvorstandsmitgliedModel(
-                          mitglied.identifikator(),
-                          mitglied.familienname(),
-                          mitglied.vorname(),
-                          MapFunktion.funktionDtoToFunktionModel(mitglied.funktion()),
-                          mitglied.funktionsname(),
-                          mitglied.anwesend()))
+              .map(mitglied ->
+                  new WahlvorstandsmitgliedModel(
+                      mitglied.identifikator(),
+                      mitglied.familienname(),
+                      mitglied.vorname(),
+                      MapFunktion.funktionDtoToFunktionModel(mitglied.funktion()),
+                      mitglied.funktionsname(),
+                      mitglied.anwesend()))
               .toList();
 
       return new WahlvorstandModel(
@@ -102,17 +101,16 @@ public class TestDataFactory {
               .wahlvorstandsmitglieder(new ArrayList<>())
               .build();
       Arrays.stream(FunktionModel.values())
-          .forEach(
-              funktion -> {
-                WahlvorstandsmitgliedModel mitglied =
-                    WahlvorstandsmitgliedModel.builder()
-                        .identifikator("FALLBACK_" + funktion + wahlbezirkID)
-                        .funktion(funktion)
-                        .familienname("______________")
-                        .vorname("______________")
-                        .build();
-                fallbackWahlvorstand.wahlvorstandsmitglieder().add(mitglied);
-              });
+          .forEach(funktion -> {
+            WahlvorstandsmitgliedModel mitglied =
+                WahlvorstandsmitgliedModel.builder()
+                    .identifikator("FALLBACK_" + funktion + wahlbezirkID)
+                    .funktion(funktion)
+                    .familienname("______________")
+                    .vorname("______________")
+                    .build();
+            fallbackWahlvorstand.wahlvorstandsmitglieder().add(mitglied);
+          });
       return fallbackWahlvorstand;
     }
   }
@@ -146,15 +144,14 @@ public class TestDataFactory {
     public static WahlvorstandDTO fromModel(WahlvorstandModel model) {
       List<WahlvorstandsmitgliedDTO> wahlvorstandsmitgliedDtoList =
           model.wahlvorstandsmitglieder().stream()
-              .map(
-                  mitglied ->
-                      new WahlvorstandsmitgliedDTO(
-                          mitglied.identifikator(),
-                          mitglied.familienname(),
-                          mitglied.vorname(),
-                          MapFunktion.funktionModelToFunktionDto(mitglied.funktion()),
-                          mitglied.funktionsname(),
-                          mitglied.anwesend()))
+              .map(mitglied ->
+                  new WahlvorstandsmitgliedDTO(
+                      mitglied.identifikator(),
+                      mitglied.familienname(),
+                      mitglied.vorname(),
+                      MapFunktion.funktionModelToFunktionDto(mitglied.funktion()),
+                      mitglied.funktionsname(),
+                      mitglied.anwesend()))
               .toList();
       return new WahlvorstandDTO(
           model.wahlbezirkID(), model.anwesenheitBeginn(), wahlvorstandsmitgliedDtoList);
@@ -236,30 +233,28 @@ public class TestDataFactory {
     public static List<WahlvorstandsmitgliedModel>
         wahlvorstandsmitgliedToWahlvorstandsmitgliedModel(List<Wahlvorstandsmitglied> mitglieder) {
       return mitglieder.stream()
-          .map(
-              m ->
-                  new WahlvorstandsmitgliedModel(
-                      m.getIdentifikator(),
-                      m.getFamilienname(),
-                      m.getVorname(),
-                      MapFunktion.funktionToFunktionModel(m.getFunktion()),
-                      m.getFunktionsname(),
-                      m.isAnwesend()))
+          .map(m ->
+              new WahlvorstandsmitgliedModel(
+                  m.getIdentifikator(),
+                  m.getFamilienname(),
+                  m.getVorname(),
+                  MapFunktion.funktionToFunktionModel(m.getFunktion()),
+                  m.getFunktionsname(),
+                  m.isAnwesend()))
           .toList();
     }
 
     public static List<Wahlvorstandsmitglied> wahlvorstandsmitgliedModelToWahlvorstandsmitglied(
         List<WahlvorstandsmitgliedModel> mitglieder) {
       return mitglieder.stream()
-          .map(
-              m ->
-                  new Wahlvorstandsmitglied(
-                      m.identifikator(),
-                      m.familienname(),
-                      m.vorname(),
-                      MapFunktion.funktionModelToFunktion(m.funktion()),
-                      m.funktionsname(),
-                      m.anwesend()))
+          .map(m ->
+              new Wahlvorstandsmitglied(
+                  m.identifikator(),
+                  m.familienname(),
+                  m.vorname(),
+                  MapFunktion.funktionModelToFunktion(m.funktion()),
+                  m.funktionsname(),
+                  m.anwesend()))
           .toList();
     }
   }

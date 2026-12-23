@@ -60,7 +60,7 @@ public class AWerteController {
         @ApiResponse(
             responseCode = "200",
             description = "A-Werte erfolgreich synchronisiert.",
-            content = @Content(schema = @Schema()))
+            content = @Content(schema = @Schema))
       })
   @PostMapping("/awerte/init")
   @ResponseStatus(HttpStatus.OK)

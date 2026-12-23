@@ -77,11 +77,10 @@ class ErgebnisseServiceSecurityTest {
       SecurityUtils.runWith(arguments.get(0, String[].class));
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.getErgebnisse(
-                      ergebnisseDTOMapper.toReferenceModel(
-                          "wahlbezirkID", "wahlID", StapelartDTO.LTW_BZW_A)))
+          .isThrownBy(() ->
+              unitUnderTest.getErgebnisse(
+                  ergebnisseDTOMapper.toReferenceModel(
+                      "wahlbezirkID", "wahlID", StapelartDTO.LTW_BZW_A)))
           .isInstanceOf(AccessDeniedException.class);
     }
 

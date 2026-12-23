@@ -12,6 +12,7 @@ spring:
         - db-h2
         - dummy.clients
         - dummy.nobezirkid.check
+  datasource.url: jdbc:h2:mem:${random.uuid}
   flyway:
     locations:
       - classpath:db/migrations/{vendor}
@@ -32,6 +33,12 @@ spring:
           batch_size: 100
           order_inserts: true
         generate_statistics: false # when true, enable logger org.hibernate.engine.internal.StatisticalLoggingSessionEventListener with debug
+  web:
+    error:
+      include-exception: false
+      include-stacktrace: never
+      whitelabel:
+        enabled: false
 
 security:
   # possible values: none, all, changing (With changing, only changing requests such as POST, PUT, DELETE are logged)
@@ -42,11 +49,6 @@ security:
 server:
   shutdown: "graceful"
   port: 8080
-  error:
-    include-exception: false
-    include-stacktrace: never
-    whitelabel:
-      enabled: false
   max-http-request-header-size: 32KB
   compression:
     enabled: true
@@ -63,9 +65,12 @@ management:
     access:
       default: none
   endpoint:
-    health.enabled: true
-    info.enabled: true
-    prometheus.enabled: true
+    health:
+      access: unrestricted
+    info:
+      access: unrestricted
+    prometheus:
+      access: unrestricted
   health:
     db:
       enabled: false
@@ -76,9 +81,13 @@ info.application.name: @project.artifactId@
 info.application.version: @project.version@
 
 service:
+  swagger.title: Ergebnismeldungservice
   info:
     oid: WLS-ERGEBNISMELDUNG
   config:
+    # Use true when the trusted proxy sends Forwarded instead of X-Forwarded-* headers.
+    # The proxy must remove untrusted forwarded headers from incoming requests.
+    forwarded.use-standard-header: false
     async:
       corePoolSize: 2
       maxPoolSize: 2

@@ -32,9 +32,8 @@ public class MBWBedenklicheStimmzettelService {
     val optionalOfBedenklicheStimmzettel =
         repository.findByBezirkUndWahlIDOrderbyOrderIndexAsc(
             bezirkUndWahlID.getWahlbezirkID(), bezirkUndWahlID.getWahlID());
-    return optionalOfBedenklicheStimmzettel.map(
-        bedenklicheStimmzettel ->
-            modelMapper.toModel(bedenklicheStimmzettel.getBedenklicheStimmzettel()));
+    return optionalOfBedenklicheStimmzettel.map(bedenklicheStimmzettel ->
+        modelMapper.toModel(bedenklicheStimmzettel.getBedenklicheStimmzettel()));
   }
 
   @PreAuthorize(

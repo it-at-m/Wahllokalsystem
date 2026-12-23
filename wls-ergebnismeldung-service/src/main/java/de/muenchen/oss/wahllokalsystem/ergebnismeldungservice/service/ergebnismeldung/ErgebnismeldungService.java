@@ -122,9 +122,8 @@ public class ErgebnismeldungService {
               val umschlaegeOfWahlbezirk =
                   stimmzettelumschlaegeService.getStimmzettelumschlaege(bezirkUndWahlID);
               yield umschlaegeOfWahlbezirk
-                  .filter(
-                      stimmzettelumschlaegeModel ->
-                          stimmzettelumschlaegeModel.urneneroeffnungsUhrzeit() != null)
+                  .filter(stimmzettelumschlaegeModel ->
+                      stimmzettelumschlaegeModel.urneneroeffnungsUhrzeit() != null)
                   .isPresent();
             }
           };

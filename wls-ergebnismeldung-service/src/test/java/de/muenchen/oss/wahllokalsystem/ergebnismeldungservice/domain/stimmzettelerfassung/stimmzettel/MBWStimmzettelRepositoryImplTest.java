@@ -239,11 +239,10 @@ class MBWStimmzettelRepositoryImplTest {
       nonMatchingStimmzettel.addAll(
           createNonValidVariants(stimmzettelWithSingleWahlvorschlagWithOnlyReststimmenModel));
 
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            stimmzettelRepository.saveAll(stimmzettelToFind);
-            stimmzettelRepository.saveAll(nonMatchingStimmzettel);
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        stimmzettelRepository.saveAll(stimmzettelToFind);
+        stimmzettelRepository.saveAll(nonMatchingStimmzettel);
+      });
 
       val result = unitUnderTest.getStapelA(wahlID, wahlbezirkID);
 
@@ -1150,11 +1149,10 @@ class MBWStimmzettelRepositoryImplTest {
       nonMatchingStimmzettel.addAll(createNonValidVariants(stimmzettelWithTwoListenkreuzen));
       nonMatchingStimmzettel.addAll(createNonValidVariants(stimmzettelWithTwoListenkreuzen));
 
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            stimmzettelRepository.saveAll(stimmzettelToFind);
-            stimmzettelRepository.saveAll(nonMatchingStimmzettel);
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        stimmzettelRepository.saveAll(stimmzettelToFind);
+        stimmzettelRepository.saveAll(nonMatchingStimmzettel);
+      });
 
       val result = unitUnderTest.getStapelC(wahlID, wahlbezirkID);
 
@@ -1190,30 +1188,27 @@ class MBWStimmzettelRepositoryImplTest {
                     wahlvorschlagID, (String key) -> new HashMap<>());
             wahlvorschlaege.stream()
                 .flatMap(wahlvorschlag -> wahlvorschlag.getKandidaten().stream())
-                .forEach(
-                    kandidat -> {
-                      val kandidatenVotes =
-                          kandidatenVotesOfWahlvorschlag.getOrDefault(
-                              kandidat.getKandidatID().getKandidatID(), 0L);
-                      kandidatenVotesOfWahlvorschlag.put(
-                          kandidat.getKandidatID().getKandidatID(),
-                          kandidatenVotes
-                              + Optional.ofNullable(kandidat.getVotesByWahlvorschlag()).orElse(0)
-                              + Optional.ofNullable(kandidat.getVotesByVoter()).orElse(0));
-                    });
+                .forEach(kandidat -> {
+                  val kandidatenVotes =
+                      kandidatenVotesOfWahlvorschlag.getOrDefault(
+                          kandidat.getKandidatID().getKandidatID(), 0L);
+                  kandidatenVotesOfWahlvorschlag.put(
+                      kandidat.getKandidatID().getKandidatID(),
+                      kandidatenVotes
+                          + Optional.ofNullable(kandidat.getVotesByWahlvorschlag()).orElse(0)
+                          + Optional.ofNullable(kandidat.getVotesByVoter()).orElse(0));
+                });
           });
 
       return wahlvorschlaegeWithKandidatenVoteCount.entrySet().stream()
-          .map(
-              entry -> {
-                val wahlvorschlagID = entry.getKey();
-                return entry.getValue().entrySet().stream()
-                    .map(
-                        kandidatVotes ->
-                            new KandidatStimmenAnzahl(
-                                wahlvorschlagID, kandidatVotes.getKey(), kandidatVotes.getValue()))
-                    .toList();
-              })
+          .map(entry -> {
+            val wahlvorschlagID = entry.getKey();
+            return entry.getValue().entrySet().stream()
+                .map(kandidatVotes ->
+                    new KandidatStimmenAnzahl(
+                        wahlvorschlagID, kandidatVotes.getKey(), kandidatVotes.getValue()))
+                .toList();
+          })
           .flatMap(Collection::stream)
           .toList();
     }
@@ -1271,11 +1266,10 @@ class MBWStimmzettelRepositoryImplTest {
                   StimmzettelGueltigkeit.BWB_PSEUDO_STIMMZETTEL_LEERER_UMSCHLAG,
                   StimmzettelGueltigkeit.LEER));
 
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            stimmzettelRepository.saveAll(stimmzettelToCount);
-            stimmzettelRepository.saveAll(nonMatchingStimmzettel);
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        stimmzettelRepository.saveAll(stimmzettelToCount);
+        stimmzettelRepository.saveAll(nonMatchingStimmzettel);
+      });
 
       val result = unitUnderTest.getStapelD(wahlID, wahlbezirkID);
 
@@ -1290,23 +1284,22 @@ class MBWStimmzettelRepositoryImplTest {
       val nonMatchingStimmzettel = new LinkedList<Stimmzettel>();
 
       Arrays.stream(StimmzettelGueltigkeit.values())
-          .forEach(
-              gueltigkeit -> {
-                if (!StimmzettelGueltigkeit.INVALID.equals(gueltigkeit)
-                    && !StimmzettelGueltigkeit.LEER.equals(gueltigkeit)
-                    && !StimmzettelGueltigkeit.BWB_PSEUDO_STIMMZETTEL_LEERER_UMSCHLAG.equals(
-                        gueltigkeit)) {
-                  nonMatchingStimmzettel.add(
-                      Instancio.of(
-                              createBlankStimmzettelModel(
-                                  wahlID,
-                                  wahlbezirkID,
-                                  teamA,
-                                  stimmzettelkennungSequenz.getAndIncrement(),
-                                  gueltigkeit))
-                          .create());
-                }
-              });
+          .forEach(gueltigkeit -> {
+            if (!StimmzettelGueltigkeit.INVALID.equals(gueltigkeit)
+                && !StimmzettelGueltigkeit.LEER.equals(gueltigkeit)
+                && !StimmzettelGueltigkeit.BWB_PSEUDO_STIMMZETTEL_LEERER_UMSCHLAG.equals(
+                    gueltigkeit)) {
+              nonMatchingStimmzettel.add(
+                  Instancio.of(
+                          createBlankStimmzettelModel(
+                              wahlID,
+                              wahlbezirkID,
+                              teamA,
+                              stimmzettelkennungSequenz.getAndIncrement(),
+                              gueltigkeit))
+                      .create());
+            }
+          });
 
       nonMatchingStimmzettel.add(
           Instancio.create(
@@ -1354,10 +1347,9 @@ class MBWStimmzettelRepositoryImplTest {
             .create();
     wrongWahlbezirkID
         .getWahlvorschlaege()
-        .forEach(
-            wahlvorschlag ->
-                wahlvorschlag.setWahlvorschlagID(
-                    "wvInvalidWahlbezirkID" + wahlvorschlagIDCounter.getAndIncrement()));
+        .forEach(wahlvorschlag ->
+            wahlvorschlag.setWahlvorschlagID(
+                "wvInvalidWahlbezirkID" + wahlvorschlagIDCounter.getAndIncrement()));
     val wrongWahlID =
         Instancio.of(stimmzettelModel)
             .set(
@@ -1370,10 +1362,9 @@ class MBWStimmzettelRepositoryImplTest {
             .create();
     wrongWahlID
         .getWahlvorschlaege()
-        .forEach(
-            wahlvorschlag ->
-                wahlvorschlag.setWahlvorschlagID(
-                    "wvInvalidWahlID" + wahlvorschlagIDCounter.getAndIncrement()));
+        .forEach(wahlvorschlag ->
+            wahlvorschlag.setWahlvorschlagID(
+                "wvInvalidWahlID" + wahlvorschlagIDCounter.getAndIncrement()));
 
     return List.of(wrongWahlbezirkID, wrongWahlID);
   }
@@ -1382,30 +1373,25 @@ class MBWStimmzettelRepositoryImplTest {
       Model<Stimmzettel> stimmzettelModel, StimmzettelGueltigkeit... gueltigkeitToExclude) {
     return Arrays.stream(StimmzettelGueltigkeit.values())
         .filter(gueltigkeit -> !Arrays.asList(gueltigkeitToExclude).contains(gueltigkeit))
-        .map(
-            gueltigkeit -> {
-              val stimmzettelInvalid =
-                  Instancio.of(stimmzettelModel)
-                      .set(
-                          field(Stimmzettel::getId),
-                          new StimmzettelID(
-                              wahlbezirkID,
-                              wahlID,
-                              teamA,
-                              stimmzettelkennungSequenz.getAndIncrement()))
-                      .set(field(Stimmzettel::getGueltigkeit), gueltigkeit)
-                      .create();
-              stimmzettelInvalid
-                  .getWahlvorschlaege()
-                  .forEach(
-                      wahlvorschlag ->
-                          wahlvorschlag.setWahlvorschlagID(
-                              "wvStimmzettel"
-                                  + gueltigkeit.name()
-                                  + wahlvorschlagIDCounter.getAndIncrement()));
+        .map(gueltigkeit -> {
+          val stimmzettelInvalid =
+              Instancio.of(stimmzettelModel)
+                  .set(
+                      field(Stimmzettel::getId),
+                      new StimmzettelID(
+                          wahlbezirkID, wahlID, teamA, stimmzettelkennungSequenz.getAndIncrement()))
+                  .set(field(Stimmzettel::getGueltigkeit), gueltigkeit)
+                  .create();
+          stimmzettelInvalid
+              .getWahlvorschlaege()
+              .forEach(wahlvorschlag ->
+                  wahlvorschlag.setWahlvorschlagID(
+                      "wvStimmzettel"
+                          + gueltigkeit.name()
+                          + wahlvorschlagIDCounter.getAndIncrement()));
 
-              return stimmzettelInvalid;
-            })
+          return stimmzettelInvalid;
+        })
         .toList();
   }
 
@@ -1436,11 +1422,10 @@ class MBWStimmzettelRepositoryImplTest {
     nonMatchingStimmzettel.addAll(
         createNonValidVariants(stimmzettelWithSingleWahlvorschlagAndInvalidVote));
 
-    transactionTemplate.executeWithoutResult(
-        status -> {
-          stimmzettelRepository.saveAll(stimmzettelToFind);
-          stimmzettelRepository.saveAll(nonMatchingStimmzettel);
-        });
+    transactionTemplate.executeWithoutResult(status -> {
+      stimmzettelRepository.saveAll(stimmzettelToFind);
+      stimmzettelRepository.saveAll(nonMatchingStimmzettel);
+    });
 
     Assertions.assertThat(stimmzettelRepository.count())
         .isEqualTo(stimmzettelToFind.size() + nonMatchingStimmzettel.size());
@@ -1489,11 +1474,10 @@ class MBWStimmzettelRepositoryImplTest {
         createNonValidVariants(
             stimmzettelWithSingleWahlvorschlagWithStreichungAndEinzelstimmeModel));
 
-    transactionTemplate.executeWithoutResult(
-        status -> {
-          stimmzettelRepository.saveAll(stimmzettelToFind);
-          stimmzettelRepository.saveAll(nonMatchingStimmzettel);
-        });
+    transactionTemplate.executeWithoutResult(status -> {
+      stimmzettelRepository.saveAll(stimmzettelToFind);
+      stimmzettelRepository.saveAll(nonMatchingStimmzettel);
+    });
 
     Assertions.assertThat(stimmzettelRepository.count())
         .isEqualTo(stimmzettelToFind.size() + nonMatchingStimmzettel.size());
@@ -1559,11 +1543,10 @@ class MBWStimmzettelRepositoryImplTest {
     nonMatchingStimmzettel.addAll(createNonValidVariants(wvStreichungModel));
     nonMatchingStimmzettel.addAll(createNonValidVariants(wvMultipleStreichungModel));
 
-    transactionTemplate.executeWithoutResult(
-        status -> {
-          stimmzettelRepository.saveAll(stimmzettelToFind);
-          stimmzettelRepository.saveAll(nonMatchingStimmzettel);
-        });
+    transactionTemplate.executeWithoutResult(status -> {
+      stimmzettelRepository.saveAll(stimmzettelToFind);
+      stimmzettelRepository.saveAll(nonMatchingStimmzettel);
+    });
 
     Assertions.assertThat(stimmzettelRepository.count())
         .isEqualTo(stimmzettelToFind.size() + nonMatchingStimmzettel.size());
@@ -1588,11 +1571,10 @@ class MBWStimmzettelRepositoryImplTest {
             createStimmzettelWithNonMatchingStimmzettelIDs(
                 validStimmzettelWithInvalidVotesAndWithOneWahlvorschlagWithOnlyReststimmen));
 
-    transactionTemplate.executeWithoutResult(
-        status -> {
-          stimmzettelRepository.saveAll(stimmzettelToFind);
-          stimmzettelRepository.saveAll(nonMatchingStimmzettel);
-        });
+    transactionTemplate.executeWithoutResult(status -> {
+      stimmzettelRepository.saveAll(stimmzettelToFind);
+      stimmzettelRepository.saveAll(nonMatchingStimmzettel);
+    });
 
     Assertions.assertThat(stimmzettelRepository.count())
         .isEqualTo(stimmzettelToFind.size() + nonMatchingStimmzettel.size());

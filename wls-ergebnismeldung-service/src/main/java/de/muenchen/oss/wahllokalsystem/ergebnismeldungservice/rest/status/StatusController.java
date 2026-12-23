@@ -42,7 +42,7 @@ public class StatusController extends AbstractController {
         @ApiResponse(
             responseCode = "204",
             description = "Es existiert kein Zustand entsprechend der Kriterien",
-            content = {@Content()})
+            content = {@Content})
       })
   @GetMapping("{wahlID}/{wahlbezirkID}")
   public ResponseEntity<StatusDTO> getStatus(

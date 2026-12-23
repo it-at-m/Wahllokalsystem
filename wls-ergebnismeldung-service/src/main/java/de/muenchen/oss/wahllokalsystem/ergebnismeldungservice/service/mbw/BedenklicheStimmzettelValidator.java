@@ -5,8 +5,8 @@ import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactor
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import java.util.Collection;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -38,7 +38,7 @@ public class BedenklicheStimmzettelValidator {
 
   private boolean isBezirkAndWahlIDValid(final BezirkUndWahlID bezirkUndWahlID) {
     return bezirkUndWahlID != null
-        && !StringUtils.isBlank(bezirkUndWahlID.getWahlID())
-        && !StringUtils.isBlank(bezirkUndWahlID.getWahlbezirkID());
+        && StringUtils.hasText(bezirkUndWahlID.getWahlID())
+        && StringUtils.hasText(bezirkUndWahlID.getWahlbezirkID());
   }
 }

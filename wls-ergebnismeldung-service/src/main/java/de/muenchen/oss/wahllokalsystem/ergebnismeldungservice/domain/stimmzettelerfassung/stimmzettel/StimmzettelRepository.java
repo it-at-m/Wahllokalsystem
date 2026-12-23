@@ -15,11 +15,11 @@ public interface StimmzettelRepository extends CrudRepository<Stimmzettel, Stimm
 
   @Query(
       """
-                DELETE FROM Stimmzettel stimmzettel
-                WHERE stimmzettel.id.wahlbezirkID = :wahlbezirkID
-                  AND stimmzettel.id.wahlID = :wahlID
-                  AND stimmzettel.id.teamID = :teamID
-                """)
+      DELETE FROM Stimmzettel stimmzettel
+      WHERE stimmzettel.id.wahlbezirkID = :wahlbezirkID
+        AND stimmzettel.id.wahlID = :wahlID
+        AND stimmzettel.id.teamID = :teamID
+      """)
   @Modifying
   void deleteByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(
       @Param("wahlbezirkID") String wahlbezirkID,

@@ -7,8 +7,8 @@ import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactor
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -20,8 +20,8 @@ public class StimmzettelumschlaegeValidator {
       final BezirkUndWahlID bezirkUndWahlId, final FachlicheWlsException exceptionOnInvalid)
       throws FachlicheWlsException {
     if (bezirkUndWahlId == null
-        || StringUtils.isBlank(bezirkUndWahlId.getWahlID())
-        || StringUtils.isBlank(bezirkUndWahlId.getWahlbezirkID())) {
+        || !StringUtils.hasText(bezirkUndWahlId.getWahlID())
+        || !StringUtils.hasText(bezirkUndWahlId.getWahlbezirkID())) {
       throw exceptionOnInvalid;
     }
   }

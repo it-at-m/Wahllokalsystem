@@ -5,7 +5,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettelerfassung.stimmzettel.Stimmzettel;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettelerfassung.stimmzettel.StimmzettelRepository;
@@ -26,8 +25,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
@@ -37,6 +36,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(
     classes = MicroServiceApplication.class,
@@ -134,11 +134,10 @@ public class StimmzettelControllerIntegrationTest {
                   .authorities(
                       new SimpleGrantedAuthority(
                           "Ergebnismeldung_BUSINESSACTION_GetStimmzettelOfTeam"))
-                  .jwt(
-                      jwt -> {
-                        jwt.claim("wahlbezirkID", wahlbezirkID);
-                        jwt.claim("teamID", teamID);
-                      }));
+                  .jwt(jwt -> {
+                    jwt.claim("wahlbezirkID", wahlbezirkID);
+                    jwt.claim("teamID", teamID);
+                  }));
     }
   }
 
@@ -183,39 +182,38 @@ public class StimmzettelControllerIntegrationTest {
                       stimmzettel4WithEqualValuesLikeStimmzettel1)))
           .andExpect(status().isCreated());
 
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            val savedStimmzettel =
-                stimmzettelRepository.findByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(
-                    wahlbezirkID, wahlID, teamID);
-            val expectedSavedStimmzettel1 =
-                stimmzettelModelMapper.toEntity(
-                    new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
-                    stimmzettelDTOMapper.toModel(stimmzettel1ToSave));
-            val expectedSavedStimmzettel2 =
-                stimmzettelModelMapper.toEntity(
-                    new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
-                    stimmzettelDTOMapper.toModel(stimmzettel2ToSave));
-            val expectedSavedStimmzettel3 =
-                stimmzettelModelMapper.toEntity(
-                    new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
-                    stimmzettelDTOMapper.toModel(stimmzettel3ToSave));
-            val expectedSavedStimmzettel4 =
-                stimmzettelModelMapper.toEntity(
-                    new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
-                    stimmzettelDTOMapper.toModel(stimmzettel4WithEqualValuesLikeStimmzettel1));
-            Assertions.assertThat(savedStimmzettel)
-                .usingRecursiveComparison()
-                .ignoringCollectionOrder()
-                .ignoringFieldsOfTypes(UUID.class)
-                .isEqualTo(
-                    List.of(
-                        expectedSavedStimmzettel1,
-                        expectedSavedStimmzettel2,
-                        expectedSavedStimmzettel3,
-                        expectedSavedStimmzettel4));
-            Assertions.assertThat(savedStimmzettel).hasSize(4);
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        val savedStimmzettel =
+            stimmzettelRepository.findByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(
+                wahlbezirkID, wahlID, teamID);
+        val expectedSavedStimmzettel1 =
+            stimmzettelModelMapper.toEntity(
+                new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
+                stimmzettelDTOMapper.toModel(stimmzettel1ToSave));
+        val expectedSavedStimmzettel2 =
+            stimmzettelModelMapper.toEntity(
+                new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
+                stimmzettelDTOMapper.toModel(stimmzettel2ToSave));
+        val expectedSavedStimmzettel3 =
+            stimmzettelModelMapper.toEntity(
+                new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
+                stimmzettelDTOMapper.toModel(stimmzettel3ToSave));
+        val expectedSavedStimmzettel4 =
+            stimmzettelModelMapper.toEntity(
+                new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
+                stimmzettelDTOMapper.toModel(stimmzettel4WithEqualValuesLikeStimmzettel1));
+        Assertions.assertThat(savedStimmzettel)
+            .usingRecursiveComparison()
+            .ignoringCollectionOrder()
+            .ignoringFieldsOfTypes(UUID.class)
+            .isEqualTo(
+                List.of(
+                    expectedSavedStimmzettel1,
+                    expectedSavedStimmzettel2,
+                    expectedSavedStimmzettel3,
+                    expectedSavedStimmzettel4));
+        Assertions.assertThat(savedStimmzettel).hasSize(4);
+      });
     }
 
     @Test
@@ -249,34 +247,33 @@ public class StimmzettelControllerIntegrationTest {
                   List.of(stimmzettel1ToSave, stimmzettel2ToSave, stimmzettel3ToSave)))
           .andExpect(status().isCreated());
 
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            val savedStimmzettel =
-                stimmzettelRepository.findByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(
-                    wahlbezirkID, wahlID, teamID);
-            val expectedSavedStimmzettel1 =
-                stimmzettelModelMapper.toEntity(
-                    new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
-                    stimmzettelDTOMapper.toModel(stimmzettel1ToSave));
-            val expectedSavedStimmzettel2 =
-                stimmzettelModelMapper.toEntity(
-                    new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
-                    stimmzettelDTOMapper.toModel(stimmzettel2ToSave));
-            val expectedSavedStimmzettel3 =
-                stimmzettelModelMapper.toEntity(
-                    new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
-                    stimmzettelDTOMapper.toModel(stimmzettel3ToSave));
-            Assertions.assertThat(savedStimmzettel)
-                .usingRecursiveComparison()
-                .ignoringCollectionOrder()
-                .ignoringFieldsOfTypes(UUID.class)
-                .isEqualTo(
-                    List.of(
-                        expectedSavedStimmzettel1,
-                        expectedSavedStimmzettel2,
-                        expectedSavedStimmzettel3));
-            Assertions.assertThat(savedStimmzettel).hasSize(3);
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        val savedStimmzettel =
+            stimmzettelRepository.findByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(
+                wahlbezirkID, wahlID, teamID);
+        val expectedSavedStimmzettel1 =
+            stimmzettelModelMapper.toEntity(
+                new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
+                stimmzettelDTOMapper.toModel(stimmzettel1ToSave));
+        val expectedSavedStimmzettel2 =
+            stimmzettelModelMapper.toEntity(
+                new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
+                stimmzettelDTOMapper.toModel(stimmzettel2ToSave));
+        val expectedSavedStimmzettel3 =
+            stimmzettelModelMapper.toEntity(
+                new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
+                stimmzettelDTOMapper.toModel(stimmzettel3ToSave));
+        Assertions.assertThat(savedStimmzettel)
+            .usingRecursiveComparison()
+            .ignoringCollectionOrder()
+            .ignoringFieldsOfTypes(UUID.class)
+            .isEqualTo(
+                List.of(
+                    expectedSavedStimmzettel1,
+                    expectedSavedStimmzettel2,
+                    expectedSavedStimmzettel3));
+        Assertions.assertThat(savedStimmzettel).hasSize(3);
+      });
     }
 
     @Test
@@ -326,18 +323,17 @@ public class StimmzettelControllerIntegrationTest {
               "Ursache: class java.lang.RuntimeException, Nachricht: mocked repo exception");
       Assertions.assertThat(responseBodyAsWlsExceptionDTO).isEqualTo(expectedWlsException);
 
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            val savedStimmzettel =
-                stimmzettelRepository.findByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(
-                    wahlbezirkID, wahlID, teamID);
-            Assertions.assertThat(savedStimmzettel)
-                .usingRecursiveComparison()
-                .ignoringCollectionOrder()
-                .ignoringFieldsOfTypes(UUID.class)
-                .isEqualTo(List.of(stimmzettel1ToReplace, stimmzettel2ToReplace));
-            Assertions.assertThat(savedStimmzettel).hasSize(2);
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        val savedStimmzettel =
+            stimmzettelRepository.findByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(
+                wahlbezirkID, wahlID, teamID);
+        Assertions.assertThat(savedStimmzettel)
+            .usingRecursiveComparison()
+            .ignoringCollectionOrder()
+            .ignoringFieldsOfTypes(UUID.class)
+            .isEqualTo(List.of(stimmzettel1ToReplace, stimmzettel2ToReplace));
+        Assertions.assertThat(savedStimmzettel).hasSize(2);
+      });
     }
 
     private MockHttpServletRequestBuilder createRequest(
@@ -358,11 +354,10 @@ public class StimmzettelControllerIntegrationTest {
                   .authorities(
                       new SimpleGrantedAuthority(
                           "Ergebnismeldung_BUSINESSACTION_WriteStimmzettelOfTeam"))
-                  .jwt(
-                      jwt -> {
-                        jwt.claim("wahlbezirkID", wahlbezirkID);
-                        jwt.claim("teamID", teamID);
-                      }))
+                  .jwt(jwt -> {
+                    jwt.claim("wahlbezirkID", wahlbezirkID);
+                    jwt.claim("teamID", teamID);
+                  }))
           .contentType(MediaType.APPLICATION_JSON)
           .content(objectMapper.writeValueAsString(requestBody));
     }
@@ -383,21 +378,20 @@ public class StimmzettelControllerIntegrationTest {
               createRequest(wahlID, wahlbezirkID, teamID, stimmzettelkennung, stimmzettelToSave))
           .andExpect(status().isCreated());
 
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            val savedStimmzettel =
-                stimmzettelRepository.findByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(
-                    wahlbezirkID, wahlID, teamID);
-            val expectedSavedStimmzettel =
-                stimmzettelModelMapper.toEntity(
-                    new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
-                    stimmzettelDTOMapper.toModel(stimmzettelToSave, stimmzettelkennung));
-            Assertions.assertThat(savedStimmzettel)
-                .usingRecursiveComparison()
-                .ignoringCollectionOrder()
-                .ignoringFieldsOfTypes(UUID.class)
-                .isEqualTo(List.of(expectedSavedStimmzettel));
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        val savedStimmzettel =
+            stimmzettelRepository.findByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(
+                wahlbezirkID, wahlID, teamID);
+        val expectedSavedStimmzettel =
+            stimmzettelModelMapper.toEntity(
+                new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
+                stimmzettelDTOMapper.toModel(stimmzettelToSave, stimmzettelkennung));
+        Assertions.assertThat(savedStimmzettel)
+            .usingRecursiveComparison()
+            .ignoringCollectionOrder()
+            .ignoringFieldsOfTypes(UUID.class)
+            .isEqualTo(List.of(expectedSavedStimmzettel));
+      });
     }
 
     @Test
@@ -419,21 +413,20 @@ public class StimmzettelControllerIntegrationTest {
               createRequest(wahlID, wahlbezirkID, teamID, stimmzettelkennung, stimmzettelToSave))
           .andExpect(status().isCreated());
 
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            val savedStimmzettel =
-                stimmzettelRepository.findByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(
-                    wahlbezirkID, wahlID, teamID);
-            val expectedSavedStimmzettel =
-                stimmzettelModelMapper.toEntity(
-                    new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
-                    stimmzettelDTOMapper.toModel(stimmzettelToSave, stimmzettelkennung));
-            Assertions.assertThat(savedStimmzettel)
-                .usingRecursiveComparison()
-                .ignoringCollectionOrder()
-                .ignoringFieldsOfTypes(UUID.class)
-                .isEqualTo(List.of(expectedSavedStimmzettel, existingStimmzettelToKeep));
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        val savedStimmzettel =
+            stimmzettelRepository.findByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(
+                wahlbezirkID, wahlID, teamID);
+        val expectedSavedStimmzettel =
+            stimmzettelModelMapper.toEntity(
+                new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, wahlID),
+                stimmzettelDTOMapper.toModel(stimmzettelToSave, stimmzettelkennung));
+        Assertions.assertThat(savedStimmzettel)
+            .usingRecursiveComparison()
+            .ignoringCollectionOrder()
+            .ignoringFieldsOfTypes(UUID.class)
+            .isEqualTo(List.of(expectedSavedStimmzettel, existingStimmzettelToKeep));
+      });
     }
 
     @Test
@@ -470,17 +463,16 @@ public class StimmzettelControllerIntegrationTest {
               "Ursache: class java.lang.RuntimeException, Nachricht: mocked repo exception");
       Assertions.assertThat(responseBodyAsWlsExceptionDTO).isEqualTo(expectedWlsException);
 
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            val savedStimmzettel =
-                stimmzettelRepository.findByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(
-                    wahlbezirkID, wahlID, teamID);
-            Assertions.assertThat(savedStimmzettel)
-                .usingRecursiveComparison()
-                .ignoringCollectionOrder()
-                .ignoringFieldsOfTypes(UUID.class)
-                .isEqualTo(List.of(existingStimmzettel));
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        val savedStimmzettel =
+            stimmzettelRepository.findByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(
+                wahlbezirkID, wahlID, teamID);
+        Assertions.assertThat(savedStimmzettel)
+            .usingRecursiveComparison()
+            .ignoringCollectionOrder()
+            .ignoringFieldsOfTypes(UUID.class)
+            .isEqualTo(List.of(existingStimmzettel));
+      });
     }
 
     private MockHttpServletRequestBuilder createRequest(
@@ -502,11 +494,10 @@ public class StimmzettelControllerIntegrationTest {
                   .authorities(
                       new SimpleGrantedAuthority(
                           "Ergebnismeldung_BUSINESSACTION_WriteStimmzettelOfTeam"))
-                  .jwt(
-                      jwt -> {
-                        jwt.claim("wahlbezirkID", wahlbezirkID);
-                        jwt.claim("teamID", teamID);
-                      }))
+                  .jwt(jwt -> {
+                    jwt.claim("wahlbezirkID", wahlbezirkID);
+                    jwt.claim("teamID", teamID);
+                  }))
           .contentType(MediaType.APPLICATION_JSON)
           .content(objectMapper.writeValueAsString(requestBody));
     }

@@ -6,7 +6,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettelerfassung.status.ErfassungStatus;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettelerfassung.status.StimmzettelerfassungStatus;
@@ -31,8 +30,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
@@ -40,6 +39,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(classes = MicroServiceApplication.class)
 @AutoConfigureMockMvc
@@ -384,10 +384,8 @@ public class StimmzettelerfassungTeamStatusControllerIntegrationTest {
                       Arrays.stream(Authorities.ALL_AUTHORITIES_SAVE_TEAMSTATUS)
                           .map(SimpleGrantedAuthority::new)
                           .toArray(SimpleGrantedAuthority[]::new))
-                  .jwt(
-                      jwt ->
-                          jwt.claim("wahlbezirkID", claimWahlbezirkID)
-                              .claim("teamID", claimTeamID)))
+                  .jwt(jwt ->
+                      jwt.claim("wahlbezirkID", claimWahlbezirkID).claim("teamID", claimTeamID)))
           .contentType(MediaType.APPLICATION_JSON)
           .content(requestBody == null ? "" : objectMapper.writeValueAsString(requestBody));
     }
@@ -478,10 +476,8 @@ public class StimmzettelerfassungTeamStatusControllerIntegrationTest {
                   .authorities(
                       new SimpleGrantedAuthority(
                           Authorities.SERVICE_GET_STIMMZETTELERFASSUNGTEAMSTATUS))
-                  .jwt(
-                      jwt ->
-                          jwt.claim("wahlbezirkID", claimWahlbezirkID)
-                              .claim("teamID", claimTeamID)));
+                  .jwt(jwt ->
+                      jwt.claim("wahlbezirkID", claimWahlbezirkID).claim("teamID", claimTeamID)));
     }
   }
 
@@ -663,10 +659,8 @@ public class StimmzettelerfassungTeamStatusControllerIntegrationTest {
                       Arrays.stream(Authorities.ALL_AUTHORITIES_SAVE_TEAMSTATUS)
                           .map(SimpleGrantedAuthority::new)
                           .toArray(SimpleGrantedAuthority[]::new))
-                  .jwt(
-                      jwt ->
-                          jwt.claim("wahlbezirkID", claimWahlbezirkID)
-                              .claim("teamID", claimTeamID)));
+                  .jwt(jwt ->
+                      jwt.claim("wahlbezirkID", claimWahlbezirkID).claim("teamID", claimTeamID)));
     }
   }
 }

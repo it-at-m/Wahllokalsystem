@@ -5,7 +5,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettelumschlaege.Stimmzettelumschlaege;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettelumschlaege.StimmzettelumschlaegeRepository;
@@ -25,14 +24,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(classes = MicroServiceApplication.class)
 @AutoConfigureMockMvc
@@ -249,7 +249,7 @@ public class StimmzettelumschlaegeControllerIntegrationTest {
 
       private Stimmzettelumschlaege entityFromRepo;
 
-      @BeforeEach()
+      @BeforeEach
       void setup() {
         val entityToReplace =
             new Stimmzettelumschlaege(
@@ -311,10 +311,8 @@ public class StimmzettelumschlaegeControllerIntegrationTest {
                       new SimpleGrantedAuthority(Authorities.SERVICE_SET_STIMMZETTELUMSCHLAEGE),
                       new SimpleGrantedAuthority(
                           Authorities.REPOSITORY_WRITE_STIMMZETTELUMSCHLAEGE))
-                  .jwt(
-                      jwt ->
-                          jwt.claim("wahlbezirkID", claimWahlbezirkID)
-                              .claim("wahlbezirksArt", "BWB")))
+                  .jwt(jwt ->
+                      jwt.claim("wahlbezirkID", claimWahlbezirkID).claim("wahlbezirksArt", "BWB")))
           .contentType(MediaType.APPLICATION_JSON)
           .content(objectMapper.writeValueAsString(requestBody));
     }

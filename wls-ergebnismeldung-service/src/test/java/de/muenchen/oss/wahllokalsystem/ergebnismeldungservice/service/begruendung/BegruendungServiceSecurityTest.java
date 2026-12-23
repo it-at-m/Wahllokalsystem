@@ -93,11 +93,10 @@ class BegruendungServiceSecurityTest {
       SecurityUtils.runWith(arguments.get(0, String[].class));
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.getBegruendung(
-                      begruendungDTOMapper.toReferenceModel(
-                          "wahlbezirkID", "wahlID", StapelartDTO.LTW_BZW_A)))
+          .isThrownBy(() ->
+              unitUnderTest.getBegruendung(
+                  begruendungDTOMapper.toReferenceModel(
+                      "wahlbezirkID", "wahlID", StapelartDTO.LTW_BZW_A)))
           .isInstanceOf(AccessDeniedException.class);
     }
 

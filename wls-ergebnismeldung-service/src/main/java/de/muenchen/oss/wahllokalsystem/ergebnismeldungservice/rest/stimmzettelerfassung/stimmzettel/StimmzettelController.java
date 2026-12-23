@@ -37,7 +37,7 @@ public class StimmzettelController {
         @ApiResponse(
             responseCode = "204",
             description = "Es sind keine Stimmzettel gespeichert",
-            content = {@Content()})
+            content = {@Content})
       })
   @GetMapping("wahl/{wahlID}/wahlbezirk/{wahlbezirkID}/team/{teamID}/stimmzettel")
   public ResponseEntity<List<StimmzettelOfTeamDTO>> getStimmzettel(

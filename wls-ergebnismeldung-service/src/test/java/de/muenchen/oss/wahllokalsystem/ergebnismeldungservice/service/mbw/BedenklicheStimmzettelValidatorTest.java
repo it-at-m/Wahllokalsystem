@@ -34,10 +34,9 @@ class BedenklicheStimmzettelValidatorTest {
     @Test
     void should_notThrowAnyException_when_parametersAreValid() {
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validateGetBedenklicheStimmzettelParameterOrThrow(
-                      new BezirkUndWahlID("wahlID", "wahlbezirkID")));
+          .isThrownBy(() ->
+              unitUnderTest.validateGetBedenklicheStimmzettelParameterOrThrow(
+                  new BezirkUndWahlID("wahlID", "wahlbezirkID")));
     }
 
     @ParameterizedTest(name = "provided exception when {1}")
@@ -52,10 +51,9 @@ class BedenklicheStimmzettelValidatorTest {
           .thenReturn(mockedException);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validateGetBedenklicheStimmzettelParameterOrThrow(
-                      arguments.get(0, BezirkUndWahlID.class)))
+          .isThrownBy(() ->
+              unitUnderTest.validateGetBedenklicheStimmzettelParameterOrThrow(
+                  arguments.get(0, BezirkUndWahlID.class)))
           .isSameAs(mockedException);
     }
 
@@ -77,10 +75,9 @@ class BedenklicheStimmzettelValidatorTest {
     @Test
     void should_notThrowAnyException_when_parametersAreValid() {
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validateSetBedenklicheStimmzettelParameterOrThrow(
-                      new BezirkUndWahlID("wahlID", "wahlbezirkID"), Collections.emptyList()));
+          .isThrownBy(() ->
+              unitUnderTest.validateSetBedenklicheStimmzettelParameterOrThrow(
+                  new BezirkUndWahlID("wahlID", "wahlbezirkID"), Collections.emptyList()));
     }
 
     @ParameterizedTest(name = "provided exception when {2}")
@@ -95,10 +92,9 @@ class BedenklicheStimmzettelValidatorTest {
           .thenReturn(mockedException);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validateSetBedenklicheStimmzettelParameterOrThrow(
-                      arguments.get(0, BezirkUndWahlID.class), arguments.get(1, Collection.class)))
+          .isThrownBy(() ->
+              unitUnderTest.validateSetBedenklicheStimmzettelParameterOrThrow(
+                  arguments.get(0, BezirkUndWahlID.class), arguments.get(1, Collection.class)))
           .isSameAs(mockedException);
     }
 

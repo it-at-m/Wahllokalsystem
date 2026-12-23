@@ -5,7 +5,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.mbw.BedenklicheStimmzettelErfassung;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.mbw.BedenklicheStimmzettelRepository;
@@ -34,8 +33,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
@@ -43,6 +42,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(
     classes = MicroServiceApplication.class,
@@ -229,25 +229,20 @@ class MBWBedenklicheStimmzettelControllerIntegrationTest {
       api.perform(request).andExpect(status().isCreated());
 
       final Collection<BedenklicherStimmzettelModel> requestBodyAsModel = new ArrayList<>();
-      requestBody.forEach(
-          bedenklicherStimmzettel -> {
-            requestBodyAsModel.add(
-                bedenklicherStimmzettelDTOMapper.toModel(bedenklicherStimmzettel));
-          });
+      requestBody.forEach(bedenklicherStimmzettel -> {
+        requestBodyAsModel.add(bedenklicherStimmzettelDTOMapper.toModel(bedenklicherStimmzettel));
+      });
 
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            val entity =
-                bedenklicheStimmzettelRepository.findById(
-                    new BezirkUndWahlID(wahlID, wahlbezirkID));
-            val expectedEntity =
-                bedenklicheStimmzettelModelMapper.toEntity(
-                    requestBodyAsModel, wahlbezirkID, wahlID);
-            Assertions.assertThat(entity.get())
-                .usingRecursiveComparison()
-                .ignoringCollectionOrder()
-                .isEqualTo(expectedEntity);
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        val entity =
+            bedenklicheStimmzettelRepository.findById(new BezirkUndWahlID(wahlID, wahlbezirkID));
+        val expectedEntity =
+            bedenklicheStimmzettelModelMapper.toEntity(requestBodyAsModel, wahlbezirkID, wahlID);
+        Assertions.assertThat(entity.get())
+            .usingRecursiveComparison()
+            .ignoringCollectionOrder()
+            .isEqualTo(expectedEntity);
+      });
     }
 
     @Test
@@ -278,16 +273,14 @@ class MBWBedenklicheStimmzettelControllerIntegrationTest {
       val expectedEntity =
           bedenklicheStimmzettelModelMapper.toEntity(requestBodyAsModel, wahlbezirkID, wahlID);
 
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            val entity =
-                bedenklicheStimmzettelRepository.findById(
-                    new BezirkUndWahlID(wahlID, wahlbezirkID));
-            Assertions.assertThat(entity.get())
-                .usingRecursiveComparison()
-                .ignoringCollectionOrder()
-                .isEqualTo(expectedEntity);
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        val entity =
+            bedenklicheStimmzettelRepository.findById(new BezirkUndWahlID(wahlID, wahlbezirkID));
+        Assertions.assertThat(entity.get())
+            .usingRecursiveComparison()
+            .ignoringCollectionOrder()
+            .isEqualTo(expectedEntity);
+      });
 
       Assertions.assertThat(bedenklicheStimmzettelRepository.count()).isEqualTo(1);
     }

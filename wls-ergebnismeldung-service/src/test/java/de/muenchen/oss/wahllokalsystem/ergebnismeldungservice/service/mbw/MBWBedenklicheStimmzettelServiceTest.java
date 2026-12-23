@@ -133,10 +133,9 @@ class MBWBedenklicheStimmzettelServiceTest {
           .thenReturn(mockedMappedModel);
 
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.setBedenklicheStimmzettel(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), modelToSave));
+          .isThrownBy(() ->
+              unitUnderTest.setBedenklicheStimmzettel(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), modelToSave));
       Mockito.verify(repository).save(mockedMappedModel);
     }
 
@@ -159,10 +158,9 @@ class MBWBedenklicheStimmzettelServiceTest {
               Mockito.eq(new BezirkUndWahlID(wahlID, wahlbezirkID)), Mockito.eq(modelToSave));
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.setBedenklicheStimmzettel(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), modelToSave))
+          .isThrownBy(() ->
+              unitUnderTest.setBedenklicheStimmzettel(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), modelToSave))
           .isEqualTo(mockedValidationException);
     }
 
@@ -192,10 +190,9 @@ class MBWBedenklicheStimmzettelServiceTest {
           .thenReturn(mockedTechnischeWlsException);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.setBedenklicheStimmzettel(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), modelToSave))
+          .isThrownBy(() ->
+              unitUnderTest.setBedenklicheStimmzettel(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), modelToSave))
           .isSameAs(mockedTechnischeWlsException);
     }
   }

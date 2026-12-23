@@ -19,10 +19,9 @@ public interface BedenklicheStimmzettelModelMapper {
     val result = new BedenklicheStimmzettelErfassung();
     result.setCompositeId(new BezirkUndWahlID(wahlID, wahlbezirkID));
 
-    bedenklicherStimmzettelModel.forEach(
-        bedenklicherStimmzettel -> {
-          result.addBedenklicheStimmzettel(toEntity(bedenklicherStimmzettel, wahlbezirkID, wahlID));
-        });
+    bedenklicherStimmzettelModel.forEach(bedenklicherStimmzettel -> {
+      result.addBedenklicheStimmzettel(toEntity(bedenklicherStimmzettel, wahlbezirkID, wahlID));
+    });
 
     return result;
   }

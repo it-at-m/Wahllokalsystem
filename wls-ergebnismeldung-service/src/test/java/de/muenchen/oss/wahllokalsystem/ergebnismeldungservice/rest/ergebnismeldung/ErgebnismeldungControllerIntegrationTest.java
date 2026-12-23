@@ -12,7 +12,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.admin.model.ServeEventQuery;
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.MicroServiceApplication;
@@ -59,20 +58,21 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.wiremock.spring.EnableWireMock;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(
     classes = MicroServiceApplication.class,
     webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
-@AutoConfigureWireMock
+@EnableWireMock
 @ActiveProfiles(profiles = {SPRING_TEST_PROFILE})
 class ErgebnismeldungControllerIntegrationTest {
 
@@ -175,10 +175,9 @@ class ErgebnismeldungControllerIntegrationTest {
                               new SimpleGrantedAuthority(Authorities.SERVICE_UPDATE_SENDUNGSZEITEN),
                               new SimpleGrantedAuthority(Authorities.SERVICE_GET_STATUS),
                               new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_STATUS))
-                          .jwt(
-                              jwt ->
-                                  jwt.claim("wahlbezirkID", wahlbezirkID)
-                                      .claim("wahlbezirksArt", "UWB")));
+                          .jwt(jwt ->
+                              jwt.claim("wahlbezirkID", wahlbezirkID)
+                                  .claim("wahlbezirksArt", "UWB")));
           mockMvc.perform(request).andExpect(status().isOk());
 
           val statusRequest =
@@ -237,10 +236,9 @@ class ErgebnismeldungControllerIntegrationTest {
                               new SimpleGrantedAuthority(Authorities.SERVICE_GET_STATUS),
                               new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_STATUS),
                               new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_STATUS))
-                          .jwt(
-                              jwt ->
-                                  jwt.claim("wahlbezirkID", "wahlbezirkID1_Wrong")
-                                      .claim("wahlbezirksArt", "UWB")));
+                          .jwt(jwt ->
+                              jwt.claim("wahlbezirkID", "wahlbezirkID1_Wrong")
+                                  .claim("wahlbezirksArt", "UWB")));
           mockMvc.perform(request).andExpect(status().isForbidden());
         }
 
@@ -279,10 +277,9 @@ class ErgebnismeldungControllerIntegrationTest {
                               new SimpleGrantedAuthority(Authorities.SERVICE_UPDATE_SENDUNGSZEITEN),
                               new SimpleGrantedAuthority(Authorities.SERVICE_GET_STATUS),
                               new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_STATUS))
-                          .jwt(
-                              jwt ->
-                                  jwt.claim("wahlbezirkID", wahlbezirkID)
-                                      .claim("wahlbezirksArt", "UWB")));
+                          .jwt(jwt ->
+                              jwt.claim("wahlbezirkID", wahlbezirkID)
+                                  .claim("wahlbezirksArt", "UWB")));
           val mockMvcResult =
               mockMvc.perform(request).andExpect(status().isBadRequest()).andReturn();
           val resultBodyAsWlsExceptionDTO =
@@ -361,10 +358,9 @@ class ErgebnismeldungControllerIntegrationTest {
                             new SimpleGrantedAuthority(
                                 Authorities.SERVICE_GET_BEDENKLICHE_STIMMZETTEL),
                             new SimpleGrantedAuthority(Authorities.SERVICE_GET_ERGEBNISSE))
-                        .jwt(
-                            jwt ->
-                                jwt.claim("wahlbezirkID", wahlbezirkID)
-                                    .claim("wahlbezirksArt", "UWB")));
+                        .jwt(jwt ->
+                            jwt.claim("wahlbezirkID", wahlbezirkID)
+                                .claim("wahlbezirksArt", "UWB")));
         mockMvc.perform(request).andExpect(status().isOk());
 
         val eaiEvents = getAllServeEvents(ServeEventQuery.forStubMapping(eaiServiceStubbing));
@@ -439,10 +435,9 @@ class ErgebnismeldungControllerIntegrationTest {
                             new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_ERGEBNISSE),
                             new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_ERGEBNISSE),
                             new SimpleGrantedAuthority(Authorities.SERVICE_GET_ERGEBNISSE))
-                        .jwt(
-                            jwt ->
-                                jwt.claim("wahlbezirkID", "wahlbezirkID_wrong")
-                                    .claim("wahlbezirksArt", "UWB")));
+                        .jwt(jwt ->
+                            jwt.claim("wahlbezirkID", "wahlbezirkID_wrong")
+                                .claim("wahlbezirksArt", "UWB")));
         mockMvc.perform(request).andExpect(status().isForbidden());
       }
 

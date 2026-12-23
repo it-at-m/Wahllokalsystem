@@ -20,7 +20,7 @@ public class WahllokalZustandService {
   private final WahllokalZustandClient wahllokalZustandClient;
 
   @PreAuthorize(
-      "hasAuthority('Monitoring_BUSINESSACTION_PostLastSeen')"
+      "(hasAuthority('WLS_WAHLVORSTAND') or hasAuthority('ERFASSUNGSTEAM'))"
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)"
           + " and @teamIDPermissionEvaluator.tokenUserteamIdMatches(#teamID, authentication)")
   public void postLastSeen(
@@ -37,7 +37,7 @@ public class WahllokalZustandService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Monitoring_BUSINESSACTION_PostLetzteAbmeldung')"
+      "(hasAuthority('WLS_WAHLVORSTAND') or hasAuthority('ERFASSUNGSTEAM'))"
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)"
           + " and @teamIDPermissionEvaluator.tokenUserteamIdMatches(#teamID, authentication)")
   public void postLetzteAbmeldung(
@@ -54,7 +54,7 @@ public class WahllokalZustandService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Monitoring_BUSINESSACTION_PostSchnellmeldungSendungsuhrzeit')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#bezirkUndWahl.wahlbezirkID, authentication)")
   public void postSchnellmeldungSendungsuhrzeit(
       @P("bezirkUndWahl") final BezirkUndWahlID bezirkUndWahlID,
@@ -68,7 +68,7 @@ public class WahllokalZustandService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Monitoring_BUSINESSACTION_PostSchnellmeldungDruckuhrzeit')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#bezirkUndWahl.wahlbezirkID, authentication)")
   public void postSchnellmeldungDruckuhrzeit(
       @P("bezirkUndWahl") final BezirkUndWahlID bezirkUndWahlID,
@@ -82,7 +82,7 @@ public class WahllokalZustandService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Monitoring_BUSINESSACTION_PostNiederschriftSendungsuhrzeit')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#bezirkUndWahl.wahlbezirkID, authentication)")
   public void postNiederschriftSendungsuhrzeit(
       @P("bezirkUndWahl") final BezirkUndWahlID bezirkUndWahlID,
@@ -96,7 +96,7 @@ public class WahllokalZustandService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Monitoring_BUSINESSACTION_PostNiederschriftDruckuhrzeit')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#bezirkUndWahl.wahlbezirkID, authentication)")
   public void postNiederschriftDruckuhrzeit(
       @P("bezirkUndWahl") final BezirkUndWahlID bezirkUndWahlID,

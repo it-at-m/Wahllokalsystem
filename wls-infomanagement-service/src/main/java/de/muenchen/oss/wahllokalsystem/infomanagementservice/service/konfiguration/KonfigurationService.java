@@ -42,7 +42,7 @@ public class KonfigurationService {
 
   private final ExceptionFactory exceptionFactory;
 
-  @PreAuthorize("hasAuthority('Infomanagement_BUSINESSACTION_GetKonfiguration')")
+  @PreAuthorize("hasAuthority('WLS_WAHLVORSTAND') or hasAuthority('ERFASSUNGSTEAM')")
   public Optional<KonfigurationModel> getKonfiguration(
       @NotNull final KonfigurationKonfigKey konfigurationKonfigKey) {
     log.info("#getKonfiguration");
@@ -78,7 +78,7 @@ public class KonfigurationService {
     return konfiguration.map(konfigurationModelMapper::toModel);
   }
 
-  @PreAuthorize("hasAuthority('Infomanagement_BUSINESSACTION_GetKonfigurationen')")
+  @PreAuthorize("hasAuthority('WLS_WAHLVORSTAND') or hasAuthority('ERFASSUNGSTEAM')")
   public List<KonfigurationModel> getAllKonfigurations() {
     log.info("#getKonfigurationen");
 
@@ -87,7 +87,7 @@ public class KonfigurationService {
         .toList();
   }
 
-  @PreAuthorize("hasAuthority('Infomanagement_BUSINESSACTION_PostKonfiguration')")
+  @PreAuthorize("hasAuthority('WLS_WAHLVORSTAND')")
   public void setKonfiguration(@NotNull final KonfigurationSetModel konfigurationSetModel) {
     log.info("#postKonfiguration");
 
@@ -104,7 +104,7 @@ public class KonfigurationService {
     }
   }
 
-  @PreAuthorize("hasAuthority('Infomanagement_BUSINESSACTION_GetKennbuchstabenListen')")
+  @PreAuthorize("hasAuthority('WLS_WAHLVORSTAND')")
   public KennbuchstabenListenModel getKennbuchstabenListen() {
     val kennbuchstaben =
         konfigurationRepository

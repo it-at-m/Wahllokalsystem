@@ -4,6 +4,7 @@ import de.muenchen.oss.wahllokalsystem.authservice.service.UserModel;
 import de.muenchen.oss.wahllokalsystem.authservice.service.UsersOfWahltagModel;
 import de.muenchen.oss.wahllokalsystem.authservice.service.WahlbezirksartModel;
 import de.muenchen.oss.wahllokalsystem.authservice.service.WahllokalUserInfoModel;
+import de.muenchen.oss.wahllokalsystem.authservice.service.WbidWahlnummerModel;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -81,7 +82,10 @@ class UserDTOMapperTest {
       val wahltag = LocalDate.now();
       val wahlbezirkID = "wahlbezirkID";
       val wahlbezirksart = WahlbezirksartDTO.UWB;
-      val wbidWahlnummer = "wbidWahlnummer";
+      val wbidWahlnummer =
+          List.of(
+              new WbidWahlnummerDTO("wahlbezirkID1", "1", "wahlID1"),
+              new WbidWahlnummerDTO("wahlbezirkID2", "2", "wahlID2"));
       val user1 =
           new WahllokalUserInfoDTO(
               wahlbezirknummer, wahltag, wahlbezirkID, wahlbezirksart, wbidWahlnummer);
@@ -97,7 +101,9 @@ class UserDTOMapperTest {
                       wahltag,
                       wahlbezirkID,
                       WahlbezirksartModel.UWB,
-                      wbidWahlnummer)));
+                      List.of(
+                          new WbidWahlnummerModel("wahlbezirkID1", "1", "wahlID1"),
+                          new WbidWahlnummerModel("wahlbezirkID2", "2", "wahlID2")))));
       Assertions.assertThat(result).isEqualTo(expectedResult);
     }
 

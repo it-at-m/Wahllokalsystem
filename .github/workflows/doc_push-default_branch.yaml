@@ -12,26 +12,10 @@ jobs:
   build-and-publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       pages: write
-    defaults:
-      run:
-        working-directory: ./docs
+      id-token: write
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version: 24.23.0
-          cache: npm
-          cache-dependency-path: docs/package-lock.json
-
-      - run: npm install
-
-      - run: npm run build
-
-      - name: Deploy
-        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./docs/.vitepress/dist
+      - uses: it-at-m/lhm_actions/action-templates/actions/action-build-docs@98e478bf72548f7526c1fa9a27218acb088ca850 # v1.7.1
+      # Only deploy documentation from the main branch to prevent unauthorized changes
+      - uses: it-at-m/lhm_actions/action-templates/actions/action-deploy-docs@98e478bf72548f7526c1fa9a27218acb088ca850 # v1.7.1

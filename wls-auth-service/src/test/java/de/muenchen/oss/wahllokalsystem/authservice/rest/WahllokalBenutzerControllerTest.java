@@ -36,7 +36,11 @@ class WahllokalBenutzerControllerTest {
       val wahltagID = "wahltagID";
       val wahllokalUser =
           new WahllokalUserInfoDTO(
-              "wahlbezirknummer", LocalDate.now(), "wbzID", WahlbezirksartDTO.UWB, "nummer");
+              "wahlbezirknummer",
+              LocalDate.now(),
+              "wbzID",
+              WahlbezirksartDTO.UWB,
+              List.of(new WbidWahlnummerDTO("wbzID", "nummer", "wahlID")));
 
       val mockedWahllokalUserAsModel = new UsersOfWahltagModel(wahltagID, Collections.emptyList());
       val mockedServiceResponse = "users as string";
@@ -58,7 +62,11 @@ class WahllokalBenutzerControllerTest {
       val wahltagID = "wahltagID";
       val wahllokalUser =
           new WahllokalUserInfoDTO(
-              "wahlbezirknummer", LocalDate.now(), "wbzID", WahlbezirksartDTO.UWB, "nummer");
+              "wahlbezirknummer",
+              LocalDate.now(),
+              "wbzID",
+              WahlbezirksartDTO.UWB,
+              List.of(new WbidWahlnummerDTO("wbzID", "nummer", "wahlID")));
 
       val mockedWahllokalUserAsModel = new UsersOfWahltagModel(wahltagID, Collections.emptyList());
       val mockedServiceException = new RuntimeException("mocked exception");

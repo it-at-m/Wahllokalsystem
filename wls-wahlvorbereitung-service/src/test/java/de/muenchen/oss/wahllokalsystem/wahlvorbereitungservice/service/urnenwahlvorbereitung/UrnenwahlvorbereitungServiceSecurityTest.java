@@ -4,19 +4,15 @@ import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.MicroServiceAppli
 import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.TestConstants;
 import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.service.common.WahlurneModel;
 import de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.Authorities;
-import de.muenchen.oss.wahllokalsystem.wls.common.exception.TechnischeWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.BezirkIDPermissionEvaluator;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.List;
-import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,7 +40,7 @@ public class UrnenwahlvorbereitungServiceSecurityTest {
 
     @Test
     void should_notThrowException_when_givenAllAuthorities() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_URNENWAHLVORBEREITUNG);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
 
@@ -59,7 +55,7 @@ public class UrnenwahlvorbereitungServiceSecurityTest {
 
     @Test
     void should_throwAccessDeniedException_when_bezirkIDPermissionEvaluatorReturnsFalse() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_URNENWAHLVORBEREITUNG);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
 
@@ -73,11 +69,12 @@ public class UrnenwahlvorbereitungServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
-    void should_throwAccessDeniedException_when_anyAuthorityMissing(
-        final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       val wahlbezirkID = "wahlbezirkID";
       Mockito.when(
@@ -88,11 +85,6 @@ public class UrnenwahlvorbereitungServiceSecurityTest {
       Assertions.assertThatThrownBy(() -> unitUnderTest.getUrnenwahlvorbereitung(wahlbezirkID))
           .isInstanceOf(AccessDeniedException.class);
     }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_GET_URNENWAHLVORBEREITUNG);
-    }
   }
 
   @Nested
@@ -100,7 +92,7 @@ public class UrnenwahlvorbereitungServiceSecurityTest {
 
     @Test
     void should_notThrowException_when_givenAllAuthorities() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_POST_URNENWAHLVORBEREITUNG);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val modelToSet =
@@ -118,7 +110,7 @@ public class UrnenwahlvorbereitungServiceSecurityTest {
 
     @Test
     void should_throwAccessDeniedException_when_bezirkIDPermissionEvaluatorReturnsFalse() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_POST_URNENWAHLVORBEREITUNG);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val modelToSet =
@@ -135,9 +127,12 @@ public class UrnenwahlvorbereitungServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_serviceAuthorityIsMissing() {
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_URNENWAHLVORBEREITUNG);
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.wahlvorbereitungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       val wahlbezirkID = "wahlbezirkID";
       val modelToSet =
@@ -151,24 +146,6 @@ public class UrnenwahlvorbereitungServiceSecurityTest {
 
       Assertions.assertThatThrownBy(() -> unitUnderTest.setUrnenwahlvorbereitung(modelToSet))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    @Test
-    void should_returnTechnischeWlsException_when_repoAuthorityIsMissing() {
-      SecurityUtils.runWith(Authorities.SERVICE_POST_URNENWAHLVORBEREITUNG);
-
-      val wahlbezirkID = "wahlbezirkID";
-      val modelToSet =
-          new UrnenwahlvorbereitungModel(
-              wahlbezirkID, 0, 0, 0, List.of(new WahlurneModel("wahlID", 1, true)));
-
-      Mockito.when(
-              bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(
-                  Mockito.eq(wahlbezirkID), Mockito.any()))
-          .thenReturn(true);
-
-      Assertions.assertThatThrownBy(() -> unitUnderTest.setUrnenwahlvorbereitung(modelToSet))
-          .isExactlyInstanceOf(TechnischeWlsException.class);
     }
   }
 }

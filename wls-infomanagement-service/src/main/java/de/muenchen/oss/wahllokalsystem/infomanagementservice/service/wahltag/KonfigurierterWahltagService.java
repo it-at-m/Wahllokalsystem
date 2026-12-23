@@ -25,14 +25,14 @@ public class KonfigurierterWahltagService {
 
   private final ExceptionFactory exceptionFactory;
 
-  @PreAuthorize("hasAuthority('Infomanagement_BUSINESSACTION_GetKonfigurierterWahltag')")
+  @PreAuthorize("hasAuthority('WLS_WAHLVORSTAND')")
   public KonfigurierterWahltagModel getKonfigurierterWahltag() {
     log.info("#getKonfigurierterWahltag");
     val entity = konfigurierterWahltagRepository.findByActive(true);
     return entity == null ? null : konfigurierterWahltagMapper.toModel(entity);
   }
 
-  @PreAuthorize("hasAuthority('Infomanagement_BUSINESSACTION_PostKonfigurierterWahltag')")
+  @PreAuthorize("hasAuthority('WLS_WAHLVORSTAND')")
   @Transactional
   public void setKonfigurierterWahltag(KonfigurierterWahltagModel konfigurierterWahltagModel) {
     log.info("#postKonfigurierterWahltag");
@@ -47,7 +47,7 @@ public class KonfigurierterWahltagService {
     konfigurierterWahltagRepository.save(konfigurierterWahltagEntity);
   }
 
-  @PreAuthorize("hasAuthority('Infomanagement_BUSINESSACTION_DeleteKonfigurierterWahltag')")
+  @PreAuthorize("hasAuthority('WLS_WAHLVORSTAND')")
   public void deleteKonfigurierterWahltag(final String wahltagID) {
     log.info("#deleteKonfigurierterWahltag");
     konfigurierterWahltagValidator.validDeleteModelOrThrow(wahltagID);
@@ -61,7 +61,7 @@ public class KonfigurierterWahltagService {
     }
   }
 
-  @PreAuthorize("hasAuthority('Infomanagement_BUSINESSACTION_GetKonfigurierteWahltage')")
+  @PreAuthorize("hasAuthority('WLS_WAHLVORSTAND')")
   public List<KonfigurierterWahltagModel> getKonfigurierteWahltage() {
     log.info("#getKonfigurierteWahltage");
     val konfigurierteWahltage =

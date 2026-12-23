@@ -11,6 +11,7 @@ import de.muenchen.oss.wahllokalsystem.authservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.authservice.domain.UserRepository;
 import de.muenchen.oss.wahllokalsystem.authservice.rest.WahlbezirksartDTO;
 import de.muenchen.oss.wahllokalsystem.authservice.rest.WahllokalUserInfoDTO;
+import de.muenchen.oss.wahllokalsystem.authservice.rest.WbidWahlnummerDTO;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
@@ -33,6 +34,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.web.filter.ForwardedHeaderFilter;
+import tools.jackson.databind.ObjectMapper;
 
 @AutoConfigureRestTestClient
 @SpringBootTest(
@@ -75,7 +77,11 @@ class UnicodeConfigurationTest {
             LocalDate.now(),
             "wbzID",
             WahlbezirksartDTO.UWB,
-            TEXT_ATTRIBUTE_DECOMPOSED);
+            List.of(
+                new WbidWahlnummerDTO(
+                    TEXT_ATTRIBUTE_DECOMPOSED,
+                    TEXT_ATTRIBUTE_DECOMPOSED,
+                    TEXT_ATTRIBUTE_DECOMPOSED)));
 
     val response =
         restTestClient
@@ -89,8 +95,18 @@ class UnicodeConfigurationTest {
 
     val users = userRepository.findByWahltagID(wahltagID);
     Assertions.assertThat(users).hasSize(sizeOfTeam);
-    Assertions.assertThat(users.stream().findFirst().get().getWbid_wahlnummer())
-        .isEqualTo(TEXT_ATTRIBUTE_COMPOSED);
+    val expectedJson =
+        new ObjectMapper()
+            .readTree(
+                """
+                {"wbid_wahlnummer":[{"wahlbezirkID":"%s","wahlnummer":"%s","wahlID":"%s"}]}
+                """
+                    .formatted(
+                        TEXT_ATTRIBUTE_COMPOSED, TEXT_ATTRIBUTE_COMPOSED, TEXT_ATTRIBUTE_COMPOSED));
+    Assertions.assertThat(users)
+        .allSatisfy(user ->
+            Assertions.assertThat(new ObjectMapper().readTree(user.getWbid_wahlnummer()))
+                .isEqualTo(expectedJson));
   }
 
   @Test

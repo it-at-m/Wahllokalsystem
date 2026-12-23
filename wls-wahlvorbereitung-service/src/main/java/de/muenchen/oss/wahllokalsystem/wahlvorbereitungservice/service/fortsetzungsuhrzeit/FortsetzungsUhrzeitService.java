@@ -22,7 +22,7 @@ public class FortsetzungsUhrzeitService {
   private final ExceptionFactory exceptionFactory;
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorbereitung_BUSINESSACTION_FortsetzungsUhrzeit')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
   public Optional<FortsetzungsUhrzeitModel> getFortsetzungsUhrzeit(
       @P("wahlbezirkID") final String wahlbezirkID) {
@@ -39,7 +39,7 @@ public class FortsetzungsUhrzeitService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Wahlvorbereitung_BUSINESSACTION_FortsetzungsUhrzeit')"
+      "hasAuthority('WLS_WAHLVORSTAND')"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#fortsetzungsUhrzeitToSet.wahlbezirkID(), authentication)")
   public void setFortsetzungsUhrzeit(
       @P("fortsetzungsUhrzeitToSet") final FortsetzungsUhrzeitModel fortsetzungsUhrzeitToSet) {

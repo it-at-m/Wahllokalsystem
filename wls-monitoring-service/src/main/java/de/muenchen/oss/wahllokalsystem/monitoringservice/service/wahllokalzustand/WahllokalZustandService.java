@@ -20,7 +20,7 @@ public class WahllokalZustandService {
   private final WahllokalZustandClient wahllokalZustandClient;
 
   @PreAuthorize(
-      "hasAuthority('WLS_WAHLVORSTAND')"
+      "(hasAuthority('WLS_WAHLVORSTAND') or hasAuthority('ERFASSUNGSTEAM'))"
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)"
           + " and @teamIDPermissionEvaluator.tokenUserteamIdMatches(#teamID, authentication)")
   public void postLastSeen(
@@ -37,7 +37,7 @@ public class WahllokalZustandService {
   }
 
   @PreAuthorize(
-      "hasAuthority('WLS_WAHLVORSTAND')"
+      "(hasAuthority('WLS_WAHLVORSTAND') or hasAuthority('ERFASSUNGSTEAM'))"
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)"
           + " and @teamIDPermissionEvaluator.tokenUserteamIdMatches(#teamID, authentication)")
   public void postLetzteAbmeldung(

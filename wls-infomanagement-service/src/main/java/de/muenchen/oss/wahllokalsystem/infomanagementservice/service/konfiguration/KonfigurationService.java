@@ -42,7 +42,7 @@ public class KonfigurationService {
 
   private final ExceptionFactory exceptionFactory;
 
-  @PreAuthorize("hasAuthority('WLS_WAHLVORSTAND')")
+  @PreAuthorize("hasAuthority('WLS_WAHLVORSTAND') or hasAuthority('ERFASSUNGSTEAM')")
   public Optional<KonfigurationModel> getKonfiguration(
       @NotNull final KonfigurationKonfigKey konfigurationKonfigKey) {
     log.info("#getKonfiguration");
@@ -78,7 +78,7 @@ public class KonfigurationService {
     return konfiguration.map(konfigurationModelMapper::toModel);
   }
 
-  @PreAuthorize("hasAuthority('WLS_WAHLVORSTAND')")
+  @PreAuthorize("hasAuthority('WLS_WAHLVORSTAND') or hasAuthority('ERFASSUNGSTEAM')")
   public List<KonfigurationModel> getAllKonfigurations() {
     log.info("#getKonfigurationen");
 

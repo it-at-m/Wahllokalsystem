@@ -49,7 +49,7 @@ public class ErgebnisseController extends AbstractController {
         @ApiResponse(
             responseCode = "204",
             description = "Es existieren keine Ergebnisse zu den entsprechenden Kriterien",
-            content = {@Content()})
+            content = {@Content})
       })
   @GetMapping("{wahlbezirkID}/{wahlID}/{stapelart}")
   public ResponseEntity<ErgebnisseDTO> getErgebnisse(
@@ -77,7 +77,7 @@ public class ErgebnisseController extends AbstractController {
         @ApiResponse(
             responseCode = "204",
             description = "Es existieren keine Ergebnisse zu den entsprechenden Kriterien",
-            content = {@Content()})
+            content = {@Content})
       })
   @GetMapping("{wahlbezirkID}/{wahlID}")
   public ResponseEntity<List<ErgebnisseDTO>> getAllErgebnisse(

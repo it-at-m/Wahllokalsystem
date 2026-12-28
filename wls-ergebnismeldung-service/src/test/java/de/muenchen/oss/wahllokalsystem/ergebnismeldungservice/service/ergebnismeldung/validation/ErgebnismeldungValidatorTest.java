@@ -61,10 +61,8 @@ class ErgebnismeldungValidatorTest {
           .thenReturn(mockedWlsException);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validBezirkUndWahlIDOrThrow(
-                      arguments.get(0, BezirkUndWahlID.class)))
+          .isThrownBy(() ->
+              unitUnderTest.validBezirkUndWahlIDOrThrow(arguments.get(0, BezirkUndWahlID.class)))
           .isSameAs(mockedWlsException);
     }
 
@@ -105,10 +103,9 @@ class ErgebnismeldungValidatorTest {
           .thenReturn(mockedWlsException);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validErgebnisseToSendCriteriaOrThrow(
-                      arguments.get(0, ErgebnisseToSendCriteriaModel.class)))
+          .isThrownBy(() ->
+              unitUnderTest.validErgebnisseToSendCriteriaOrThrow(
+                  arguments.get(0, ErgebnisseToSendCriteriaModel.class)))
           .isSameAs(mockedWlsException);
     }
 
@@ -220,15 +217,14 @@ class ErgebnismeldungValidatorTest {
       Mockito.when(validator.supportsWahlart(wahlart)).thenReturn(false);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.checkValidation(
-                      wahlart,
-                      wahlbezirkArt,
-                      wahlbezirkID,
-                      wahlID,
-                      waehlerverzeichnisNumemr,
-                      meldungsart))
+          .isThrownBy(() ->
+              unitUnderTest.checkValidation(
+                  wahlart,
+                  wahlbezirkArt,
+                  wahlbezirkID,
+                  wahlID,
+                  waehlerverzeichnisNumemr,
+                  meldungsart))
           .isInstanceOf(IllegalArgumentException.class);
 
       Mockito.verifyNoMoreInteractions(validator);

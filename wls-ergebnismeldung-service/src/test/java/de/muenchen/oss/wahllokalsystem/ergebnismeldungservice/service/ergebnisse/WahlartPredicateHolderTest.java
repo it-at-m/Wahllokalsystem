@@ -35,10 +35,9 @@ class WahlartPredicateHolderTest {
     void should_throwIllegalArgumentException_when_wahlartIsNotSupported(
         final ArgumentsAccessor arguments) {
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  underTest.getPredicateForStapelWithInvalidErgebnisse(
-                      arguments.get(0, WahlartModel.class)))
+          .isThrownBy(() ->
+              underTest.getPredicateForStapelWithInvalidErgebnisse(
+                  arguments.get(0, WahlartModel.class)))
           .isInstanceOf(IllegalArgumentException.class);
     }
 

@@ -12,9 +12,9 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
-import org.apache.commons.collections.CollectionUtils;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 @Component
 @Profile(Profiles.NOT + Profiles.DUMMY_CLIENTS)
@@ -56,9 +56,8 @@ public class BasisdatenClientImpl implements WahlenClient {
         .filter(wahl -> wahlID.equals(wahl.getWahlID()))
         .findFirst()
         .map(WahlDTO::getWahlart)
-        .orElseThrow(
-            () ->
-                exceptionFactory.createFachlicheWlsException(
-                    ExceptionConstants.BASISDATEN_WAHL_NOT_FOUND));
+        .orElseThrow(() ->
+            exceptionFactory.createFachlicheWlsException(
+                ExceptionConstants.BASISDATEN_WAHL_NOT_FOUND));
   }
 }

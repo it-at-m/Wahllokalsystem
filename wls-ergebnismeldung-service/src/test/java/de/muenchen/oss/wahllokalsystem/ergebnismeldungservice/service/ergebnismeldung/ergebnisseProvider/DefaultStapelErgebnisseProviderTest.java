@@ -50,7 +50,7 @@ class DefaultStapelErgebnisseProviderTest {
           List.of(
               gueltigesErgebnisA, ungueltigesErgebnisC, gueltigesErgebnisC, ungueltigesErgebnisF);
       final Predicate<StapelartModel> predicateForInvalidErgebnisse =
-          (stapelart) ->
+          stapelart ->
               StapelartModel.LTW_BZW_C_UNGUELTIG.equals(stapelart)
                   || StapelartModel.LTW_BZW_F_UNGUELTIG.equals(stapelart);
 
@@ -107,10 +107,9 @@ class DefaultStapelErgebnisseProviderTest {
               wahlartPredicateHolder.getPredicateForStapelWithInvalidErgebnisse(WahlartModel.SVW))
           .thenThrow(exception);
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  unitUnderTest.getErgebnismeldungErgebnisse(
-                      WAHL_ID, WAHLBEZIRK_ID, WahlartModel.SVW, MeldungsartModel.V1))
+      Assertions.assertThatThrownBy(() ->
+              unitUnderTest.getErgebnismeldungErgebnisse(
+                  WAHL_ID, WAHLBEZIRK_ID, WahlartModel.SVW, MeldungsartModel.V1))
           .isSameAs(exception);
       Mockito.verify(ergebnisseService).getAllErgebnisse(WAHL_ID, WAHLBEZIRK_ID);
       Mockito.verify(wahlartPredicateHolder)

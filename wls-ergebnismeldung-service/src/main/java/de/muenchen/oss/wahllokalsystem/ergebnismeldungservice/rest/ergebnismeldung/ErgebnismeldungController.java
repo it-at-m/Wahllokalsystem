@@ -42,7 +42,7 @@ public class ErgebnismeldungController {
         @ApiResponse(
             responseCode = "200",
             description = "Die Übermittlung war erfolgreich",
-            content = {@Content()}),
+            content = {@Content}),
         @ApiResponse(
             responseCode = "409",
             description =

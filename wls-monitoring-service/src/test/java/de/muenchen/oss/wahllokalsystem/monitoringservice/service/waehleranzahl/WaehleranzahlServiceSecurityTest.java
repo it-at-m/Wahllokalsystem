@@ -21,7 +21,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,15 +75,15 @@ public class WaehleranzahlServiceSecurityTest {
           .isThrownBy(() -> waehleranzahlService.getWahlbeteiligung(bezirkUndWahlID));
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
+    @ParameterizedTest
     @MethodSource(
-        "de.muenchen.oss.wahllokalsystem.monitoringservice.utils.SecurityTestUtils#getAuthoritiesVariations")
-    void should_failWithAccessDeniedException_when_anyAuthorityIsMissing(
-        final ArgumentsAccessor argumentsAccessor) {
+        "de.muenchen.oss.wahllokalsystem.monitoringservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
       BezirkUndWahlID bezirkUndWahlID = new BezirkUndWahlID("wahlID01", "wahlbezirkID01");
       Assertions.assertThatThrownBy(() -> waehleranzahlService.getWahlbeteiligung(bezirkUndWahlID))
           .isInstanceOf(AccessDeniedException.class);
@@ -130,15 +129,15 @@ public class WaehleranzahlServiceSecurityTest {
           .isThrownBy(() -> waehleranzahlService.postWahlbeteiligung(waehleranzahlToSave));
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
+    @ParameterizedTest
     @MethodSource(
-        "de.muenchen.oss.wahllokalsystem.monitoringservice.utils.SecurityTestUtils#getAuthoritiesVariations")
-    void should_failWithAccessDeniedException_when_anyAuthorityIsMissing(
-        final ArgumentsAccessor argumentsAccessor) throws Exception {
+        "de.muenchen.oss.wahllokalsystem.monitoringservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) throws Exception {
+      securitySetup.run();
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
 
       String wahlID = "wahlID01";
       String wahlbezirkID = "wahlbezirkID01";

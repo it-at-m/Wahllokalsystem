@@ -1,8 +1,6 @@
 package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.awerte;
 
 import ch.qos.logback.classic.Level;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.TestConstants;
@@ -22,17 +20,16 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.wiremock.spring.EnableWireMock;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(classes = MicroServiceApplication.class)
 @ActiveProfiles(TestConstants.SPRING_TEST_PROFILE)
-@AutoConfigureWireMock(port = 0)
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+@EnableWireMock
 class AWerteServiceSecurityTest {
 
   @Autowired AWerteService aWerteService;
@@ -40,8 +37,6 @@ class AWerteServiceSecurityTest {
   @Autowired AWerteRepository aWerteRepository;
 
   @Autowired ObjectMapper objectMapper;
-
-  @Autowired WireMockServer wireMockServer;
 
   @MockitoBean BezirkIDPermissionEvaluator bezirkIDPermissionEvaluator;
 
@@ -66,7 +61,7 @@ class AWerteServiceSecurityTest {
       val wahlbezirkID = "wahlbezirkID";
       val eaiWahlberechtigte = createListOfWahlberechtigteDTO();
 
-      wireMockServer.stubFor(
+      WireMock.stubFor(
           WireMock.get("/wahldaten/wahlbezirke/" + wahlbezirkID + "/wahlberechtigte")
               .willReturn(
                   WireMock.aResponse()
@@ -94,7 +89,7 @@ class AWerteServiceSecurityTest {
       val wahlbezirkID = "wahlbezirkID";
       val eaiWahlberechtigte = createListOfWahlberechtigteDTO();
 
-      wireMockServer.stubFor(
+      WireMock.stubFor(
           WireMock.get("/wahldaten/wahlbezirke/" + wahlbezirkID + "/wahlberechtigte")
               .willReturn(
                   WireMock.aResponse()
@@ -120,7 +115,7 @@ class AWerteServiceSecurityTest {
       val wahlbezirkID = "wahlbezirkID";
       val eaiWahlberechtigte = createListOfWahlberechtigteDTO();
 
-      wireMockServer.stubFor(
+      WireMock.stubFor(
           WireMock.get("/wahldaten/wahlbezirke/" + wahlbezirkID + "/wahlberechtigte")
               .willReturn(
                   WireMock.aResponse()
@@ -195,7 +190,7 @@ class AWerteServiceSecurityTest {
       val wahlbezirkIDList = List.of(wahlbezirkID);
       val eaiWahlberechtigte = getAWerteForWahlbezirkID(wahlbezirkID);
 
-      wireMockServer.stubFor(
+      WireMock.stubFor(
           WireMock.get("/wahldaten/wahlbezirke/" + wahlbezirkID + "/wahlberechtigte")
               .willReturn(
                   WireMock.aResponse()

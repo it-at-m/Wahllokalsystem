@@ -11,8 +11,8 @@ import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlI
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -24,8 +24,8 @@ public class ErgebnismeldungValidator {
 
   public void validBezirkUndWahlIDOrThrow(final BezirkUndWahlID bezirkUndWahlID) {
     if (bezirkUndWahlID == null
-        || StringUtils.isBlank(bezirkUndWahlID.getWahlID())
-        || StringUtils.isBlank(bezirkUndWahlID.getWahlbezirkID())) {
+        || !StringUtils.hasText(bezirkUndWahlID.getWahlID())
+        || !StringUtils.hasText(bezirkUndWahlID.getWahlbezirkID())) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.SENDERGEBNISSE_PARAMETER_UNVOLLSTAENDIG);
     }
@@ -34,9 +34,9 @@ public class ErgebnismeldungValidator {
   public void validErgebnisseToSendCriteriaOrThrow(
       final ErgebnisseToSendCriteriaModel ergebnisseToSendCriteria) {
     if (ergebnisseToSendCriteria == null
-        || StringUtils.isBlank(ergebnisseToSendCriteria.wahlID())
-        || StringUtils.isBlank(ergebnisseToSendCriteria.wahlbezirkID())
-        || StringUtils.isBlank(ergebnisseToSendCriteria.hauptwahlbezirkID())) {
+        || !StringUtils.hasText(ergebnisseToSendCriteria.wahlID())
+        || !StringUtils.hasText(ergebnisseToSendCriteria.wahlbezirkID())
+        || !StringUtils.hasText(ergebnisseToSendCriteria.hauptwahlbezirkID())) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.SENDERGEBNISSE_PARAMETER_UNVOLLSTAENDIG);
     }
@@ -61,9 +61,8 @@ public class ErgebnismeldungValidator {
     return electionTypeValidators.stream()
         .filter(v -> v.supportsWahlart(wahlart))
         .findAny()
-        .orElseThrow(
-            () ->
-                new IllegalArgumentException(
-                    "#checkValidation kann mit Wahlart" + wahlart.name() + " nicht umgehen :("));
+        .orElseThrow(() ->
+            new IllegalArgumentException(
+                "#checkValidation kann mit Wahlart" + wahlart.name() + " nicht umgehen :("));
   }
 }

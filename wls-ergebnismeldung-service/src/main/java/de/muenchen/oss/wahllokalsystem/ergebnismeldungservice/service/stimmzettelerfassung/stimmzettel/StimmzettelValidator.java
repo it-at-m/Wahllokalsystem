@@ -8,8 +8,8 @@ import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactor
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -29,21 +29,19 @@ public class StimmzettelValidator {
     if (stimmzettel.wahlvorschlaege() != null) {
       stimmzettel
           .wahlvorschlaege()
-          .forEach(
-              wahlvorschlag -> {
-                verifyThatWahlvorschlagIdIsGiven(wahlvorschlag);
-                verifyThatSelectedIsGiven(wahlvorschlag);
-                if (wahlvorschlag.kandidaten() != null) {
-                  wahlvorschlag
-                      .kandidaten()
-                      .forEach(
-                          kandidat -> {
-                            verifyThatIdIsGiven(kandidat);
-                            verifyThatKandidatIdIsGiven(kandidat);
-                            verifyThatDiscardedIsGiven(kandidat);
-                          });
-                }
-              });
+          .forEach(wahlvorschlag -> {
+            verifyThatWahlvorschlagIdIsGiven(wahlvorschlag);
+            verifyThatSelectedIsGiven(wahlvorschlag);
+            if (wahlvorschlag.kandidaten() != null) {
+              wahlvorschlag
+                  .kandidaten()
+                  .forEach(kandidat -> {
+                    verifyThatIdIsGiven(kandidat);
+                    verifyThatKandidatIdIsGiven(kandidat);
+                    verifyThatDiscardedIsGiven(kandidat);
+                  });
+            }
+          });
     }
   }
 
@@ -67,8 +65,8 @@ public class StimmzettelValidator {
 
   public void validOrThrow(final BezirkUndWahlID bezirkUndWahlID) {
     if (bezirkUndWahlID == null
-        || StringUtils.isBlank(bezirkUndWahlID.getWahlbezirkID())
-        || StringUtils.isBlank(bezirkUndWahlID.getWahlID())) {
+        || !StringUtils.hasText(bezirkUndWahlID.getWahlbezirkID())
+        || !StringUtils.hasText(bezirkUndWahlID.getWahlID())) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.STIMMZETTEL_ANZAHL_IDS_ARE_MISSING);
     }
@@ -107,7 +105,7 @@ public class StimmzettelValidator {
   }
 
   private void verifyThatWahlvorschlagIdIsGiven(final WahlvorschlagModel wahlvorschlag) {
-    if (StringUtils.isBlank(wahlvorschlag.wahlvorschlagID())) {
+    if (!StringUtils.hasText(wahlvorschlag.wahlvorschlagID())) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.STIMMZETTEL_WAHLVORSCHLAG_ID_IS_MISSING);
     }
@@ -128,7 +126,7 @@ public class StimmzettelValidator {
   }
 
   private void verifyThatKandidatIdIsGiven(final KandidatModel kandidat) {
-    if (StringUtils.isBlank(kandidat.id().kandidatID())) {
+    if (!StringUtils.hasText(kandidat.id().kandidatID())) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.STIMMZETTEL_KANDIDAT_KANDIDATID_IS_MISSING);
     }

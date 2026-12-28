@@ -100,14 +100,9 @@ class DefaultElectionTypeValidatorTest {
         Mockito.when(exceptionFactory.createFachlicheWlsException(any(ExceptionDataWrapper.class)))
             .thenReturn(mockedWlsException);
 
-        Assertions.assertThatThrownBy(
-                () ->
-                    unitUnderTest.checkValidation(
-                        wahlbezirkArt,
-                        wahlbezirkID,
-                        wahlID,
-                        waehlerverzeichnisNummer,
-                        requiredStapel))
+        Assertions.assertThatThrownBy(() ->
+                unitUnderTest.checkValidation(
+                    wahlbezirkArt, wahlbezirkID, wahlID, waehlerverzeichnisNummer, requiredStapel))
             .isSameAs(mockedWlsException);
       }
 
@@ -135,14 +130,9 @@ class DefaultElectionTypeValidatorTest {
                     ExceptionConstants.SENDERGEBNISSE_WAHLSCHEINE_UNVOLLSTAENDIG))
             .thenReturn(mockedWlsException);
 
-        Assertions.assertThatThrownBy(
-                () ->
-                    unitUnderTest.checkValidation(
-                        wahlbezirkArt,
-                        wahlbezirkID,
-                        wahlID,
-                        waehlerverzeichnisNummer,
-                        requiredStapel))
+        Assertions.assertThatThrownBy(() ->
+                unitUnderTest.checkValidation(
+                    wahlbezirkArt, wahlbezirkID, wahlID, waehlerverzeichnisNummer, requiredStapel))
             .isSameAs(mockedWlsException);
       }
     }
@@ -200,14 +190,9 @@ class DefaultElectionTypeValidatorTest {
         Mockito.when(exceptionFactory.createFachlicheWlsException(any(ExceptionDataWrapper.class)))
             .thenReturn(mockedWlsException);
 
-        Assertions.assertThatThrownBy(
-                () ->
-                    unitUnderTest.checkValidation(
-                        wahlbezirkArt,
-                        wahlbezirkID,
-                        wahlID,
-                        waehlerverzeichnisNummer,
-                        requiredStapel))
+        Assertions.assertThatThrownBy(() ->
+                unitUnderTest.checkValidation(
+                    wahlbezirkArt, wahlbezirkID, wahlID, waehlerverzeichnisNummer, requiredStapel))
             .isSameAs(mockedWlsException);
       }
 
@@ -238,14 +223,9 @@ class DefaultElectionTypeValidatorTest {
                     ExceptionConstants.SENDERGEBNISSE_STIMMABGABEVERMERKE_UNVOLLSTAENDIG))
             .thenReturn(mockedWlsException);
 
-        Assertions.assertThatThrownBy(
-                () ->
-                    unitUnderTest.checkValidation(
-                        wahlbezirkArt,
-                        wahlbezirkID,
-                        wahlID,
-                        waehlerverzeichnisNummer,
-                        requiredStapel))
+        Assertions.assertThatThrownBy(() ->
+                unitUnderTest.checkValidation(
+                    wahlbezirkArt, wahlbezirkID, wahlID, waehlerverzeichnisNummer, requiredStapel))
             .isSameAs(mockedWlsException);
       }
 
@@ -278,14 +258,9 @@ class DefaultElectionTypeValidatorTest {
                     ExceptionConstants.SENDERGEBNISSE_AWERTE_UNVOLLSTAENDIG))
             .thenReturn(mockedWlsException);
 
-        Assertions.assertThatThrownBy(
-                () ->
-                    unitUnderTest.checkValidation(
-                        wahlbezirkArt,
-                        wahlbezirkID,
-                        wahlID,
-                        waehlerverzeichnisNummer,
-                        requiredStapel))
+        Assertions.assertThatThrownBy(() ->
+                unitUnderTest.checkValidation(
+                    wahlbezirkArt, wahlbezirkID, wahlID, waehlerverzeichnisNummer, requiredStapel))
             .isSameAs(mockedWlsException);
       }
 

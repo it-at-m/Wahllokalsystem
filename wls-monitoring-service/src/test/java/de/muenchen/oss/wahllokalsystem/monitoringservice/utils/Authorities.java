@@ -7,4 +7,5 @@ import lombok.NoArgsConstructor;
 public class Authorities {
 
   public static final String WLS_WAHLVORSTAND = "WLS_WAHLVORSTAND";
+  public static final String ERFASSUNGSTEAM = "ERFASSUNGSTEAM";
 }

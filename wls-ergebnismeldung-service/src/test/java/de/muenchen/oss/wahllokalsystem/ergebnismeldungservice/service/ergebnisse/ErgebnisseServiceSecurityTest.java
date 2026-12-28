@@ -66,11 +66,10 @@ class ErgebnisseServiceSecurityTest {
     void should_throwAccessDeniedException_when_requiredAuthorityIsMissing() {
       SecurityUtils.runWith();
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.getErgebnisse(
-                      ergebnisseDTOMapper.toReferenceModel(
-                          "wahlbezirkID", "wahlID", StapelartDTO.LTW_BZW_A)))
+          .isThrownBy(() ->
+              unitUnderTest.getErgebnisse(
+                  ergebnisseDTOMapper.toReferenceModel(
+                      "wahlbezirkID", "wahlID", StapelartDTO.LTW_BZW_A)))
           .isInstanceOf(AccessDeniedException.class);
     }
 

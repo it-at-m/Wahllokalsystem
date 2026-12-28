@@ -45,10 +45,9 @@ class ErgebnisseValidatorTest {
         final ArgumentsAccessor arguments) {
       val mockedWlsException = FachlicheWlsException.withCode("").buildWithMessage("");
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validReferenceOrThrow(
-                      arguments.get(0, ErgebnisseReferenceModel.class), mockedWlsException))
+          .isThrownBy(() ->
+              unitUnderTest.validReferenceOrThrow(
+                  arguments.get(0, ErgebnisseReferenceModel.class), mockedWlsException))
           .isSameAs(mockedWlsException);
     }
 

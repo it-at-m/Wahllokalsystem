@@ -35,7 +35,7 @@ public class UrnenwahlSchliessungsUhrzeitController extends AbstractController {
         @ApiResponse(
             responseCode = "204",
             description = "Keine Daten vorhanden",
-            content = @Content(schema = @Schema()))
+            content = @Content(schema = @Schema))
       })
   @GetMapping("{wahlbezirkID}")
   public ResponseEntity<UrnenwahlSchliessungsUhrzeitDTO> getUrnenwahlSchliessungsUhrzeit(

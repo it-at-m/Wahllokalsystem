@@ -64,18 +64,15 @@ public class StimmabgabevermerkeDTOMapperTest {
 
       Assertions.assertThat(
               result.vermerke().stream()
-                  .allMatch(
-                      (vermerk) ->
-                          vermerk.stimmzettel().stream()
-                              .allMatch(
-                                  (sz) ->
-                                      sz.stimmzettelart().name().equals(stimmzettelart.name()))))
+                  .allMatch(vermerk ->
+                      vermerk.stimmzettel().stream()
+                          .allMatch(
+                              sz -> sz.stimmzettelart().name().equals(stimmzettelart.name()))))
           .isTrue();
       Assertions.assertThat(
               result.eingenommeneWahlscheine().stream()
-                  .allMatch(
-                      (wahlschein) ->
-                          wahlschein.stimmzettelart().name().equals(stimmzettelart.name())))
+                  .allMatch(wahlschein ->
+                      wahlschein.stimmzettelart().name().equals(stimmzettelart.name())))
           .isTrue();
     }
   }
@@ -130,18 +127,15 @@ public class StimmabgabevermerkeDTOMapperTest {
 
       Assertions.assertThat(
               result.vermerke().stream()
-                  .allMatch(
-                      (vermerk) ->
-                          vermerk.stimmzettel().stream()
-                              .allMatch(
-                                  (sz) ->
-                                      sz.stimmzettelart().name().equals(stimmzettelart.name()))))
+                  .allMatch(vermerk ->
+                      vermerk.stimmzettel().stream()
+                          .allMatch(
+                              sz -> sz.stimmzettelart().name().equals(stimmzettelart.name()))))
           .isTrue();
       Assertions.assertThat(
               result.eingenommeneWahlscheine().stream()
-                  .allMatch(
-                      (wahlschein) ->
-                          wahlschein.stimmzettelart().name().equals(stimmzettelart.name())))
+                  .allMatch(wahlschein ->
+                      wahlschein.stimmzettelart().name().equals(stimmzettelart.name())))
           .isTrue();
     }
   }

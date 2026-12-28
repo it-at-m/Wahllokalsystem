@@ -5,8 +5,8 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.exception.Exceptio
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.FachlicheWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -19,8 +19,8 @@ public class StimmabgabevermerkeValidator {
       final FachlicheWlsException exceptionOnInvalid)
       throws FachlicheWlsException {
     if (bezirkIDUndWaehlerverzeichnisNummer == null
-        || StringUtils.isBlank(bezirkIDUndWaehlerverzeichnisNummer.getWahlbezirkID())
-        || StringUtils.isBlank(bezirkIDUndWaehlerverzeichnisNummer.getWahlID())
+        || !StringUtils.hasText(bezirkIDUndWaehlerverzeichnisNummer.getWahlbezirkID())
+        || !StringUtils.hasText(bezirkIDUndWaehlerverzeichnisNummer.getWahlID())
         || (bezirkIDUndWaehlerverzeichnisNummer.getWaehlerverzeichnisNummer()) == null) {
       throw exceptionOnInvalid;
     }

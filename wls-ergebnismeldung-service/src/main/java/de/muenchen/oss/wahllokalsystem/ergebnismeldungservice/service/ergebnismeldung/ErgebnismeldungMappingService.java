@@ -159,11 +159,10 @@ public class ErgebnismeldungMappingService {
 
     long erfassteStimmabgabevermerke =
         wahldatenSet.getVermerke().stream()
-            .mapToLong(
-                vermerke ->
-                    vermerke.getStimmzettel().stream()
-                        .mapToLong(StimmabgabevermerkeStimmzettel::getAnzahl)
-                        .sum())
+            .mapToLong(vermerke ->
+                vermerke.getStimmzettel().stream()
+                    .mapToLong(StimmabgabevermerkeStimmzettel::getAnzahl)
+                    .sum())
             .sum();
     bWerte.setB1(erfassteStimmabgabevermerke);
     bWerte.setB(erfassteStimmabgabevermerke + eingenommeneWahlscheine);

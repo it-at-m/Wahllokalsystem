@@ -52,10 +52,9 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
       SecurityUtils.runWith(REQUIRED_AUTHORITY);
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.getBedenklicheStimmzettelOrderedByOrderIndexAsc(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID)));
+          .isThrownBy(() ->
+              unitUnderTest.getBedenklicheStimmzettelOrderedByOrderIndexAsc(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID)));
     }
 
     @Test
@@ -70,10 +69,9 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
       SecurityUtils.runWith(REQUIRED_AUTHORITY + "sthElse");
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.getBedenklicheStimmzettelOrderedByOrderIndexAsc(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID)))
+          .isThrownBy(() ->
+              unitUnderTest.getBedenklicheStimmzettelOrderedByOrderIndexAsc(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID)))
           .isInstanceOf(AccessDeniedException.class);
     }
 
@@ -89,10 +87,9 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
       SecurityUtils.runWith(REQUIRED_AUTHORITY);
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.getBedenklicheStimmzettelOrderedByOrderIndexAsc(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID)))
+          .isThrownBy(() ->
+              unitUnderTest.getBedenklicheStimmzettelOrderedByOrderIndexAsc(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID)))
           .isInstanceOf(AccessDeniedException.class);
     }
   }
@@ -112,10 +109,9 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
       SecurityUtils.runWith(REQUIRED_AUTHORITY);
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.setBedenklicheStimmzettel(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), Collections.emptyList()));
+          .isThrownBy(() ->
+              unitUnderTest.setBedenklicheStimmzettel(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), Collections.emptyList()));
     }
 
     @Test
@@ -130,10 +126,9 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
       SecurityUtils.runWith(REQUIRED_AUTHORITY + "sthElse");
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.setBedenklicheStimmzettel(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), Collections.emptyList()))
+          .isThrownBy(() ->
+              unitUnderTest.setBedenklicheStimmzettel(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), Collections.emptyList()))
           .isInstanceOf(AccessDeniedException.class);
     }
 
@@ -149,10 +144,9 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
       SecurityUtils.runWith(REQUIRED_AUTHORITY);
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.setBedenklicheStimmzettel(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), Collections.emptyList()))
+          .isThrownBy(() ->
+              unitUnderTest.setBedenklicheStimmzettel(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), Collections.emptyList()))
           .isInstanceOf(AccessDeniedException.class);
     }
   }
@@ -172,10 +166,8 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
       SecurityUtils.runWith(REQUIRED_AUTHORITY);
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.hasBedenklicheStimmzettel(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID)));
+          .isThrownBy(() ->
+              unitUnderTest.hasBedenklicheStimmzettel(new BezirkUndWahlID(wahlID, wahlbezirkID)));
     }
 
     @Test
@@ -190,10 +182,8 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
       SecurityUtils.runWith(REQUIRED_AUTHORITY + "sthElse");
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.hasBedenklicheStimmzettel(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID)))
+          .isThrownBy(() ->
+              unitUnderTest.hasBedenklicheStimmzettel(new BezirkUndWahlID(wahlID, wahlbezirkID)))
           .isInstanceOf(AccessDeniedException.class);
     }
 
@@ -209,10 +199,8 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
       SecurityUtils.runWith(REQUIRED_AUTHORITY);
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.hasBedenklicheStimmzettel(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID)))
+          .isThrownBy(() ->
+              unitUnderTest.hasBedenklicheStimmzettel(new BezirkUndWahlID(wahlID, wahlbezirkID)))
           .isInstanceOf(AccessDeniedException.class);
     }
   }
@@ -232,10 +220,9 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
       SecurityUtils.runWith(REQUIRED_AUTHORITY);
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.getAnzahlUngueltigeBedenklicheStimmzettel(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID)));
+          .isThrownBy(() ->
+              unitUnderTest.getAnzahlUngueltigeBedenklicheStimmzettel(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID)));
     }
 
     @Test
@@ -250,10 +237,9 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
       SecurityUtils.runWith(REQUIRED_AUTHORITY + "sthElse");
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.getAnzahlUngueltigeBedenklicheStimmzettel(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID)))
+          .isThrownBy(() ->
+              unitUnderTest.getAnzahlUngueltigeBedenklicheStimmzettel(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID)))
           .isInstanceOf(AccessDeniedException.class);
     }
 
@@ -269,10 +255,9 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
       SecurityUtils.runWith(REQUIRED_AUTHORITY);
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.getAnzahlUngueltigeBedenklicheStimmzettel(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID)))
+          .isThrownBy(() ->
+              unitUnderTest.getAnzahlUngueltigeBedenklicheStimmzettel(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID)))
           .isInstanceOf(AccessDeniedException.class);
     }
   }

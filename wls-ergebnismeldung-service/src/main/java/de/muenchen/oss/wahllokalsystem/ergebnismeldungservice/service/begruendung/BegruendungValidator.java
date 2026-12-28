@@ -4,8 +4,8 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.exception.Exceptio
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.FachlicheWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -15,8 +15,8 @@ public class BegruendungValidator {
 
   public void validReferenceOrThrow(final BegruendungReferenceModel begruendungReferenceModel)
       throws FachlicheWlsException {
-    if (StringUtils.isBlank(begruendungReferenceModel.wahlbezirkID())
-        || StringUtils.isBlank(begruendungReferenceModel.wahlID())
+    if (!StringUtils.hasText(begruendungReferenceModel.wahlbezirkID())
+        || !StringUtils.hasText(begruendungReferenceModel.wahlID())
         || begruendungReferenceModel.stapelart() == null) {
       throw exceptionFactory.createFachlicheWlsException(
           ExceptionConstants.GET_BEGRUENDUNG_PARAMETER_UNVOLLSTAENDIG);

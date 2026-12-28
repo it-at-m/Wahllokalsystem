@@ -30,10 +30,8 @@ public class MonitoringClient implements StatusClient {
       throws WlsException {
     val schnellmeldungGesendet =
         statusClientMapper.toSendungsdatenDTO(bezirkUndWahlID, schnellmeldungSendungsuhrzeit);
-    callApiWithExceptionMapping(
-        () ->
-            wahllokalZustandControllerApi.postSchnellmeldungSendungsuhrzeit(
-                schnellmeldungGesendet));
+    callApiWithExceptionMapping(() ->
+        wahllokalZustandControllerApi.postSchnellmeldungSendungsuhrzeit(schnellmeldungGesendet));
   }
 
   @Override
@@ -52,9 +50,8 @@ public class MonitoringClient implements StatusClient {
       throws WlsException {
     val niederschriftGesendet =
         statusClientMapper.toSendungsdatenDTO(bezirkUndWahlID, niederschriftSendungsuhrzeit);
-    callApiWithExceptionMapping(
-        () ->
-            wahllokalZustandControllerApi.postNiederschriftSendungsuhrzeit(niederschriftGesendet));
+    callApiWithExceptionMapping(() ->
+        wahllokalZustandControllerApi.postNiederschriftSendungsuhrzeit(niederschriftGesendet));
   }
 
   @Override

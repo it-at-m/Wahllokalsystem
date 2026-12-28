@@ -47,7 +47,7 @@ public class MBWBedenklicheStimmzettelController extends AbstractController {
         @ApiResponse(
             responseCode = "204",
             description = "Es wurden keine bedenkliche Stimmzettel gepflegt",
-            content = {@Content()})
+            content = {@Content})
       })
   @GetMapping("/{wahlID}/wahlbezirk/{wahlbezirkID}/bedenklicheStimmzettel")
   public ResponseEntity<Collection<BedenklicherStimmzettelDTO>>

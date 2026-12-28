@@ -45,34 +45,30 @@ public class Mapping {
   public Set<ErgebnisDTO> toDtoErgebnisseSet(final Collection<ErgebnisseModel> ergebnisse) {
     final Map<ErgebnisKey, ErgebnisDTO> aggregierteErgebnisse = new HashMap<>();
 
-    ergebnisse.forEach(
-        ergebnisList -> {
-          val stapelart = ergebnisList.stapelart();
-          ergebnisList
-              .ergebnisse()
-              .forEach(
-                  ergebnis -> {
-                    ErgebnisDTO aoueaiErgebnis = new ErgebnisDTO();
-                    aoueaiErgebnis.setErgebnis(ergebnis.ergebnis());
-                    aoueaiErgebnis.setKandidatID(ergebnis.kandidatID());
-                    aoueaiErgebnis.setWahlvorschlagID(ergebnis.wahlvorschlagID());
+    ergebnisse.forEach(ergebnisList -> {
+      val stapelart = ergebnisList.stapelart();
+      ergebnisList
+          .ergebnisse()
+          .forEach(ergebnis -> {
+            ErgebnisDTO aoueaiErgebnis = new ErgebnisDTO();
+            aoueaiErgebnis.setErgebnis(ergebnis.ergebnis());
+            aoueaiErgebnis.setKandidatID(ergebnis.kandidatID());
+            aoueaiErgebnis.setWahlvorschlagID(ergebnis.wahlvorschlagID());
 
-                    val wahlvorschlagsordnungszahl = ergebnis.wahlvorschlagsordnungszahl();
-                    if (wahlvorschlagsordnungszahl == null) {
-                      log.warn(
-                          "toAoueaiErgebnisseSet 4.1.1  fehler - wahlvorschlagsordnungszahl is null");
-                      log.warn("toAoueaiErgebnisseSet 4.1.1.1  ergebnisse: {} ", ergebnisse);
-                      log.warn("toAoueaiErgebnisseSet 4.1.1.2  ergebnisList: {} ", ergebnisList);
-                      log.warn("toAoueaiErgebnisseSet 4.1.1.3  ergebnis: {} ", ergebnis);
-                    }
-                    aoueaiErgebnis.setWahlvorschlagsordnungszahl(wahlvorschlagsordnungszahl);
+            val wahlvorschlagsordnungszahl = ergebnis.wahlvorschlagsordnungszahl();
+            if (wahlvorschlagsordnungszahl == null) {
+              log.warn("toAoueaiErgebnisseSet 4.1.1  fehler - wahlvorschlagsordnungszahl is null");
+              log.warn("toAoueaiErgebnisseSet 4.1.1.1  ergebnisse: {} ", ergebnisse);
+              log.warn("toAoueaiErgebnisseSet 4.1.1.2  ergebnisList: {} ", ergebnisList);
+              log.warn("toAoueaiErgebnisseSet 4.1.1.3  ergebnis: {} ", ergebnis);
+            }
+            aoueaiErgebnis.setWahlvorschlagsordnungszahl(wahlvorschlagsordnungszahl);
 
-                    aoueaiErgebnis.setStimmenart(stapelart.name());
-                    val key = createErgebnisKey(stapelart, ergebnis);
-                    aggregierteErgebnisse.merge(
-                        key, aoueaiErgebnis, SUM_ERGEBNIS_INTO_FIRST_ARGUMENT);
-                  });
-        });
+            aoueaiErgebnis.setStimmenart(stapelart.name());
+            val key = createErgebnisKey(stapelart, ergebnis);
+            aggregierteErgebnisse.merge(key, aoueaiErgebnis, SUM_ERGEBNIS_INTO_FIRST_ARGUMENT);
+          });
+    });
 
     return new HashSet<>(aggregierteErgebnisse.values());
   }
@@ -89,13 +85,12 @@ public class Mapping {
   public Set<UngueltigeStimmzettelDTO> toDtoSet(
       final Collection<ErgebnisseModel> ungueltigeErgebnisse) {
     Set<UngueltigeStimmzettelDTO> ungueltigeStimmzettelSet = new HashSet<>();
-    ungueltigeErgebnisse.forEach(
-        ungueltigesErgebnis -> {
-          val stapelart = ungueltigesErgebnis.stapelart();
-          ungueltigesErgebnis
-              .ergebnisse()
-              .forEach(ergebnis -> ungueltigeStimmzettelSet.add(toDto(ergebnis, stapelart)));
-        });
+    ungueltigeErgebnisse.forEach(ungueltigesErgebnis -> {
+      val stapelart = ungueltigesErgebnis.stapelart();
+      ungueltigesErgebnis
+          .ergebnisse()
+          .forEach(ergebnis -> ungueltigeStimmzettelSet.add(toDto(ergebnis, stapelart)));
+    });
     return ungueltigeStimmzettelSet;
   }
 

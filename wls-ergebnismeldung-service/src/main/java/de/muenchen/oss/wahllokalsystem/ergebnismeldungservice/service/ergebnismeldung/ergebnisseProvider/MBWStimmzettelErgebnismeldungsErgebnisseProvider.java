@@ -28,28 +28,26 @@ public class MBWStimmzettelErgebnismeldungsErgebnisseProvider {
 
     val stapelA =
         mbwStimmzettelService.getStapelA(new BezirkUndWahlID(wahlID, wahlbezirkID)).stream()
-            .map(
-                entry ->
-                    new ErgebnisModel(
-                        entry.wahlvorschlagID(),
-                        null,
-                        PSEUDO_WAHLVORSCHLAGORDNUNGSZAHL,
-                        entry.anzahl(),
-                        null))
+            .map(entry ->
+                new ErgebnisModel(
+                    entry.wahlvorschlagID(),
+                    null,
+                    PSEUDO_WAHLVORSCHLAGORDNUNGSZAHL,
+                    entry.anzahl(),
+                    null))
             .toList();
     gueltigeErgebnisse.add(
         new ErgebnisseModel(wahlbezirkID, wahlID, StapelartModel.MBW_A, stapelA));
 
     val stapelB =
         mbwStimmzettelService.getStapelB(new BezirkUndWahlID(wahlID, wahlbezirkID)).stream()
-            .map(
-                entry ->
-                    new ErgebnisModel(
-                        entry.wahlvorschlagID(),
-                        null,
-                        PSEUDO_WAHLVORSCHLAGORDNUNGSZAHL,
-                        entry.anzahl(),
-                        null))
+            .map(entry ->
+                new ErgebnisModel(
+                    entry.wahlvorschlagID(),
+                    null,
+                    PSEUDO_WAHLVORSCHLAGORDNUNGSZAHL,
+                    entry.anzahl(),
+                    null))
             .toList();
     gueltigeErgebnisse.add(
         new ErgebnisseModel(wahlbezirkID, wahlID, StapelartModel.MBW_B, stapelB));
@@ -57,14 +55,13 @@ public class MBWStimmzettelErgebnismeldungsErgebnisseProvider {
     if (!MeldungsartModel.V3.equals(meldungsartModel)) {
       val stapelBC =
           mbwStimmzettelService.getStapelBC(new BezirkUndWahlID(wahlID, wahlbezirkID)).stream()
-              .map(
-                  entry ->
-                      new ErgebnisModel(
-                          entry.wahlvorschlagID(),
-                          entry.kandidatID(),
-                          PSEUDO_WAHLVORSCHLAGORDNUNGSZAHL,
-                          entry.anzahl(),
-                          null))
+              .map(entry ->
+                  new ErgebnisModel(
+                      entry.wahlvorschlagID(),
+                      entry.kandidatID(),
+                      PSEUDO_WAHLVORSCHLAGORDNUNGSZAHL,
+                      entry.anzahl(),
+                      null))
               .toList();
       gueltigeErgebnisse.add(
           new ErgebnisseModel(wahlbezirkID, wahlID, StapelartModel.MBW_B_C, stapelBC));

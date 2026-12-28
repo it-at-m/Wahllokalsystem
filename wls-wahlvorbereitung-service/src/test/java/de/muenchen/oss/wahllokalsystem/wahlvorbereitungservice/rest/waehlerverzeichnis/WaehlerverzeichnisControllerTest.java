@@ -51,10 +51,9 @@ class WaehlerverzeichnisControllerTest {
           .thenReturn(mockedDTOMappedToModel);
 
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.postWaehlerverzeichnis(
-                      wahlbezirkID, waehlerverzeichnisNummer, requestDTO));
+          .isThrownBy(() ->
+              unitUnderTest.postWaehlerverzeichnis(
+                  wahlbezirkID, waehlerverzeichnisNummer, requestDTO));
 
       Mockito.verify(waehlerverzeichnisService).setWaehlerverzeichnis(mockedDTOMappedToModel);
     }

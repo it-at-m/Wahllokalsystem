@@ -67,18 +67,16 @@ class StimmzettelDTOMapperTest {
     private StimmzettelOfTeamModel createExpectedModel(final StimmzettelOfTeamDTO dto) {
       val expectedWahlvorstandBeschlussvorschlag =
           dto.wahlvorstandBeschlussvorschlag().stream()
-              .map(
-                  givenBeschlussvorschlag ->
-                      new WahlvorstandBeschlussgrundModel(givenBeschlussvorschlag.text()))
+              .map(givenBeschlussvorschlag ->
+                  new WahlvorstandBeschlussgrundModel(givenBeschlussvorschlag.text()))
               .toList();
 
       val expectedSystemBeschlussvorschlag =
           dto.systemBeschlussvorschlag().stream()
-              .map(
-                  givenSystemBeschlussvorschlag ->
-                      new SystemBeschlussgrundModel(
-                          SystemBeschlussgrundEnumModel.valueOf(
-                              givenSystemBeschlussvorschlag.reason().name())))
+              .map(givenSystemBeschlussvorschlag ->
+                  new SystemBeschlussgrundModel(
+                      SystemBeschlussgrundEnumModel.valueOf(
+                          givenSystemBeschlussvorschlag.reason().name())))
               .toList();
 
       val expectedBeschlussfassung =
@@ -89,27 +87,25 @@ class StimmzettelDTOMapperTest {
 
       val expectedWahlvorschlaege =
           dto.wahlvorschlaege().stream()
-              .map(
-                  givenWahlvorschlag -> {
-                    val expectedKandidaten =
-                        givenWahlvorschlag.kandidaten().stream()
-                            .map(
-                                givenKandidat ->
-                                    new KandidatModel(
-                                        new KandidatIdModel(
-                                            givenKandidat.id().kandidatID(),
-                                            givenKandidat.id().nennungsNummer()),
-                                        givenKandidat.discarded(),
-                                        givenKandidat.votesByVoter(),
-                                        givenKandidat.invalidVotes(),
-                                        givenKandidat.votesByWahlvorschlag()))
-                            .toList();
+              .map(givenWahlvorschlag -> {
+                val expectedKandidaten =
+                    givenWahlvorschlag.kandidaten().stream()
+                        .map(givenKandidat ->
+                            new KandidatModel(
+                                new KandidatIdModel(
+                                    givenKandidat.id().kandidatID(),
+                                    givenKandidat.id().nennungsNummer()),
+                                givenKandidat.discarded(),
+                                givenKandidat.votesByVoter(),
+                                givenKandidat.invalidVotes(),
+                                givenKandidat.votesByWahlvorschlag()))
+                        .toList();
 
-                    return new WahlvorschlagModel(
-                        givenWahlvorschlag.wahlvorschlagID(),
-                        givenWahlvorschlag.selected(),
-                        expectedKandidaten);
-                  })
+                return new WahlvorschlagModel(
+                    givenWahlvorschlag.wahlvorschlagID(),
+                    givenWahlvorschlag.selected(),
+                    expectedKandidaten);
+              })
               .toList();
 
       return new StimmzettelOfTeamModel(
@@ -150,18 +146,16 @@ class StimmzettelDTOMapperTest {
     private StimmzettelOfTeamDTO createExpectedDTO(final StimmzettelOfTeamModel model) {
       val expectedWahlvorstandBeschlussvorschlag =
           model.wahlvorstandBeschlussvorschlag().stream()
-              .map(
-                  givenBeschlussvorschlag ->
-                      new WahlvorstandBeschlussgrundDTO(givenBeschlussvorschlag.text()))
+              .map(givenBeschlussvorschlag ->
+                  new WahlvorstandBeschlussgrundDTO(givenBeschlussvorschlag.text()))
               .toList();
 
       val expectedSystemBeschlussvorschlag =
           model.systemBeschlussvorschlag().stream()
-              .map(
-                  givenSystemBeschlussvorschlag ->
-                      new SystemBeschlussgrundDTO(
-                          SystemBeschlussgrundEnumDTO.valueOf(
-                              givenSystemBeschlussvorschlag.reason().name())))
+              .map(givenSystemBeschlussvorschlag ->
+                  new SystemBeschlussgrundDTO(
+                      SystemBeschlussgrundEnumDTO.valueOf(
+                          givenSystemBeschlussvorschlag.reason().name())))
               .toList();
 
       val expectedBeschlussfassung =
@@ -172,27 +166,25 @@ class StimmzettelDTOMapperTest {
 
       val expectedWahlvorschlaege =
           model.wahlvorschlaege().stream()
-              .map(
-                  givenWahlvorschlag -> {
-                    val expectedKandidaten =
-                        givenWahlvorschlag.kandidaten().stream()
-                            .map(
-                                givenKandidat ->
-                                    new KandidatDTO(
-                                        new KandidatIdDTO(
-                                            givenKandidat.id().kandidatID(),
-                                            givenKandidat.id().nennungsNummer()),
-                                        givenKandidat.discarded(),
-                                        givenKandidat.votesByVoter(),
-                                        givenKandidat.invalidVotes(),
-                                        givenKandidat.votesByWahlvorschlag()))
-                            .toList();
+              .map(givenWahlvorschlag -> {
+                val expectedKandidaten =
+                    givenWahlvorschlag.kandidaten().stream()
+                        .map(givenKandidat ->
+                            new KandidatDTO(
+                                new KandidatIdDTO(
+                                    givenKandidat.id().kandidatID(),
+                                    givenKandidat.id().nennungsNummer()),
+                                givenKandidat.discarded(),
+                                givenKandidat.votesByVoter(),
+                                givenKandidat.invalidVotes(),
+                                givenKandidat.votesByWahlvorschlag()))
+                        .toList();
 
-                    return new WahlvorschlagDTO(
-                        givenWahlvorschlag.wahlvorschlagID(),
-                        givenWahlvorschlag.selected(),
-                        expectedKandidaten);
-                  })
+                return new WahlvorschlagDTO(
+                    givenWahlvorschlag.wahlvorschlagID(),
+                    givenWahlvorschlag.selected(),
+                    expectedKandidaten);
+              })
               .toList();
 
       return new StimmzettelOfTeamDTO(

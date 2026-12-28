@@ -106,13 +106,12 @@ class AusdruckRepositoryTest {
       val result = repository.findByWahlIdAndWahlbezirkId(wahlIdToFind, wahlbezirkIdToFind);
       Assertions.assertThat(result).hasSize(2);
       Assertions.assertThat(result)
-          .allSatisfy(
-              ausdruck -> {
-                Assertions.assertThat(ausdruck.getWahlUndBezirkIDUndDokumentart().getWahlID())
-                    .isEqualTo(wahlIdToFind);
-                Assertions.assertThat(ausdruck.getWahlUndBezirkIDUndDokumentart().getWahlbezirkID())
-                    .isEqualTo(wahlbezirkIdToFind);
-              });
+          .allSatisfy(ausdruck -> {
+            Assertions.assertThat(ausdruck.getWahlUndBezirkIDUndDokumentart().getWahlID())
+                .isEqualTo(wahlIdToFind);
+            Assertions.assertThat(ausdruck.getWahlUndBezirkIDUndDokumentart().getWahlbezirkID())
+                .isEqualTo(wahlbezirkIdToFind);
+          });
     }
   }
 }

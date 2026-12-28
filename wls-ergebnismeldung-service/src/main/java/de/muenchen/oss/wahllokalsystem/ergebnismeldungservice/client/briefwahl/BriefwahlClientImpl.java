@@ -34,9 +34,8 @@ public class BriefwahlClientImpl implements BriefwahlClient {
       return 0;
     } else {
       return beanstandeteWahlbriefeOfWahl.stream()
-          .filter(
-              zurueckweisungsgrund ->
-                  !zurueckweisungsgrund.equals(BeanstandeteWahlbriefeDTO.InnerEnum.ZUGELASSEN))
+          .filter(zurueckweisungsgrund ->
+              !zurueckweisungsgrund.equals(BeanstandeteWahlbriefeDTO.InnerEnum.ZUGELASSEN))
           .count();
     }
   }

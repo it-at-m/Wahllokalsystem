@@ -82,11 +82,10 @@ class BegruendungServiceSecurityTest {
     void should_throwAccessDeniedException_when_authorityIsMissing() {
       SecurityUtils.runWith();
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.getBegruendung(
-                      begruendungDTOMapper.toReferenceModel(
-                          "wahlbezirkID", "wahlID", StapelartDTO.LTW_BZW_A)))
+          .isThrownBy(() ->
+              unitUnderTest.getBegruendung(
+                  begruendungDTOMapper.toReferenceModel(
+                      "wahlbezirkID", "wahlID", StapelartDTO.LTW_BZW_A)))
           .isInstanceOf(AccessDeniedException.class);
     }
   }

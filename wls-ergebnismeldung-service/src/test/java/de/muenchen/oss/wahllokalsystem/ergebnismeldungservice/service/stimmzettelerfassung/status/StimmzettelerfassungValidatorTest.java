@@ -43,10 +43,9 @@ public class StimmzettelerfassungValidatorTest {
     void should_throwProvidedException_when_bezirkUndWahlIdIsNotValid(
         final ArgumentsAccessor arguments) {
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validBezirkUndWahlIdOrThrow(
-                      arguments.get(0, BezirkUndWahlID.class), providedException))
+          .isThrownBy(() ->
+              unitUnderTest.validBezirkUndWahlIdOrThrow(
+                  arguments.get(0, BezirkUndWahlID.class), providedException))
           .isSameAs(providedException);
     }
 

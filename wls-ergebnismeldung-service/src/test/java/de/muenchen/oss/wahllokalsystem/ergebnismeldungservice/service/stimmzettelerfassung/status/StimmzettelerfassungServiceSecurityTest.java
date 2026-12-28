@@ -108,10 +108,9 @@ public class StimmzettelerfassungServiceSecurityTest {
           .thenReturn(true);
 
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.saveStimmzettelerfassungStatus(
-                      id, ErfassungStatusModel.STE_ABGESCHLOSSEN));
+          .isThrownBy(() ->
+              unitUnderTest.saveStimmzettelerfassungStatus(
+                  id, ErfassungStatusModel.STE_ABGESCHLOSSEN));
     }
 
     @Test
@@ -125,10 +124,9 @@ public class StimmzettelerfassungServiceSecurityTest {
           .thenReturn(true);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.saveStimmzettelerfassungStatus(
-                      id, ErfassungStatusModel.STE_ABGESCHLOSSEN))
+          .isThrownBy(() ->
+              unitUnderTest.saveStimmzettelerfassungStatus(
+                  id, ErfassungStatusModel.STE_ABGESCHLOSSEN))
           .isInstanceOf(AccessDeniedException.class);
     }
 
@@ -145,10 +143,9 @@ public class StimmzettelerfassungServiceSecurityTest {
           .thenReturn(false);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.saveStimmzettelerfassungStatus(
-                      id, ErfassungStatusModel.STE_ABGESCHLOSSEN))
+          .isThrownBy(() ->
+              unitUnderTest.saveStimmzettelerfassungStatus(
+                  id, ErfassungStatusModel.STE_ABGESCHLOSSEN))
           .isInstanceOf(AccessDeniedException.class);
     }
   }

@@ -52,12 +52,11 @@ class StimmzettelRepositoryTest {
       val wahlID = Instancio.create(String.class);
       val teamID = Instancio.create(String.class);
 
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            unitUnderTest.save(createStimmzettelEntity(wahlID + "sth", wahlbezirkID, teamID, 1));
-            unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID + "sth", teamID, 1));
-            unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID + "sth", 1));
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        unitUnderTest.save(createStimmzettelEntity(wahlID + "sth", wahlbezirkID, teamID, 1));
+        unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID + "sth", teamID, 1));
+        unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID + "sth", 1));
+      });
 
       Assertions.assertThat(
               unitUnderTest.findByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(
@@ -72,23 +71,19 @@ class StimmzettelRepositoryTest {
       val teamID = Instancio.create(String.class);
 
       val entitiesToFind =
-          transactionTemplate.execute(
-              status -> {
-                unitUnderTest.save(
-                    createStimmzettelEntity(wahlID + "sth", wahlbezirkID, teamID, 1));
-                val entity1ToFind =
-                    unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 1));
-                val entity2ToFind =
-                    unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 2));
-                val entity3ToFind =
-                    unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 3));
-                unitUnderTest.save(
-                    createStimmzettelEntity(wahlID, wahlbezirkID + "sth", teamID, 1));
-                unitUnderTest.save(
-                    createStimmzettelEntity(wahlID, wahlbezirkID, teamID + "sth", 1));
+          transactionTemplate.execute(status -> {
+            unitUnderTest.save(createStimmzettelEntity(wahlID + "sth", wahlbezirkID, teamID, 1));
+            val entity1ToFind =
+                unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 1));
+            val entity2ToFind =
+                unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 2));
+            val entity3ToFind =
+                unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 3));
+            unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID + "sth", teamID, 1));
+            unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID + "sth", 1));
 
-                return List.of(entity1ToFind, entity2ToFind, entity3ToFind);
-              });
+            return List.of(entity1ToFind, entity2ToFind, entity3ToFind);
+          });
 
       val result =
           unitUnderTest.findByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(wahlbezirkID, wahlID, teamID);
@@ -106,28 +101,25 @@ class StimmzettelRepositoryTest {
       val teamID = Instancio.create(String.class);
 
       val entitiesToFind =
-          transactionTemplate.execute(
-              status -> {
-                val entity1ToFind =
-                    unitUnderTest.save(
-                        createStimmzettelEntity(wahlID + "sth", wahlbezirkID, teamID, 1));
-                unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 1));
-                unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 2));
-                unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 3));
-                val entity2ToFind =
-                    unitUnderTest.save(
-                        createStimmzettelEntity(wahlID, wahlbezirkID + "sth", teamID, 1));
-                val entity3ToFind =
-                    unitUnderTest.save(
-                        createStimmzettelEntity(wahlID, wahlbezirkID, teamID + "sth", 1));
+          transactionTemplate.execute(status -> {
+            val entity1ToFind =
+                unitUnderTest.save(
+                    createStimmzettelEntity(wahlID + "sth", wahlbezirkID, teamID, 1));
+            unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 1));
+            unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 2));
+            unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 3));
+            val entity2ToFind =
+                unitUnderTest.save(
+                    createStimmzettelEntity(wahlID, wahlbezirkID + "sth", teamID, 1));
+            val entity3ToFind =
+                unitUnderTest.save(
+                    createStimmzettelEntity(wahlID, wahlbezirkID, teamID + "sth", 1));
 
-                return List.of(entity1ToFind, entity2ToFind, entity3ToFind);
-              });
+            return List.of(entity1ToFind, entity2ToFind, entity3ToFind);
+          });
 
-      transactionTemplate.executeWithoutResult(
-          status ->
-              unitUnderTest.deleteByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(
-                  wahlbezirkID, wahlID, teamID));
+      transactionTemplate.executeWithoutResult(status ->
+          unitUnderTest.deleteByIdWahlbezirkIDAndIdWahlIDAndIdTeamID(wahlbezirkID, wahlID, teamID));
 
       val remainingItems = unitUnderTest.findAll();
       Assertions.assertThat(remainingItems).containsExactlyInAnyOrderElementsOf(entitiesToFind);
@@ -153,11 +145,10 @@ class StimmzettelRepositoryTest {
       val wahlID = Instancio.create(String.class);
       val teamID = Instancio.create(String.class);
 
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            unitUnderTest.save(createStimmzettelEntity(wahlID + "sth", wahlbezirkID, teamID, 1));
-            unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID + "sth", teamID, 1));
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        unitUnderTest.save(createStimmzettelEntity(wahlID + "sth", wahlbezirkID, teamID, 1));
+        unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID + "sth", teamID, 1));
+      });
 
       val result = unitUnderTest.countByIdWahlbezirkIDAndIdWahlID(wahlbezirkID, wahlID);
 
@@ -171,16 +162,15 @@ class StimmzettelRepositoryTest {
       val wahlID = Instancio.create(String.class);
       val teamID = Instancio.create(String.class);
 
-      transactionTemplate.executeWithoutResult(
-          status -> {
-            unitUnderTest.save(createStimmzettelEntity(wahlID + "sth", wahlbezirkID, teamID, 1));
-            unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 1)); // Match
-            unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 2)); // Match
-            unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 3)); // Match
-            unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID + "sth", teamID, 1));
-            unitUnderTest.save(
-                createStimmzettelEntity(wahlID, wahlbezirkID, teamID + "sth", 1)); // Match
-          });
+      transactionTemplate.executeWithoutResult(status -> {
+        unitUnderTest.save(createStimmzettelEntity(wahlID + "sth", wahlbezirkID, teamID, 1));
+        unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 1)); // Match
+        unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 2)); // Match
+        unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID, teamID, 3)); // Match
+        unitUnderTest.save(createStimmzettelEntity(wahlID, wahlbezirkID + "sth", teamID, 1));
+        unitUnderTest.save(
+            createStimmzettelEntity(wahlID, wahlbezirkID, teamID + "sth", 1)); // Match
+      });
 
       val result = unitUnderTest.countByIdWahlbezirkIDAndIdWahlID(wahlbezirkID, wahlID);
 

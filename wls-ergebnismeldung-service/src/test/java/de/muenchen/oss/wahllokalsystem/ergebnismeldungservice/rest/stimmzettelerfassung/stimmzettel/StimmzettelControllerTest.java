@@ -99,9 +99,8 @@ class StimmzettelControllerTest {
       Assertions.assertThat(saveStimmzettelStimmzettelListCaptor.getAllValues()).hasSize(1);
       Assertions.assertThat(saveStimmzettelStimmzettelListCaptor.getValue()).hasSize(sizeOfList);
       Assertions.assertThat(saveStimmzettelStimmzettelListCaptor.getValue())
-          .satisfies(
-              stimmzettelToSaveListItem ->
-                  Assertions.assertThat(stimmzettelToSaveListItem).isNotNull());
+          .satisfies(stimmzettelToSaveListItem ->
+              Assertions.assertThat(stimmzettelToSaveListItem).isNotNull());
     }
   }
 

@@ -46,10 +46,9 @@ class BegruendungValidatorTest {
                   ExceptionConstants.GET_BEGRUENDUNG_PARAMETER_UNVOLLSTAENDIG))
           .thenReturn(mockedWlsException);
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validReferenceOrThrow(
-                      arguments.get(0, BegruendungReferenceModel.class)))
+          .isThrownBy(() ->
+              unitUnderTest.validReferenceOrThrow(
+                  arguments.get(0, BegruendungReferenceModel.class)))
           .isSameAs(mockedWlsException);
     }
 

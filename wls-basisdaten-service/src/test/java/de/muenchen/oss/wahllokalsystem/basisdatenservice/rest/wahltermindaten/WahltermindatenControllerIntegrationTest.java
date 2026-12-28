@@ -40,9 +40,7 @@ import de.muenchen.oss.wahllokalsystem.basisdatenservice.eai.aou.model.Wahlbezir
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.eai.aou.model.WahltagDTO;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.service.common.WahltagWithNummerModel;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.service.wahltermindaten.AsyncWahltermindatenService;
-import de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashSet;
@@ -99,11 +97,6 @@ public class WahltermindatenControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(
-        Authorities.REPOSITORY_DELETE_REFERENDUMVORLAGEN,
-        Authorities.REPOSITORY_DELETE_WAHLVORSCHLAEGE,
-        Authorities.REPOSITORY_DELETE_WAHL,
-        Authorities.REPOSITORY_DELETE_WAHLBEZIRK);
     wahlvorschlaegeRepository.deleteAll();
     referendumvorlagenRepository.deleteAll();
     wahlbezirkRepository.deleteAll();

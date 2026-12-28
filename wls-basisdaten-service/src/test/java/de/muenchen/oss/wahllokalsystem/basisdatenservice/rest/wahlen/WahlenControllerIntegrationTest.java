@@ -17,11 +17,9 @@ import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.wahltag.WahltagR
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.eai.aou.model.WahlDTO;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.service.wahlen.WahlModelMapper;
-import de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionKonstanten;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -77,11 +75,6 @@ public class WahlenControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(
-        Stream.concat(
-                java.util.Arrays.stream(Authorities.ALL_AUTHORITIES_WAHLEN),
-                java.util.Arrays.stream(Authorities.ALL_AUTHORITIES_DELETE_WAHLTAGE))
-            .toArray(String[]::new));
     wahlRepository.deleteAll();
     wahltagRepository.deleteAll();
   }
@@ -235,7 +228,6 @@ public class WahlenControllerIntegrationTest {
               arguments.get(
                   0, de.muenchen.oss.wahllokalsystem.basisdatenservice.rest.wahlen.WahlDTO.class));
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAHL, Authorities.SERVICE_POST_WAHLEN);
       val request =
           MockMvcRequestBuilders.post(
                   "/businessActions/wahlen/" + searchingForWahltag.getWahltagID())
@@ -244,7 +236,6 @@ public class WahlenControllerIntegrationTest {
               .content(objectMapper.writeValueAsString(newData));
       api.perform(request).andExpect(status().isOk());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_WAHL);
       val savedWahlen = wahlRepository.findAll();
 
       Assertions.assertThat(savedWahlen)
@@ -258,10 +249,6 @@ public class WahlenControllerIntegrationTest {
       var searchingForWahltag = new Wahltag("wahltagID", LocalDate.now(), "beschreibung6", "1");
       wahltagRepository.save(searchingForWahltag);
       val oldData = createControllerListOfWahlDTO(searchingForWahltag, "");
-      SecurityUtils.runWith(
-          Authorities.REPOSITORY_WRITE_WAHL,
-          Authorities.SERVICE_POST_WAHLEN,
-          Authorities.REPOSITORY_READ_WAHL);
       val requestFirst =
           MockMvcRequestBuilders.post(
                   "/businessActions/wahlen/" + searchingForWahltag.getWahltagID())
@@ -298,10 +285,6 @@ public class WahlenControllerIntegrationTest {
       wahltagRepository.save(searchingForWahltag);
       val newData = createControllerListOfWahlDTO(searchingForWahltag, "");
 
-      SecurityUtils.runWith(
-          Authorities.REPOSITORY_WRITE_WAHL,
-          Authorities.SERVICE_POST_WAHLEN,
-          Authorities.REPOSITORY_READ_WAHL);
       val request =
           MockMvcRequestBuilders.post("/businessActions/wahlen/" + "     ")
               .with(csrf())
@@ -325,10 +308,6 @@ public class WahlenControllerIntegrationTest {
     @Test
     void should_returnFachlicheWlsException_when_notSaveableCauseOfMissingRequestbody()
         throws Exception {
-      SecurityUtils.runWith(
-          Authorities.REPOSITORY_WRITE_WAHL,
-          Authorities.SERVICE_POST_WAHLEN,
-          Authorities.REPOSITORY_READ_WAHL);
       var searchingForWahltag = new Wahltag("wahltagID", LocalDate.now(), "beschreibung8", "1");
       wahltagRepository.save(searchingForWahltag);
       val request =
@@ -365,11 +344,9 @@ public class WahlenControllerIntegrationTest {
 
     @Test
     void should_resetExistingWahlen_when_wahlenArePresentInRepo() throws Exception {
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAHL);
       val oldRepositoryWahlen = createWahlEntities();
       wahlRepository.saveAll(oldRepositoryWahlen);
 
-      SecurityUtils.runWith(Authorities.SERVICE_RESET_WAHLEN, Authorities.REPOSITORY_READ_WAHL);
       val request = MockMvcRequestBuilders.post("/businessActions/resetWahlen");
       api.perform(request).andExpect(status().isOk());
 
@@ -378,7 +355,6 @@ public class WahlenControllerIntegrationTest {
               .map((WahlenControllerIntegrationTest.this::resetWahl))
               .toList();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_WAHL);
       val savedWahlen = wahlRepository.findAll();
 
       Assertions.assertThat(savedWahlen).isEqualTo(expectedResetedWahlen);

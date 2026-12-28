@@ -1,5 +1,8 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.wahlen;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_ERFASSUNGSTEAM;
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.wahlen.Farbe;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.wahlen.Wahl;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.wahlen.WahlRepository;
@@ -32,7 +35,7 @@ public class WahlenService {
 
   private final WahlenValidator wahlenValidator;
 
-  @PreAuthorize("hasAuthority('Basisdaten_BUSINESSACTION_GetWahlen')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND + " or " + AUTHORITY_ERFASSUNGSTEAM)
   @Transactional
   public List<WahlModel> getWahlen(String wahltagID) {
     wahlenValidator.validWahlenCriteriaOrThrow(wahltagID);
@@ -51,14 +54,14 @@ public class WahlenService {
         wahlRepository.findByWahltagOrderByReihenfolge(wahltagValue.wahltag()));
   }
 
-  @PreAuthorize("hasAuthority('Basisdaten_BUSINESSACTION_GetWahlen')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND + " or " + AUTHORITY_ERFASSUNGSTEAM)
   public List<WahlModel> getExistingWahlenOrderedByReihenfolge(final String wahltagID) {
     val wahltagValue = wahltageService.getWahltagByID(wahltagID);
     return wahlModelMapper.fromListOfWahlEntityToListOfWahlModel(
         wahlRepository.findByWahltagOrderByReihenfolge(wahltagValue.wahltag()));
   }
 
-  @PreAuthorize("hasAuthority('Basisdaten_BUSINESSACTION_PostWahlen')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   @Transactional
   public void postWahlen(final WahlenWriteModel wahlenWriteModel) {
     log.info("#postWahlen");
@@ -73,7 +76,7 @@ public class WahlenService {
     }
   }
 
-  @PreAuthorize("hasAuthority('Basisdaten_BUSINESSACTION_ResetWahlen')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   @Transactional
   public void resetWahlen() {
     log.info("#resetWahlen");

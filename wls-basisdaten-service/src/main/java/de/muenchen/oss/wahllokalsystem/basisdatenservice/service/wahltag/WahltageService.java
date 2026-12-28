@@ -1,5 +1,8 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.wahltag;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_ERFASSUNGSTEAM;
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.wahltag.Wahltag;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.wahltag.WahltagRepository;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.exception.ExceptionConstants;
@@ -25,7 +28,7 @@ public class WahltageService {
 
   private final WahltageClient wahltageClient;
 
-  @PreAuthorize("hasAuthority('Basisdaten_BUSINESSACTION_GetWahltage')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public List<WahltagModel> getWahltage() {
     log.info("#getWahltage");
     val wahltage = wahltageClient.getWahltage(LocalDate.now().minusMonths(3));
@@ -34,7 +37,7 @@ public class WahltageService {
         wahltagRepository.findAllByOrderByWahltagAsc());
   }
 
-  @PreAuthorize("hasAuthority('Basisdaten_BUSINESSACTION_GetWahltag')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND + " or " + AUTHORITY_ERFASSUNGSTEAM)
   public WahltagModel getWahltagByID(final String wahltagID) {
     return wahltagModelMapper.toModel(getWahltagByIDOrThrow(wahltagID));
   }

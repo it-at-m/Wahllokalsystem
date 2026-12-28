@@ -13,7 +13,6 @@ import de.muenchen.oss.wahllokalsystem.basisdatenservice.exception.ExceptionCons
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.List;
 import lombok.val;
 import org.assertj.core.api.Assertions;
@@ -52,7 +51,6 @@ public class NachlieferungsbezirkeControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_NACHLIEFERUNGSBEZIRKE);
     nachlieferungsbezirkeRepository.deleteAll();
   }
 
@@ -63,7 +61,6 @@ public class NachlieferungsbezirkeControllerIntegrationTest {
     void should_returnTrue_when_nachlieferungsbezirkExistsForWahltag() throws Exception {
       val wahltagID = "wahltagID1";
       val wahlbezirkID = "wahlbezirkID1";
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_NACHLIEFERUNGSBEZIRKE);
       nachlieferungsbezirkeRepository.save(
           new Nachlieferungsbezirk(new WahltagIdUndWahlbezirkId(wahltagID, wahlbezirkID)));
 
@@ -131,9 +128,7 @@ public class NachlieferungsbezirkeControllerIntegrationTest {
               "/businessActions/nachlieferungsbezirke/" + wahltagID + "/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_NACHLIEFERUNGSBEZIRKE),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_NACHLIEFERUNGSBEZIRKE))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -146,7 +141,6 @@ public class NachlieferungsbezirkeControllerIntegrationTest {
       val wahltagID = "wahltagID";
       val wahlbezirkID = "wahlbezirkID";
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_NACHLIEFERUNGSBEZIRKE);
       val nachlieferungsbezirkeBeforeRequest = nachlieferungsbezirkeRepository.count();
       Assertions.assertThat(nachlieferungsbezirkeBeforeRequest).isEqualTo(0L);
 
@@ -154,7 +148,6 @@ public class NachlieferungsbezirkeControllerIntegrationTest {
           .perform(buildPostRequest(wahltagID, List.of(wahlbezirkID)))
           .andExpect(status().isOk());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_NACHLIEFERUNGSBEZIRKE);
       val nachlieferungsbezirkeAfterRequest = nachlieferungsbezirkeRepository.count();
       Assertions.assertThat(nachlieferungsbezirkeAfterRequest).isEqualTo(1L);
 
@@ -176,7 +169,6 @@ public class NachlieferungsbezirkeControllerIntegrationTest {
           .perform(buildPostRequest(wahltagID, List.of(wahlbezirkID1)))
           .andExpect(status().isOk());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_NACHLIEFERUNGSBEZIRKE);
       val nachlieferungsbezirkeAfterFirstRequest = nachlieferungsbezirkeRepository.count();
       Assertions.assertThat(nachlieferungsbezirkeAfterFirstRequest).isEqualTo(1L);
 
@@ -184,7 +176,6 @@ public class NachlieferungsbezirkeControllerIntegrationTest {
           .perform(buildPostRequest(wahltagID, List.of(wahlbezirkID2, wahlbezirkID3)))
           .andExpect(status().isOk());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_NACHLIEFERUNGSBEZIRKE);
       val nachlieferungsbezirkeAfterSecondRequest = nachlieferungsbezirkeRepository.count();
       Assertions.assertThat(nachlieferungsbezirkeAfterSecondRequest).isEqualTo(2L);
 
@@ -242,15 +233,7 @@ public class NachlieferungsbezirkeControllerIntegrationTest {
       return MockMvcRequestBuilders.multipart("/businessActions/nachlieferungsbezirke/" + wahltagID)
           .file(multiPartFile)
           .with(csrf())
-          .with(
-              jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_POST_NACHLIEFERUNGSBEZIRKE),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_NACHLIEFERUNGSBEZIRKE),
-                      new SimpleGrantedAuthority(
-                          Authorities.REPOSITORY_DELETE_NACHLIEFERUNGSBEZIRKE),
-                      new SimpleGrantedAuthority(
-                          Authorities.REPOSITORY_WRITE_NACHLIEFERUNGSBEZIRKE)));
+          .with(jwt().authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND)));
     }
   }
 }

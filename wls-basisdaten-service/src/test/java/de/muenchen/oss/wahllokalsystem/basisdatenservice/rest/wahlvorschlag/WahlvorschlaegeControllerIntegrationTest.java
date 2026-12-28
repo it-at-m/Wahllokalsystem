@@ -19,9 +19,7 @@ import de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.Set;
-import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
@@ -74,7 +72,6 @@ public class WahlvorschlaegeControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_DELETE_WAHLVORSCHLAEGE);
     wahlvorschlaegeRepository.deleteAll();
   }
 
@@ -131,7 +128,6 @@ public class WahlvorschlaegeControllerIntegrationTest {
 
       api.perform(createGetRequest(wahlID, wahlbezirkID, wahlbezirkID)).andExpect(status().isOk());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_WAHLVORSCHLAEGE);
       val dataFromRepo =
           wahlvorschlaegeRepository
               .findByBezirkUndWahlID(new BezirkUndWahlID(wahlID, wahlbezirkID))
@@ -161,13 +157,6 @@ public class WahlvorschlaegeControllerIntegrationTest {
           modelMapper.toEntity(
               wahlvorschlaegeClientMapper.toModel(
                   createClientWahlvorschlaegeDTO(wahlID, wahlbezirkID)));
-      SecurityUtils.runWith(
-          Stream.concat(
-                  java.util.Arrays.stream(Authorities.ALL_AUTHORITIES_GET_WAHLVORSCHLAEGE),
-                  java.util.stream.Stream.of(
-                      Authorities.REPOSITORY_WRITE_WAHLVORSCHLAG,
-                      Authorities.REPOSITORY_WRITE_KANDIDAT))
-              .toArray(String[]::new));
       val savedEntity = wahlvorschlaegeRepository.save(entityToFind);
       entityToFind
           .getWahlvorschlaege()
@@ -303,10 +292,7 @@ public class WahlvorschlaegeControllerIntegrationTest {
             "/businessActions/wahlvorschlaege/" + wahlID + "/" + wahlbezirkID)
         .with(
             jwt()
-                .authorities(
-                    new SimpleGrantedAuthority(Authorities.SERVICE_GET_WAHLVORSCHLAEGE),
-                    new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_WAHLVORSCHLAEGE),
-                    new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_WAHLVORSCHLAEGE))
+                .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                 .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
   }
 }

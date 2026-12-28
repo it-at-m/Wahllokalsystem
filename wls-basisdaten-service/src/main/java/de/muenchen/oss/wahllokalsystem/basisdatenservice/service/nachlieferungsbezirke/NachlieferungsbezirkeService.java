@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.nachlieferungsbezirke;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.common.WahltagIdUndWahlbezirkId;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.nachlieferungsbezirke.Nachlieferungsbezirk;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.nachlieferungsbezirke.NachlieferungsbezirkeRepository;
@@ -26,7 +28,7 @@ public class NachlieferungsbezirkeService {
 
   private final WahlbezirkeValidator wahlbezirkeValidator;
 
-  @PreAuthorize("hasAuthority('Basisdaten_BUSINESSACTION_PostNachlieferungsbezirke')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   @Transactional
   public void setNachlieferungsbezirke(
       final String wahltagID, final List<String> nachlieferungsbezirke) {
@@ -53,7 +55,7 @@ public class NachlieferungsbezirkeService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Basisdaten_BUSINESSACTION_GetNachlieferungsbezirke')"
+      AUTHORITY_WLS_WAHLVORSTAND
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
   @Transactional
   public boolean isNachlieferungsbezirk(String wahltagID, @P("wahlbezirkID") String wahlbezirkID) {

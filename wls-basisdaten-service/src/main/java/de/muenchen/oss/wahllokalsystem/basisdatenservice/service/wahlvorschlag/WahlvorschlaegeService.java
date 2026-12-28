@@ -1,5 +1,8 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.wahlvorschlag;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_ERFASSUNGSTEAM;
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.wahlvorschlag.WahlvorschlaegeRepository;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +24,11 @@ public class WahlvorschlaegeService {
   private final WahlvorschlaegeClient wahlvorschlaegeClient;
 
   @PreAuthorize(
-      "hasAuthority('Basisdaten_BUSINESSACTION_GetWahlvorschlaege')"
+      "("
+          + AUTHORITY_WLS_WAHLVORSTAND
+          + " or "
+          + AUTHORITY_ERFASSUNGSTEAM
+          + ")"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#bezirkUndWahl.wahlbezirkID, authentication)")
   @Transactional
   public WahlvorschlaegeModel getWahlvorschlaege(

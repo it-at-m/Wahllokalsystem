@@ -1,5 +1,8 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.handbuch;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_ERFASSUNGSTEAM;
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.common.WahltagIdUndWahlbezirksart;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.handbuch.Handbuch;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.handbuch.HandbuchRepository;
@@ -25,7 +28,7 @@ public class HandbuchService {
 
   private final ExceptionFactory exceptionFactory;
 
-  @PreAuthorize("hasAuthority('Basisdaten_BUSINESSACTION_GetHandbuch')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND + " or " + AUTHORITY_ERFASSUNGSTEAM)
   public byte[] getHandbuch(final HandbuchReferenceModel handbuchReference) {
     log.info("#getHandbuch - handbuchReference > {}", handbuchReference);
 
@@ -36,7 +39,7 @@ public class HandbuchService {
     return Arrays.copyOf(handbuchData, handbuchData.length);
   }
 
-  @PreAuthorize("hasAuthority('Basisdaten_BUSINESSACTION_PostHandbuch')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public void setHandbuch(final HandbuchWriteModel handbuchWriteModel) {
     log.info("postHandbuch - handbuchWriteModel> {}", handbuchWriteModel);
     handbuchValidator.validHandbuchWriteModelOrThrow(handbuchWriteModel);

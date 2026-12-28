@@ -26,7 +26,6 @@ import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDate;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
@@ -34,8 +33,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -93,13 +90,6 @@ public class WahltermindatenServiceSecurityTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(
-        Authorities.REPOSITORY_DELETE_WAHLTAG,
-        Authorities.REPOSITORY_DELETE_WAHL,
-        Authorities.REPOSITORY_DELETE_KOPFDATEN,
-        Authorities.REPOSITORY_DELETE_WAHLBEZIRK,
-        Authorities.REPOSITORY_DELETE_WAHLVORSCHLAEGE,
-        Authorities.REPOSITORY_DELETE_REFERENDUMVORLAGEN);
     wahlvorschlaegeRepository.deleteAll();
     referendumvorlagenRepository.deleteAll();
     kopfdatenRepository.deleteAll();
@@ -113,14 +103,7 @@ public class WahltermindatenServiceSecurityTest {
 
     @Test
     void should_throwNoException_when_allRequiredAuthoritiesArePresent() throws Exception {
-      SecurityUtils.runWith(
-          Stream.concat(
-                  java.util.Arrays.stream(
-                      Authorities.ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_CATCHED_ON_MISSING),
-                  java.util.Arrays.stream(
-                      Authorities
-                          .ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_NOT_CATCHED_ON_MISSING))
-              .toArray(String[]::new));
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahltagID = "wahltagID";
       val stimmzettelgebietID = "sgzID";
@@ -141,16 +124,12 @@ public class WahltermindatenServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.putWahltermindaten(wahltagID));
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariationsWithUncatchedException")
-    void should_throwAccessDeniedException_when_oneRequiredAuthorityIsMissing(
-        final ArgumentsAccessor argumentsAccessor) throws Exception {
-      SecurityUtils.runWith(
-          Stream.concat(
-                  java.util.Arrays.stream(
-                      Authorities.ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_CATCHED_ON_MISSING),
-                  java.util.Arrays.stream(argumentsAccessor.get(0, String[].class)))
-              .toArray(String[]::new));
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       val wahltagID = "wahltagID";
       val wahlID = "wahlID";
@@ -165,42 +144,6 @@ public class WahltermindatenServiceSecurityTest {
       Assertions.assertThatThrownBy(() -> unitUnderTest.putWahltermindaten(wahltagID))
           .isInstanceOf(AccessDeniedException.class);
     }
-
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariationsWithCatchedException")
-    void should_notThrowAccessDeniedException_when_oneRequiredAuthorityIsMissingThatGotCatched(
-        final ArgumentsAccessor argumentsAccessor) throws Exception {
-      SecurityUtils.runWith(
-          Stream.concat(
-                  java.util.Arrays.stream(
-                      Authorities
-                          .ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_NOT_CATCHED_ON_MISSING),
-                  java.util.Arrays.stream(argumentsAccessor.get(0, String[].class)))
-              .toArray(String[]::new));
-
-      val wahltagID = "wahltagID";
-      val wahlID = "wahlID";
-      val stimmzettelgebietID = "sgzID";
-      val wahlbezirkID = "wahlbezirkID";
-
-      setupWireMockForWahltagClient(wahltagID);
-      setupWireMockForWahldatenClient(wahlID, wahlbezirkID, stimmzettelgebietID);
-      setupWireMockForWahlvorschlaege(wahlID, wahlbezirkID, stimmzettelgebietID);
-      setupWireMockForReferendumvorlagen(wahlID);
-
-      Assertions.assertThatNoException()
-          .isThrownBy(() -> unitUnderTest.putWahltermindaten(wahltagID));
-    }
-
-    public static Stream<Arguments> getMissingAuthoritiesVariationsWithUncatchedException() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_NOT_CATCHED_ON_MISSING);
-    }
-
-    public static Stream<Arguments> getMissingAuthoritiesVariationsWithCatchedException() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_CATCHED_ON_MISSING);
-    }
   }
 
   @Nested
@@ -208,7 +151,7 @@ public class WahltermindatenServiceSecurityTest {
 
     @Test
     void should_throwNoException_when_allRequiredAuthoritiesArePresent() throws Exception {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_DELETE_WAHLTERMINDTEN);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahltagID = "wahltagID";
       val wahlID = "wahlID";
@@ -222,16 +165,12 @@ public class WahltermindatenServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.deleteWahltermindaten(wahltagID));
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariationsWithUncatchedException")
-    void should_throwAccessDeniedException_when_oneRequiredAuthorityIsMissing(
-        final ArgumentsAccessor argumentsAccessor) throws Exception {
-      SecurityUtils.runWith(
-          Stream.concat(
-                  java.util.Arrays.stream(
-                      Authorities.ALL_AUTHORITIES_PUT_WAHLTERMINDATEN_THAT_GOT_CATCHED_ON_MISSING),
-                  java.util.Arrays.stream(argumentsAccessor.get(0, String[].class)))
-              .toArray(String[]::new));
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       val wahltagID = "wahltagID";
       val wahlID = "wahlID";
@@ -245,11 +184,6 @@ public class WahltermindatenServiceSecurityTest {
 
       Assertions.assertThatThrownBy(() -> unitUnderTest.putWahltermindaten(wahltagID))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    public static Stream<Arguments> getMissingAuthoritiesVariationsWithUncatchedException() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_DELETE_WAHLTERMINDTEN);
     }
   }
 

@@ -18,7 +18,6 @@ import de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.MockDataFactory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDate;
 import java.util.List;
 import lombok.val;
@@ -64,7 +63,6 @@ public class KopfdatenControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_KOPFDATEN);
     kopfdatenRepository.deleteAll();
   }
 
@@ -180,7 +178,6 @@ public class KopfdatenControllerIntegrationTest {
 
       api.perform(createGetRequest(wahlID1, wahlbezirkID1, wahlbezirkID1))
           .andExpect(status().isOk());
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_KOPFDATEN);
       List<Kopfdaten> dataFromRepo =
           (List<Kopfdaten>)
               kopfdatenRepository.findAllById(
@@ -217,7 +214,6 @@ public class KopfdatenControllerIntegrationTest {
               "Bundestagswahl",
               "1202",
               null);
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_KOPFDATEN);
       kopfdatenRepository.saveAll(List.of(kopfdatenEntity1, kopfdatenEntity2));
 
       val responseFromController_1 =
@@ -421,10 +417,7 @@ public class KopfdatenControllerIntegrationTest {
       return MockMvcRequestBuilders.get("/businessActions/kopfdaten/" + wahlID + "/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_KOPFDATEN),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_KOPFDATEN),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_KOPFDATEN))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }

@@ -4,7 +4,6 @@ import com.github.tomakehurst.wiremock.client.WireMock;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.TestConstants;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.kopfdaten.KopfdatenRepository;
-import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.kopfdaten.Stimmzettelgebietsart;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.eai.aou.model.BasisdatenDTO;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.eai.infomanagement.model.KonfigurierterWahltagDTO;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.Authorities;
@@ -13,15 +12,12 @@ import de.muenchen.oss.wahllokalsystem.wls.common.security.BezirkIDPermissionEva
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDate;
-import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,16 +47,17 @@ public class KopfdatenServiceSecurityTest {
 
     @AfterEach
     void teardown() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_DELETE_KOPFDATEN);
       kopfdatenRepository.deleteAll();
     }
 
-    @Test
-    void should_grantAccess_when_authoritiesArePresent() throws Exception {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_getAccess_when_requiredAuthorityIsPresent(final Runnable securitySetup) {
+      securitySetup.run();
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_READ_KOPFDATEN);
 
       // mock infomanagement konfigurierterWahltag
       KonfigurierterWahltagDTO infomanagementKonfigurierterWahltag =
@@ -96,64 +93,15 @@ public class KopfdatenServiceSecurityTest {
               () -> kopfdatenService.getKopfdaten(new BezirkUndWahlID(wahlID, wahlbezirkID)));
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariationsRepoEmpty")
-    void should_denyAccess_when_authoritiesAreMissingAndRepoIsEmpty(
-        final ArgumentsAccessor argumentsAccessor) throws Exception {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
-      // mock infomanagement konfigurierterWahltag
-      KonfigurierterWahltagDTO infomanagementKonfigurierterWahltag =
-          MockDataFactory.createClientKonfigurierterWahltagDTO(
-              LocalDate.now().plusMonths(1), KonfigurierterWahltagDTO.WahltagStatusEnum.AKTIV);
-      WireMock.stubFor(
-          WireMock.get("/businessActions/konfigurierterWahltag")
-              .willReturn(
-                  WireMock.aResponse()
-                      .withHeader("Content-Type", "application/json")
-                      .withStatus(HttpStatus.OK.value())
-                      .withBody(
-                          objectMapper.writeValueAsBytes(infomanagementKonfigurierterWahltag))));
-
-      val wahlID = "wahlID1";
-      val wahlbezirkID = "wahlbezirkID1_1";
-
-      BasisdatenDTO eaiBasisdaten =
-          MockDataFactory.createClientBasisdatenDTO(LocalDate.now().plusMonths(1));
-      WireMock.stubFor(
-          WireMock.get(
-                  "/wahldaten/basisdaten?forDate="
-                      + LocalDate.now().plusMonths(1)
-                      + "&withNummer=nummerWahltag")
-              .willReturn(
-                  WireMock.aResponse()
-                      .withHeader("Content-Type", "application/json")
-                      .withStatus(HttpStatus.OK.value())
-                      .withBody(objectMapper.writeValueAsBytes(eaiBasisdaten))));
-
-      Assertions.assertThatException()
-          .isThrownBy(
-              () -> kopfdatenService.getKopfdaten(new BezirkUndWahlID(wahlID, wahlbezirkID)))
-          .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariationsRepoEmpty() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_READ_KOPFDATEN);
-    }
-
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariationsRepoHasData")
-    void should_denyAccess_when_authoritiesAreMissingAndRepoIsNotEmpty(
-        final ArgumentsAccessor argumentsAccessor) throws Exception {
-      Mockito.when(
-              bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
-          .thenReturn(true);
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
-      writeDataToRepository();
-
       // mock infomanagement konfigurierterWahltag
       KonfigurierterWahltagDTO infomanagementKonfigurierterWahltag =
           MockDataFactory.createClientKonfigurierterWahltagDTO(
@@ -194,30 +142,11 @@ public class KopfdatenServiceSecurityTest {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(false);
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_READ_KOPFDATEN);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       BezirkUndWahlID bezirkUndWahlID = new BezirkUndWahlID("wahlID01", "wahlbezirkID01");
       Assertions.assertThatExceptionOfType(AccessDeniedException.class)
           .isThrownBy(() -> kopfdatenService.getKopfdaten(bezirkUndWahlID))
           .withMessageStartingWith("Access Denied");
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariationsRepoHasData() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_READ_KOPFDATEN_IF_DATA_EXISTS_IN_REPO);
-    }
-
-    private void writeDataToRepository() {
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_KOPFDATEN);
-      kopfdatenRepository.save(
-          MockDataFactory.createKopfdatenEntityFor(
-              "wahlID1",
-              "wahlbezirkID1_1",
-              Stimmzettelgebietsart.SG,
-              "Munich",
-              "120",
-              "Bundestagswahl",
-              "1201",
-              null));
     }
   }
 }

@@ -3,7 +3,6 @@ package de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahldaten;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import de.muenchen.oss.wahllokalsystem.eaiservice.Authorities;
 import de.muenchen.oss.wahllokalsystem.eaiservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.eaiservice.TestConstants;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahldaten.Stimmzettelgebiet;
@@ -24,6 +23,7 @@ import de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahldaten.dto.Wahlberecht
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahldaten.dto.WahlbezirkDTO;
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahldaten.dto.WahltagDTO;
 import de.muenchen.oss.wahllokalsystem.eaiservice.service.wahldaten.WahldatenMapper;
+import de.muenchen.oss.wahllokalsystem.eaiservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import java.nio.charset.StandardCharsets;
@@ -80,7 +80,7 @@ public class WahldatenControllerIntegrationTest {
   class LoadWahlberechtigte {
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLBERECHTIGTE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnData_when_dataIsPresentInRepo() throws Exception {
       val wahltag =
           wahltageRepository.save(new Wahltag(LocalDate.now(), "beschreibung wahltag", "nummer"));
@@ -114,7 +114,7 @@ public class WahldatenControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLBERECHTIGTE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnEmptyArray_when_noDataFound() throws Exception {
       val request =
           get(
@@ -130,7 +130,7 @@ public class WahldatenControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLBERECHTIGTE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_throwFachlicheWlsException_when_validationFailed() throws Exception {
       val request =
           get(WahldatenController.WAHLDATEN_REQUEST_MAPPING + "/wahlbezirke/     /wahlberechtigte");
@@ -156,7 +156,7 @@ public class WahldatenControllerIntegrationTest {
   class LoadWahltageSinceIncluding {
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLTAGE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnData_when_dataIsPresentInRepo() throws Exception {
       val wahltageSinceAsString = "2024-07-03";
 
@@ -190,7 +190,7 @@ public class WahldatenControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLTAGE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnEmptyArray_when_noDataFound() throws Exception {
       val request =
           get(
@@ -204,7 +204,7 @@ public class WahldatenControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLTAGE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnFachlicheWlsException_when_requestIsInvalidCauseOfMissingDate()
         throws Exception {
       val request =
@@ -231,7 +231,7 @@ public class WahldatenControllerIntegrationTest {
   class LoadWahlbezirke {
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLBEZIRKE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnData_when_dataIsPresentInRepo() throws Exception {
       val wahltagDate = "2024-07-03";
       val nummerToFind = "1";
@@ -273,7 +273,7 @@ public class WahldatenControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLBEZIRKE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnEmptyArray_when_noDataFound() throws Exception {
       val request =
           get(
@@ -287,7 +287,7 @@ public class WahldatenControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLBEZIRKE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnFachlicheWlsException_when_requestIsInvalidCauseOfMissingNummer()
         throws Exception {
       val request =
@@ -310,7 +310,7 @@ public class WahldatenControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLBEZIRKE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnFachlicheWlsException_when_requestIsInvalidCauseOfMissingDate()
         throws Exception {
       val request = get(WahldatenController.WAHLDATEN_REQUEST_MAPPING + "/wahlbezirk?nummer=2");
@@ -336,7 +336,7 @@ public class WahldatenControllerIntegrationTest {
   class LoadWahlen {
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLEN)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnData_when_dataIsPresentInRepo() throws Exception {
       val wahltagDate = "2024-07-03";
       val nummerToFind = "1";
@@ -368,7 +368,7 @@ public class WahldatenControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLEN)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnEmptyArray_when_noDataFound() throws Exception {
       val request =
           get(
@@ -382,7 +382,7 @@ public class WahldatenControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLEN)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnFachlicheWlsException_when_requestIsInvalidCauseOfMissingNummer()
         throws Exception {
       val request =
@@ -405,7 +405,7 @@ public class WahldatenControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLEN)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnFachlicheWlsException_when_requestIsInvalidCauseOfMissingDate()
         throws Exception {
       val request = get(WahldatenController.WAHLDATEN_REQUEST_MAPPING + "/wahlen?withNummer=1");
@@ -431,7 +431,7 @@ public class WahldatenControllerIntegrationTest {
   class LoadBasisdaten {
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_BASISDATEN)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnData_when_dataIsPresentInRepo() throws Exception {
       val wahltagDateToFind = "2024-07-03";
       val nummerToFind = "1";
@@ -473,7 +473,7 @@ public class WahldatenControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_BASISDATEN)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnBasisdatenDTOWithNullValues_when_noDataFound() throws Exception {
       val request =
           get(
@@ -490,7 +490,7 @@ public class WahldatenControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_BASISDATEN)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnFachlicheWlsException_when_requestIsInvalidCauseOfMissingNummer()
         throws Exception {
       val request =
@@ -513,7 +513,7 @@ public class WahldatenControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_BASISDATEN)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnFachlicheWlsException_when_requestIsInvalidCauseOfMissingDate()
         throws Exception {
       val request = get(WahldatenController.WAHLDATEN_REQUEST_MAPPING + "/basisdaten?withNummer=1");

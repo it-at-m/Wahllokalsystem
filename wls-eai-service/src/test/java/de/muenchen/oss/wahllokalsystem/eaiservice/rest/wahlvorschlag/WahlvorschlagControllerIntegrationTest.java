@@ -3,7 +3,6 @@ package de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahlvorschlag;
 import static de.muenchen.oss.wahllokalsystem.eaiservice.TestConstants.SPRING_TEST_PROFILE;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import de.muenchen.oss.wahllokalsystem.eaiservice.Authorities;
 import de.muenchen.oss.wahllokalsystem.eaiservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahlvorschlag.Kandidat;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahlvorschlag.Referendumoption;
@@ -20,6 +19,7 @@ import de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahlvorschlag.dto.Referen
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahlvorschlag.dto.WahlvorschlaegeDTO;
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahlvorschlag.dto.WahlvorschlaegeListeDTO;
 import de.muenchen.oss.wahllokalsystem.eaiservice.service.wahlvorschlag.WahlvorschlagMapper;
+import de.muenchen.oss.wahllokalsystem.eaiservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import java.time.LocalDate;
@@ -69,7 +69,7 @@ public class WahlvorschlagControllerIntegrationTest {
   class LoadWahlvorschlaege {
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLVORSCHLAEGE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnEmpty_when_noDataFound() throws Exception {
       val request = MockMvcRequestBuilders.get("/vorschlaege/wahl/wahlID/wahlbezirkID");
 
@@ -79,7 +79,7 @@ public class WahlvorschlagControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLVORSCHLAEGE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     @Transactional
     void should_returnData_when_dataIsPresentInRepo() throws Exception {
       val wahlvorschlag1 =
@@ -126,7 +126,7 @@ public class WahlvorschlagControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLVORSCHLAEGE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_throwFachlicheWlsException_when_wahlbezirkIDMissing() throws Exception {
       val request = MockMvcRequestBuilders.get("/vorschlaege/wahl/wahlID/ ");
 
@@ -146,7 +146,7 @@ public class WahlvorschlagControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLVORSCHLAEGE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_throwFachlicheWlsException_when_wahlIDMissing() throws Exception {
       val request = MockMvcRequestBuilders.get("/vorschlaege/wahl/ /wahlbezirkID");
 
@@ -169,7 +169,7 @@ public class WahlvorschlagControllerIntegrationTest {
   @Nested
   class LoadWahlvorschlaegeListe {
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLVORSCHLAEGELISTE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnEmpty_when_noDataFound() throws Exception {
       val wahlID = "wahlID";
       val forDate = "2024-10-10";
@@ -183,7 +183,7 @@ public class WahlvorschlagControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLVORSCHLAEGELISTE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     @Transactional
     void should_returnData_when_dataIsPresentInRepo() throws Exception {
       val wahlID = "wahlID";
@@ -254,7 +254,7 @@ public class WahlvorschlagControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLVORSCHLAEGELISTE)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_throwFachlicheWlsException_when_wahlIDMissing() throws Exception {
       val wahlID = " ";
       val forDate = "2024-10-10";
@@ -281,7 +281,7 @@ public class WahlvorschlagControllerIntegrationTest {
   @Nested
   class LoadReferendumvorlagen {
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_REFERENDUMVORLAGEN)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnEmpty_when_noDataFound() throws Exception {
       val request = MockMvcRequestBuilders.get("/vorschlaege/referendum/wahlID/wahlbezirkID");
 
@@ -291,7 +291,7 @@ public class WahlvorschlagControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_REFERENDUMVORLAGEN)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     @Transactional
     void should_returnData_when_dataIsPresentInRepo() throws Exception {
       val referendumoption1 = new Referendumoption("Optionsname1", 1L);
@@ -340,7 +340,7 @@ public class WahlvorschlagControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_REFERENDUMVORLAGEN)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_throwFachlicheWlsException_when_wahlIDMissing() throws Exception {
       val wahlID = " ";
       val wahlbezirkID = "wahlbezirkID";
@@ -364,7 +364,7 @@ public class WahlvorschlagControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_REFERENDUMVORLAGEN)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_throwFachlicheWlsException_when_wahlbezirkIDMissing() throws Exception {
       val wahlID = "wahlID";
       val wahlbezirkID = " ";

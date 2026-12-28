@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.eaiservice.service.wahlvorschlag;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahlvorschlag.Referendumvorlagen;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahlvorschlag.ReferendumvorlagenRepository;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahlvorschlag.Wahlvorschlaege;
@@ -30,7 +32,7 @@ public class WahlvorschlagService {
 
   private final WahlvorschlagValidator wahlvorschlagValidator;
 
-  @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_LoadWahlvorschlaege')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public WahlvorschlaegeDTO getWahlvorschlaegeForWahlAndWahlbezirk(
       final String wahlID, final String wahlbezirkID) {
     wahlvorschlagValidator.validateWahlbezirkIDOrThrow(wahlbezirkID);
@@ -39,7 +41,7 @@ public class WahlvorschlagService {
     return wahlvorschlagMapper.toDTO(wahlvorschlaege);
   }
 
-  @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_LoadReferendumvorlagen')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public ReferendumvorlagenDTO getReferendumvorlagenForWahlAndWahlbezirk(
       final String wahlID, final String wahlbezirkID) {
     wahlvorschlagValidator.validateWahlbezirkIDOrThrow(wahlbezirkID);
@@ -49,7 +51,7 @@ public class WahlvorschlagService {
     return wahlvorschlagMapper.toDTO(referendumvorlagen);
   }
 
-  @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_LoadWahlvorschlaegeListe')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public WahlvorschlaegeListeDTO getWahlvorschlaegeListeForWahltagAndWahlID(
       final LocalDate wahltag, final String wahlID) {
     wahlvorschlagValidator.validateWahlIDOrThrow(wahlID);

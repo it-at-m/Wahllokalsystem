@@ -1,5 +1,8 @@
 package de.muenchen.oss.wahllokalsystem.eaiservice.service.wahllokalZustand;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_ERFASSUNGSTEAM;
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahllokalzustand.WahllokalZustandRepository;
 import de.muenchen.oss.wahllokalsystem.eaiservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahllokalzustand.dto.WahllokalZustandDTO;
@@ -21,13 +24,13 @@ public class WahllokalZustandService {
   private final WahllokalZustandRepository wahllokalZustandRepository;
   private final ExceptionFactory exceptionFactory;
 
-  @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_SaveWahllokalZustand')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND + " or " + AUTHORITY_ERFASSUNGSTEAM)
   public void setWahllokalZustand(final WahllokalZustandDTO wahllokalZustandToSet) {
     wahllokalZustandValidator.validWahllokalZustandOrThrow(wahllokalZustandToSet);
     wahllokalZustandRepository.save(wahllokalZustandMapper.toEntity(wahllokalZustandToSet));
   }
 
-  @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_SaveWahllokalZustand')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND + " or " + AUTHORITY_ERFASSUNGSTEAM)
   public void setWahllokalZustandLastSeen(
       final String wahlbezirkID, final String teamID, final LocalDateTime timestamp) {
     if (!StringUtils.hasText(wahlbezirkID)) {
@@ -50,7 +53,7 @@ public class WahllokalZustandService {
             idConverter.convertIDToUUIDOrThrow(wahlbezirkID), teamID, timestamp));
   }
 
-  @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_SaveWahllokalZustand')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND + " or " + AUTHORITY_ERFASSUNGSTEAM)
   public void setWahllokalZustandLetzteAbmeldung(
       final String wahlbezirkID, final String teamID, final LocalDateTime timestamp) {
     if (!StringUtils.hasText(wahlbezirkID)) {

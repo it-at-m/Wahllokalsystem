@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import de.muenchen.oss.wahllokalsystem.eaiservice.Authorities;
 import de.muenchen.oss.wahllokalsystem.eaiservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.ergebnismeldung.AWerte;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.ergebnismeldung.BWerte;
@@ -25,6 +24,7 @@ import de.muenchen.oss.wahllokalsystem.eaiservice.rest.ergebnismeldung.dto.Meldu
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.ergebnismeldung.dto.UngueltigeStimmzettelDTO;
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.ergebnismeldung.dto.WahlbriefeWerteDTO;
 import de.muenchen.oss.wahllokalsystem.eaiservice.service.ergebnismeldung.ErgebnismeldungValidator;
+import de.muenchen.oss.wahllokalsystem.eaiservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import java.time.LocalDate;
@@ -70,7 +70,7 @@ public class ErgebnismeldungControllerIntegrationTest {
   class SaveErgebnismeldung {
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_SAVE_ERGEBNISMELDUNG)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     @Transactional
     void should_setNewData_when_callingPost() throws Exception {
       val requestBody = getErgebnismeldungDTO();
@@ -94,7 +94,7 @@ public class ErgebnismeldungControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_SAVE_ERGEBNISMELDUNG)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     @Transactional
     void should_returnTechnischeWlsException_when_savingFailed() throws Exception {
       val requestBody = getErgebnismeldungDTO();

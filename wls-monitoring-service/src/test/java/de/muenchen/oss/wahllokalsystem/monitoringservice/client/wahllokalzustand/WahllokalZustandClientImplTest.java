@@ -142,10 +142,9 @@ class WahllokalZustandClientImplTest {
           .when(wahllokalzustandControllerApi)
           .saveWahllokalZustand(any());
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  unitUnderTest.postSchnellmeldungSendungsuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), zeitpunkt))
+      Assertions.assertThatThrownBy(() ->
+              unitUnderTest.postSchnellmeldungSendungsuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), zeitpunkt))
           .isSameAs(mockedWlsException);
     }
   }
@@ -186,10 +185,9 @@ class WahllokalZustandClientImplTest {
           .when(wahllokalzustandControllerApi)
           .saveWahllokalZustand(any());
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  unitUnderTest.postSchnellmeldungDruckuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), zeitpunkt))
+      Assertions.assertThatThrownBy(() ->
+              unitUnderTest.postSchnellmeldungDruckuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), zeitpunkt))
           .isSameAs(mockedWlsException);
     }
   }
@@ -230,10 +228,9 @@ class WahllokalZustandClientImplTest {
           .when(wahllokalzustandControllerApi)
           .saveWahllokalZustand(any());
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  unitUnderTest.postNiederschriftSendungsuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), zeitpunkt))
+      Assertions.assertThatThrownBy(() ->
+              unitUnderTest.postNiederschriftSendungsuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), zeitpunkt))
           .isSameAs(mockedWlsException);
     }
   }
@@ -274,10 +271,9 @@ class WahllokalZustandClientImplTest {
           .when(wahllokalzustandControllerApi)
           .saveWahllokalZustand(any());
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  unitUnderTest.postNiederschriftDruckuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), zeitpunkt))
+      Assertions.assertThatThrownBy(() ->
+              unitUnderTest.postNiederschriftDruckuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), zeitpunkt))
           .isSameAs(mockedWlsException);
     }
   }

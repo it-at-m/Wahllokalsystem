@@ -71,10 +71,9 @@ class WahllokalZustandServiceTest {
                       .POST_SCHNELLMELDUNG_SENDUNGSUHRZEIT_SUCHKRITERIEN_UNVOLLSTAENDIG))
           .thenReturn(mockedWlsException);
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.postSchnellmeldungSendungsuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), null));
+          .isThrownBy(() ->
+              unitUnderTest.postSchnellmeldungSendungsuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), null));
     }
   }
 
@@ -91,10 +90,9 @@ class WahllokalZustandServiceTest {
                   ExceptionConstants.POST_SCHNELLMELDUNG_DRUCKUHRZEIT_SUCHKRITERIEN_UNVOLLSTAENDIG))
           .thenReturn(mockedWlsException);
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.postSchnellmeldungDruckuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), null));
+          .isThrownBy(() ->
+              unitUnderTest.postSchnellmeldungDruckuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), null));
     }
   }
 
@@ -112,10 +110,9 @@ class WahllokalZustandServiceTest {
                       .POST_NIEDERSCHRIFT_SENDUNGSUHRZEIT_SUCHKRITERIEN_UNVOLLSTAENDIG))
           .thenReturn(mockedWlsException);
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.postNiederschriftSendungsuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), null));
+          .isThrownBy(() ->
+              unitUnderTest.postNiederschriftSendungsuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), null));
     }
   }
 
@@ -132,10 +129,9 @@ class WahllokalZustandServiceTest {
                   ExceptionConstants.POST_NIEDERSCHRIFT_DRUCKUHRZEIT_SUCHKRITERIEN_UNVOLLSTAENDIG))
           .thenReturn(mockedWlsException);
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.postNiederschriftDruckuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), null));
+          .isThrownBy(() ->
+              unitUnderTest.postNiederschriftDruckuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), null));
     }
   }
 }

@@ -30,6 +30,8 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
   @Autowired MBWBedenklicheStimmzettelService unitUnderTest;
 
+  private static final String REQUIRED_AUTHORITY = Authorities.WLS_WAHLVORSTAND;
+
   @AfterEach
   void teardown() {
     bedenklicheStimmzettelRepository.deleteAll();
@@ -37,9 +39,6 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
   @Nested
   class GetBedenklicheStimmzettelOrderedByOrderIndexAsc {
-
-    private static final String REQUIRED_AUTHORITY =
-        Authorities.SERVICE_GET_BEDENKLICHE_STIMMZETTEL;
 
     @Test
     void should_throwNoException_when_authorityIsGiven() {
@@ -98,9 +97,6 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
   @Nested
   class SetBedenklicheStimmzettel {
 
-    private static final String REQUIRED_AUTHORITY =
-        Authorities.SERVICE_SET_BEDENKLICHE_STIMMZETTEL;
-
     @Test
     void should_throwNoException_when_authorityIsGiven() {
       val wahlbezirkID = "wahlbezirkID";
@@ -157,8 +153,6 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
   @Nested
   class HasBedenklicheStimmzettel {
-    private static final String REQUIRED_AUTHORITY =
-        Authorities.SERVICE_GET_BEDENKLICHE_STIMMZETTEL;
 
     @Test
     void should_throwNoException_when_authorityIsGiven() {
@@ -213,8 +207,6 @@ class MBWBedenklicheStimmzettelServiceSecurityTest {
 
   @Nested
   class GetAnzahlUngueltigeBedenklicheStimmzettel {
-    private static final String REQUIRED_AUTHORITY =
-        Authorities.SERVICE_GET_BEDENKLICHE_STIMMZETTEL;
 
     @Test
     void should_throwNoException_when_authorityIsGiven() {

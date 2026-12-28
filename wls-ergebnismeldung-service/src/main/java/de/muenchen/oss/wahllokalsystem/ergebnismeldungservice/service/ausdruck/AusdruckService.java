@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.ausdruck;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.ausdruck.AusdruckRepository;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
@@ -30,8 +32,8 @@ public class AusdruckService {
   private final Validator validator;
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_GetAusdruck')"
-          + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
+      AUTHORITY_WLS_WAHLVORSTAND
+          + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
   public List<AusdruckReadModel> getAllAusdrucke(
       @NotBlank final String wahlID, @P("wahlbezirkID") @NotBlank final String wahlbezirkID) {
     val ausdrucke = ausdruckRepository.findByWahlIdAndWahlbezirkId(wahlID, wahlbezirkID);
@@ -40,7 +42,8 @@ public class AusdruckService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_PostAusdruck') and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param?.wahlUndBezirkIDUndDokumentartModel.wahlbezirkID, authentication)")
+      AUTHORITY_WLS_WAHLVORSTAND
+          + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param?.wahlUndBezirkIDUndDokumentartModel.wahlbezirkID, authentication)")
   public void saveAusdruck(@P("param") @NotNull final AusdruckWriteModel ausdruck) {
     log.debug("Saving printout {}", ausdruck.wahlUndBezirkIDUndDokumentartModel().dokumentart());
 
@@ -54,8 +57,8 @@ public class AusdruckService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_GetAusdruck')"
-          + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param.wahlbezirkID(), authentication)")
+      AUTHORITY_WLS_WAHLVORSTAND
+          + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param.wahlbezirkID(), authentication)")
   public Optional<AusdruckReadModel> getAusdruck(
       @P("param") @NotNull WahlUndBezirkIDUndDokumentartModel idModel) {
     log.debug("Loading printout {}", idModel.dokumentart());

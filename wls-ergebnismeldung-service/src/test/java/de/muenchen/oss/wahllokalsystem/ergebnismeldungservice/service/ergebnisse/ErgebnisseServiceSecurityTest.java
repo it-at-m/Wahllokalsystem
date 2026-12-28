@@ -11,20 +11,15 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.rest.common.Stapel
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.rest.ergebnisse.ErgebnisseDTOMapper;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.common.StapelartModel;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Authorities;
-import de.muenchen.oss.wahllokalsystem.wls.common.exception.TechnischeWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.BezirkIDPermissionEvaluator;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.ArrayList;
-import java.util.stream.Stream;
 import lombok.val;
-import org.apache.commons.lang3.ArrayUtils;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,7 +42,6 @@ class ErgebnisseServiceSecurityTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_ERGEBNISSE);
     ergebnisseRepository.deleteAll();
   }
 
@@ -56,7 +50,7 @@ class ErgebnisseServiceSecurityTest {
 
     @Test
     void should_getAccess_when_allRequiredAuthoritiesArePresent() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_ERGEBNISSE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val ergebnisseReference =
           ergebnisseDTOMapper.toReferenceModel("wahlbezirkID", "wahlID", StapelartDTO.LTW_BZW_A);
@@ -70,12 +64,12 @@ class ErgebnisseServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.getErgebnisse(ergebnisseReference));
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
-    void should_throwAccessDeniedException_when_anyRequiredAuthorityIsMissing(
-        final ArgumentsAccessor arguments) {
-      SecurityUtils.runWith(arguments.get(0, String[].class));
-
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       Assertions.assertThatException()
           .isThrownBy(() ->
               unitUnderTest.getErgebnisse(
@@ -87,7 +81,7 @@ class ErgebnisseServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_allRequiredAuthoritiesArePresentButBezirkIdDoesNotMatch() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_ERGEBNISSE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val ergebnisseReference =
@@ -102,11 +96,6 @@ class ErgebnisseServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.getErgebnisse(ergebnisseReference))
           .isInstanceOf(AccessDeniedException.class);
     }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_GET_ERGEBNISSE);
-    }
   }
 
   @Nested
@@ -114,7 +103,7 @@ class ErgebnisseServiceSecurityTest {
 
     @Test
     void should_getAccess_when_allRequiredAuthoritiesArePresent() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_ERGEBNISSE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
@@ -131,7 +120,7 @@ class ErgebnisseServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_allRequiredAuthoritiesArePresentButBezirkIdDoesNotMatch() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_ERGEBNISSE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
@@ -147,11 +136,11 @@ class ErgebnisseServiceSecurityTest {
     }
 
     @ParameterizedTest
-    @MethodSource("getMissingAuthoritiesVariations")
-    void should_throwAccessDeniedException_when_anyRequiredAuthorityIsMissing(
-        final ArgumentsAccessor arguments) {
-      SecurityUtils.runWith(arguments.get(0, String[].class));
-
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
 
@@ -164,11 +153,6 @@ class ErgebnisseServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.getAllErgebnisse(wahlID, wahlbezirkID))
           .isInstanceOf(AccessDeniedException.class);
     }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_GET_ALL_ERGEBNISSE);
-    }
   }
 
   @Nested
@@ -176,7 +160,7 @@ class ErgebnisseServiceSecurityTest {
 
     @Test
     void should_getAccess_when_allRequiredAuthoritiesArePresent() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_SET_ERGEBNISSE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val wahlbezirkID = "wahlbezirkID";
       val wahlID = "wahlID";
       val stapelartModel = StapelartModel.LTW_BZW_A;
@@ -201,7 +185,7 @@ class ErgebnisseServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_allRequiredAthoritiesArePresentButBezirkIDEvaluatorReturnsFalse() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_SET_ERGEBNISSE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val wahlbezirkID = "wahlbezirkID";
       val wahlID = "wahlID";
       val stapelartModel = StapelartModel.LTW_BZW_A;
@@ -221,14 +205,12 @@ class ErgebnisseServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariationsThrowingAccessDenied")
-    void should_throwAccessDeniedException_when_anyRequiredAuthorityIsMissing(
-        final ArgumentsAccessor arguments) {
-      SecurityUtils.runWith(
-          ArrayUtils.addAll(
-              Authorities.ALL_AUTHORITIES_SET_ERGEBNISSE_MISSING_WILL_RESULT_IN_ACCESS_DENIED,
-              arguments.get(0, String[].class)));
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val wahlbezirkID = "wahlbezirkID";
       val wahlID = "wahlID";
       val stapelartModel = StapelartModel.LTW_BZW_A;
@@ -246,47 +228,6 @@ class ErgebnisseServiceSecurityTest {
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.postErgebnisse(newErgebnisseReference, newErgebnisse))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariationsThrowingTechnischeWlsException")
-    void should_throwTechnischeWlsException_when_anyRequiredAuthorityIsMissing(
-        final ArgumentsAccessor arguments) {
-      SecurityUtils.runWith(
-          ArrayUtils.addAll(
-              Authorities.ALL_AUTHORITIES_SET_ERGEBNISSE_MISSING_WILL_RESULT_IN_ACCESS_DENIED,
-              arguments.get(0, String[].class)));
-      val wahlbezirkID = "wahlbezirkID";
-      val wahlID = "wahlID";
-      val stapelartModel = StapelartModel.LTW_BZW_A;
-
-      val ergebnisModel1 = new ErgebnisModel(null, null, null, 1, null);
-      val newErgebnisModelList = new ArrayList<ErgebnisModel>();
-      newErgebnisModelList.add(ergebnisModel1);
-
-      val newErgebnisse =
-          new ErgebnisseModel(wahlbezirkID, wahlID, stapelartModel, newErgebnisModelList);
-      val newErgebnisseReference =
-          new ErgebnisseReferenceModel(wahlbezirkID, wahlID, stapelartModel);
-
-      Mockito.when(
-              bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(eq(wahlbezirkID), notNull()))
-          .thenReturn(true);
-
-      Assertions.assertThatException()
-          .isThrownBy(() -> unitUnderTest.postErgebnisse(newErgebnisseReference, newErgebnisse))
-          .isInstanceOf(TechnischeWlsException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariationsThrowingAccessDenied() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_SET_ERGEBNISSE_MISSING_WILL_RESULT_IN_ACCESS_DENIED);
-    }
-
-    private static Stream<Arguments>
-        getMissingAuthoritiesVariationsThrowingTechnischeWlsException() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_SET_ERGEBNISSE_MISSING_WILL_RESULT_IN_WLS_EXCEPTION);
     }
   }
 }

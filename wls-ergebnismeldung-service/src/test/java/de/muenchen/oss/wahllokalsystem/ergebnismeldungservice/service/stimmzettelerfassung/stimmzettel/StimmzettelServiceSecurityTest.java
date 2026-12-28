@@ -11,11 +11,12 @@ import de.muenchen.oss.wahllokalsystem.wls.common.security.TeamIDPermissionEvalu
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import lombok.val;
-import org.apache.commons.lang3.ArrayUtils;
 import org.assertj.core.api.Assertions;
 import org.instancio.Instancio;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,8 +41,11 @@ class StimmzettelServiceSecurityTest {
   @Nested
   class GetStimmzettel {
 
-    @Test
-    void should_getAccess_when_allRequiredAuthoritiesArePresentAndIDsAreMatching() {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_getAccess_when_requiredAuthorityIsPresent(final Runnable securitySetup) {
+      securitySetup.run();
       val ownerModel = Instancio.create(TeamBezirkUndWahlIDModel.class);
 
       Mockito.when(
@@ -53,7 +57,6 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(ownerModel.teamID()), Mockito.any()))
           .thenReturn(true);
 
-      SecurityUtils.runWith(Authorities.SERVICE_GET_STIMMZETEL);
       Assertions.assertThatNoException().isThrownBy(() -> unitUnderTest.getStimmzettel(ownerModel));
     }
 
@@ -71,8 +74,7 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(ownerModel.teamID()), Mockito.any()))
           .thenReturn(false);
 
-      SecurityUtils.runWith(
-          ArrayUtils.addAll(new String[] {Authorities.SERVICE_GET_STIMMZETEL}, "WLS_WAHLVORSTAND"));
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Assertions.assertThatNoException().isThrownBy(() -> unitUnderTest.getStimmzettel(ownerModel));
     }
 
@@ -86,7 +88,7 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(ownerModel.wahlbezirkID()), Mockito.any()))
           .thenReturn(false);
 
-      SecurityUtils.runWith(Authorities.SERVICE_GET_STIMMZETEL);
+      SecurityUtils.runWith(Authorities.ERFASSUNGSTEAM);
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.getStimmzettel(ownerModel))
           .isInstanceOf(AccessDeniedException.class);
@@ -105,7 +107,7 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(ownerModel.teamID()), Mockito.any()))
           .thenReturn(false);
 
-      SecurityUtils.runWith(Authorities.SERVICE_GET_STIMMZETEL);
+      SecurityUtils.runWith(Authorities.ERFASSUNGSTEAM);
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.getStimmzettel(ownerModel))
           .isInstanceOf(AccessDeniedException.class);
@@ -134,8 +136,11 @@ class StimmzettelServiceSecurityTest {
   @Nested
   class SaveStimmzettel {
 
-    @Test
-    void should_getAccess_when_allRequiredAuthoritiesArePresentAndIDsAreMatching() {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_getAccess_when_requiredAuthorityIsPresent(final Runnable securitySetup) {
+      securitySetup.run();
       val ownerModel = Instancio.create(TeamBezirkUndWahlIDModel.class);
       val stimmzettelToSave = Instancio.ofList(StimmzettelOfTeamModel.class).size(5).create();
 
@@ -148,7 +153,6 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(ownerModel.teamID()), Mockito.any()))
           .thenReturn(true);
 
-      SecurityUtils.runWith(Authorities.SERVICE_WRITE_STIMMZETEL);
       Assertions.assertThatNoException()
           .isThrownBy(() -> unitUnderTest.saveStimmzettel(ownerModel, stimmzettelToSave));
     }
@@ -168,9 +172,7 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(ownerModel.teamID()), Mockito.any()))
           .thenReturn(false);
 
-      SecurityUtils.runWith(
-          ArrayUtils.addAll(
-              new String[] {Authorities.SERVICE_WRITE_STIMMZETEL}, "WLS_WAHLVORSTAND"));
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Assertions.assertThatNoException()
           .isThrownBy(() -> unitUnderTest.saveStimmzettel(ownerModel, stimmzettelToSave));
     }
@@ -186,7 +188,7 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(ownerModel.wahlbezirkID()), Mockito.any()))
           .thenReturn(false);
 
-      SecurityUtils.runWith(Authorities.SERVICE_WRITE_STIMMZETEL);
+      SecurityUtils.runWith(Authorities.ERFASSUNGSTEAM);
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.saveStimmzettel(ownerModel, stimmzettelToSave))
           .isInstanceOf(AccessDeniedException.class);
@@ -206,7 +208,7 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(ownerModel.teamID()), Mockito.any()))
           .thenReturn(false);
 
-      SecurityUtils.runWith(Authorities.SERVICE_WRITE_STIMMZETEL);
+      SecurityUtils.runWith(Authorities.ERFASSUNGSTEAM);
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.saveStimmzettel(ownerModel, stimmzettelToSave))
           .isInstanceOf(AccessDeniedException.class);
@@ -236,8 +238,11 @@ class StimmzettelServiceSecurityTest {
   @Nested
   class SaveSingleStimmzettel {
 
-    @Test
-    void should_getAccess_when_allRequiredAuthoritiesArePresentAndIDsAreMatching() {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_getAccess_when_requiredAuthorityIsPresent(final Runnable securitySetup) {
+      securitySetup.run();
       val ownerModel = Instancio.create(TeamBezirkUndWahlIDModel.class);
       val stimmzettelToSave = Instancio.create(StimmzettelOfTeamModel.class);
 
@@ -250,7 +255,6 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(ownerModel.teamID()), Mockito.any()))
           .thenReturn(true);
 
-      SecurityUtils.runWith(Authorities.SERVICE_WRITE_STIMMZETEL);
       Assertions.assertThatNoException()
           .isThrownBy(() -> unitUnderTest.saveStimmzettel(ownerModel, stimmzettelToSave));
     }
@@ -266,7 +270,7 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(ownerModel.wahlbezirkID()), Mockito.any()))
           .thenReturn(false);
 
-      SecurityUtils.runWith(Authorities.SERVICE_WRITE_STIMMZETEL);
+      SecurityUtils.runWith(Authorities.ERFASSUNGSTEAM);
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.saveStimmzettel(ownerModel, stimmzettelToSave))
           .isInstanceOf(AccessDeniedException.class);
@@ -286,7 +290,7 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(ownerModel.teamID()), Mockito.any()))
           .thenReturn(false);
 
-      SecurityUtils.runWith(Authorities.SERVICE_WRITE_STIMMZETEL);
+      SecurityUtils.runWith(Authorities.ERFASSUNGSTEAM);
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.saveStimmzettel(ownerModel, stimmzettelToSave))
           .isInstanceOf(AccessDeniedException.class);
@@ -326,9 +330,7 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(ownerModel.teamID()), Mockito.any()))
           .thenReturn(false);
 
-      SecurityUtils.runWith(
-          ArrayUtils.addAll(
-              new String[] {Authorities.SERVICE_WRITE_STIMMZETEL}, "WLS_WAHLVORSTAND"));
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Assertions.assertThatNoException()
           .isThrownBy(() -> unitUnderTest.saveStimmzettel(ownerModel, stimmzettelToSave));
     }
@@ -346,7 +348,7 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(bezirkUndWahlID.getWahlbezirkID()), Mockito.any()))
           .thenReturn(true);
 
-      SecurityUtils.runWith(Authorities.SERVICE_COUNT_STIMMZETEL);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Assertions.assertThatNoException()
           .isThrownBy(() -> unitUnderTest.getAnzahlStimmzettel(bezirkUndWahlID));
     }
@@ -360,7 +362,7 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(bezirkUndWahlID.getWahlbezirkID()), Mockito.any()))
           .thenReturn(false);
 
-      SecurityUtils.runWith(Authorities.SERVICE_COUNT_STIMMZETEL);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.getAnzahlStimmzettel(bezirkUndWahlID))
           .isInstanceOf(AccessDeniedException.class);

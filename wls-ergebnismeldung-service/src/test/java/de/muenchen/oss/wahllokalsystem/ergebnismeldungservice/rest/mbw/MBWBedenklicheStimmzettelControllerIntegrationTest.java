@@ -210,8 +210,7 @@ class MBWBedenklicheStimmzettelControllerIntegrationTest {
       return MockMvcRequestBuilders.get(createUrl(wahlbezirkID, wahlID))
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_BEDENKLICHE_STIMMZETTEL))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }
@@ -329,8 +328,7 @@ class MBWBedenklicheStimmzettelControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_SET_BEDENKLICHE_STIMMZETTEL))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
           .contentType(MediaType.APPLICATION_JSON)
           .content(objectMapper.writeValueAsString(requestBody));

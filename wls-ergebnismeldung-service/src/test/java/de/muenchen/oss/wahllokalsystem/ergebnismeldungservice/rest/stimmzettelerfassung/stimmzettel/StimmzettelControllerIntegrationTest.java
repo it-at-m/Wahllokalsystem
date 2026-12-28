@@ -1,6 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.rest.stimmzettelerfassung.stimmzettel;
 
 import static de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.TestConstants.SPRING_TEST_PROFILE;
+import static de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Authorities.WLS_WAHLVORSTAND;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -10,6 +11,7 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettel
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettelerfassung.stimmzettel.StimmzettelRepository;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.stimmzettelerfassung.TeamBezirkUndWahlIDModel;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.stimmzettelerfassung.stimmzettel.StimmzettelModelMapper;
+import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.InstancioModels;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
@@ -131,9 +133,7 @@ public class StimmzettelControllerIntegrationTest {
       return MockMvcRequestBuilders.get(uri)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(
-                          "Ergebnismeldung_BUSINESSACTION_GetStimmzettelOfTeam"))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> {
                     jwt.claim("wahlbezirkID", wahlbezirkID);
                     jwt.claim("teamID", teamID);
@@ -351,9 +351,7 @@ public class StimmzettelControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(
-                          "Ergebnismeldung_BUSINESSACTION_WriteStimmzettelOfTeam"))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> {
                     jwt.claim("wahlbezirkID", wahlbezirkID);
                     jwt.claim("teamID", teamID);
@@ -491,9 +489,7 @@ public class StimmzettelControllerIntegrationTest {
           .with(csrf())
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(
-                          "Ergebnismeldung_BUSINESSACTION_WriteStimmzettelOfTeam"))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> {
                     jwt.claim("wahlbezirkID", wahlbezirkID);
                     jwt.claim("teamID", teamID);
@@ -581,9 +577,7 @@ public class StimmzettelControllerIntegrationTest {
       return MockMvcRequestBuilders.get(uri)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(
-                          "Ergebnismeldung_BUSINESSACTION_ReadCountStimmzettel"))
+                  .authorities(new SimpleGrantedAuthority(WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", wahlbezirkID)));
     }
   }

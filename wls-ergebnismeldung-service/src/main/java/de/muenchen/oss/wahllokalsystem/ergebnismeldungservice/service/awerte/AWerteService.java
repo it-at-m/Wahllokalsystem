@@ -1,5 +1,8 @@
 package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.awerte;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_ADMIN;
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.awerte.AWerteRepository;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
 import java.util.List;
@@ -26,13 +29,17 @@ public class AWerteService extends AbstractAWerteService {
   }
 
   @PreAuthorize(
-      "(hasAuthority('Ergebnismeldung_BUSINESSACTION_GetAWerte') OR hasAuthority('Admin_BUSINESSACTION_LoadWahltermindaten'))"
+      "("
+          + AUTHORITY_WLS_WAHLVORSTAND
+          + " OR "
+          + AUTHORITY_ADMIN
+          + ")"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)")
   public List<AWerteModel> getAWerte(@P("wahlbezirkID") String wahlbezirkID) {
     return super.getAWerte(wahlbezirkID);
   }
 
-  @PreAuthorize("hasAuthority('Admin_BUSINESSACTION_LoadWahltermindaten')")
+  @PreAuthorize(AUTHORITY_ADMIN)
   public void initialiseAWerte(List<String> wahlbezirkIDs) {
     asyncAWerteService.initialiseAWerte(wahlbezirkIDs);
   }

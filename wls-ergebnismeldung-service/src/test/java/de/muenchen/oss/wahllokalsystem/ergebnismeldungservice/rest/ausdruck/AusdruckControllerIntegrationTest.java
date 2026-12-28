@@ -368,7 +368,7 @@ public class AusdruckControllerIntegrationTest {
         .with(csrf())
         .with(
             jwt()
-                .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_POST_AUSDRUCK))
+                .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                 .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)))
         .contentType(MediaType.APPLICATION_JSON)
         .content(objectMapper.writeValueAsString(requestBody));
@@ -389,7 +389,7 @@ public class AusdruckControllerIntegrationTest {
                 + "/html")
         .with(
             jwt()
-                .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_GET_AUSDRUCK))
+                .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                 .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
   }
 
@@ -398,7 +398,7 @@ public class AusdruckControllerIntegrationTest {
     return MockMvcRequestBuilders.get("/businessActions/ausdruck/" + wahlID + "/" + wahlbezirkID)
         .with(
             jwt()
-                .authorities(new SimpleGrantedAuthority(Authorities.SERVICE_GET_AUSDRUCK))
+                .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                 .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
   }
 }

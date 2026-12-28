@@ -7,22 +7,17 @@ import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.MicroServiceApplic
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.TestConstants;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmabgabevermerke.StimmabgabevermerkeRepository;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.Authorities;
-import de.muenchen.oss.wahllokalsystem.wls.common.exception.TechnischeWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.BezirkIDPermissionEvaluator;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkIDUndWaehlerverzeichnisNummer;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.Collections;
 import java.util.Set;
-import java.util.stream.Stream;
 import lombok.val;
-import org.apache.commons.lang3.ArrayUtils;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,7 +38,6 @@ public class StimmabgabevermerkeServiceSecurityTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_STIMMABGABEVERMERKE);
     stimmabgabevermerkeRepository.deleteAll();
   }
 
@@ -52,7 +46,7 @@ public class StimmabgabevermerkeServiceSecurityTest {
 
     @Test
     void should_getAccess_when_allRequiredAuthoritiesArePresent() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_STIMMABGABEVERMERKE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
 
@@ -64,12 +58,12 @@ public class StimmabgabevermerkeServiceSecurityTest {
               () -> stimmabgabevermerkeService.getStimmabgabevermerke(wahlbezirkID, "wahlID", 0L));
     }
 
-    @ParameterizedTest(name = "{index} = {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
-    void should_throwAccessDeniedException_when_anyRequiredAuthorityIsMissing(
-        final ArgumentsAccessor arguments) {
-      SecurityUtils.runWith(arguments.get(0, String[].class));
-
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val wahlbezirkID = "wahlbezirkID";
 
       Mockito.when(bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(eq(wahlbezirkID), any()))
@@ -83,7 +77,7 @@ public class StimmabgabevermerkeServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_allRequiredAuthoritiesArePresentButBezirkIDCheckReturnsFalse() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_STIMMABGABEVERMERKE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
 
@@ -94,11 +88,6 @@ public class StimmabgabevermerkeServiceSecurityTest {
               () -> stimmabgabevermerkeService.getStimmabgabevermerke(wahlbezirkID, "wahlID", 0L))
           .isInstanceOf(AccessDeniedException.class);
     }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_GET_STIMMABGABEVERMERKE);
-    }
   }
 
   @Nested
@@ -106,7 +95,7 @@ public class StimmabgabevermerkeServiceSecurityTest {
 
     @Test
     void should_getAccess_when_allRequiredAuthoritiesArePresent() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_SET_STIMMABGABEVERMERKE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkIDUndWaehlerverzeichnisNummer(wahlbezirkID, 0L);
@@ -122,7 +111,7 @@ public class StimmabgabevermerkeServiceSecurityTest {
     @Test
     void
         should_throwAccessDeniedException_when_allRequiredAuthoritiesArePresentButBezirkIDCheckReturnsFalse() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_SET_STIMMABGABEVERMERKE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkIDUndWaehlerverzeichnisNummer(wahlbezirkID, 0L);
@@ -135,15 +124,12 @@ public class StimmabgabevermerkeServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @ParameterizedTest(name = "{index} = {1} missing")
-    @MethodSource("getMissingAuthoritiesVariationsThatThrowAccessDenied")
-    void should_throwAccessDeniedException_when_anyRequiredAuthorityIsMissing(
-        final ArgumentsAccessor arguments) {
-      SecurityUtils.runWith(
-          ArrayUtils.addAll(
-              new String[] {Authorities.REPOSITORY_WRITE_STIMMABGABEVERMERKE},
-              arguments.get(0, String[].class)));
-
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkIDUndWaehlerverzeichnisNummer(wahlbezirkID, 0L);
 
@@ -153,41 +139,6 @@ public class StimmabgabevermerkeServiceSecurityTest {
       Assertions.assertThatThrownBy(
               () -> stimmabgabevermerkeService.postStimmabgabevermerke(createSavableModel(id)))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    @ParameterizedTest(name = "{index} = {1} missing")
-    @MethodSource("getMissingAuthoritiesVariationsThatThrowTechnischeWlsException")
-    void should_throwTechnischeWlsException_when_anyRequiredAuthorityIsMissing(
-        final ArgumentsAccessor arguments) {
-      SecurityUtils.runWith(
-          ArrayUtils.addAll(
-              new String[] {Authorities.SERVICE_SET_STIMMABGABEVERMERKE},
-              arguments.get(0, String[].class)));
-
-      val wahlbezirkID = "wahlbezirkID";
-      val id = new BezirkIDUndWaehlerverzeichnisNummer(wahlbezirkID, 0L);
-
-      Mockito.when(bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(eq(wahlbezirkID), any()))
-          .thenReturn(true);
-
-      Assertions.assertThatThrownBy(
-              () -> stimmabgabevermerkeService.postStimmabgabevermerke(createSavableModel(id)))
-          .isInstanceOf(TechnischeWlsException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariationsThatThrowAccessDenied() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          ArrayUtils.removeElements(
-              Authorities.ALL_AUTHORITIES_SET_STIMMABGABEVERMERKE,
-              Authorities.REPOSITORY_WRITE_STIMMABGABEVERMERKE));
-    }
-
-    private static Stream<Arguments>
-        getMissingAuthoritiesVariationsThatThrowTechnischeWlsException() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          ArrayUtils.removeElement(
-              Authorities.ALL_AUTHORITIES_SET_STIMMABGABEVERMERKE,
-              Authorities.SERVICE_SET_STIMMABGABEVERMERKE));
     }
 
     private StimmabgabevermerkeModel createSavableModel(

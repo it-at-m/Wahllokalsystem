@@ -6,9 +6,7 @@ import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.lang.NonNull;
-import org.springframework.security.access.prepost.PreAuthorize;
 
-@PreAuthorize("hasAuthority('Ergebnismeldung_READ_Stimmabgabevermerke')")
 public interface StimmabgabevermerkeRepository
     extends CrudRepository<Stimmabgabevermerke, BezirkUndWahlIDUndWaehlerverzeichnisnummer> {
 
@@ -20,30 +18,24 @@ public interface StimmabgabevermerkeRepository
 
   @Override
   @CachePut(value = CACHE, key = "#p0.bezirkUndWahlIDUndWaehlerverzeichnisnummer")
-  @PreAuthorize("hasAuthority('Ergebnismeldung_WRITE_Stimmabgabevermerke')")
   @NonNull <S extends Stimmabgabevermerke> S save(@NonNull S stimmabgabevermerke);
 
   @Override
-  @PreAuthorize("hasAuthority('Ergebnismeldung_WRITE_Stimmabgabevermerke')")
   <S extends Stimmabgabevermerke> Iterable<S> saveAll(Iterable<S> entities);
 
   @Override
   @CacheEvict(value = CACHE, key = "#p0")
-  @PreAuthorize("hasAuthority('Ergebnismeldung_DELETE_Stimmabgabevermerke')")
   void deleteById(BezirkUndWahlIDUndWaehlerverzeichnisnummer id);
 
   @Override
   @CacheEvict(value = CACHE, key = "#p0.bezirkUndWahlIDUndWaehlerverzeichnisnummer")
-  @PreAuthorize("hasAuthority('Ergebnismeldung_DELETE_Stimmabgabevermerke')")
   void delete(Stimmabgabevermerke entity);
 
   @Override
   @CacheEvict(value = CACHE, allEntries = true)
-  @PreAuthorize("hasAuthority('Ergebnismeldung_DELETE_Stimmabgabevermerke')")
   void deleteAll(Iterable<? extends Stimmabgabevermerke> entities);
 
   @Override
   @CacheEvict(value = CACHE, allEntries = true)
-  @PreAuthorize("hasAuthority('Ergebnismeldung_DELETE_Stimmabgabevermerke')")
   void deleteAll();
 }

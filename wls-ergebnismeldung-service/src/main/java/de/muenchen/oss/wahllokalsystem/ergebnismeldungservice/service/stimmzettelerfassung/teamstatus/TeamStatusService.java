@@ -1,5 +1,8 @@
 package de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.service.stimmzettelerfassung.teamstatus;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_ERFASSUNGSTEAM;
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettelerfassung.teamstatus.ErfassungTeamStatus;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettelerfassung.teamstatus.StimmzettelerfassungTeamStatus;
 import de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.domain.stimmzettelerfassung.teamstatus.StimmzettelerfassungTeamStatusRepository;
@@ -26,11 +29,16 @@ public class TeamStatusService {
   private final StimmzettelerfassungService stimmzettelerfassungService;
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_SaveStimmzettelerfassungTeamstatus')"
+      "("
+          + AUTHORITY_WLS_WAHLVORSTAND
+          + " OR "
+          + AUTHORITY_ERFASSUNGSTEAM
+          + ")"
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param.wahlbezirkID(), authentication)"
           + " and ("
           + "@teamIDPermissionEvaluator.tokenUserteamIdMatches(#param.teamID(), authentication)"
-          + " or hasAuthority('WLS_WAHLVORSTAND')"
+          + " or "
+          + AUTHORITY_WLS_WAHLVORSTAND
           + ")")
   @Transactional
   public ErfassungTeamStatusModel saveTeamStatus(
@@ -61,7 +69,11 @@ public class TeamStatusService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_GetStimmzettelerfassungTeamstatus')"
+      "("
+          + AUTHORITY_WLS_WAHLVORSTAND
+          + " OR "
+          + AUTHORITY_ERFASSUNGSTEAM
+          + ")"
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param.wahlbezirkID(), authentication)"
           + " and @teamIDPermissionEvaluator.tokenUserteamIdMatches(#param.teamID(), authentication)")
   public Optional<ErfassungTeamStatusModel> getTeamStatus(
@@ -75,7 +87,7 @@ public class TeamStatusService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_GetStimmzettelerfassungTeamstatus')"
+      AUTHORITY_WLS_WAHLVORSTAND
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param.getWahlbezirkID(), authentication)")
   public List<ErfassungTeamStatusEntryModel> getTeamStatusList(
       @P("param") final BezirkUndWahlID id) {
@@ -88,11 +100,16 @@ public class TeamStatusService {
   }
 
   @PreAuthorize(
-      "hasAuthority('Ergebnismeldung_BUSINESSACTION_SaveStimmzettelerfassungTeamstatus')"
+      "("
+          + AUTHORITY_WLS_WAHLVORSTAND
+          + " OR "
+          + AUTHORITY_ERFASSUNGSTEAM
+          + ")"
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#wahlbezirkID, authentication)"
           + " and ("
           + "@teamIDPermissionEvaluator.tokenUserteamIdMatches(#teamID, authentication)"
-          + " or hasAuthority('WLS_WAHLVORSTAND')"
+          + " or "
+          + AUTHORITY_WLS_WAHLVORSTAND
           + ")")
   @Transactional
   public void reopenStimmzettelerfassung(

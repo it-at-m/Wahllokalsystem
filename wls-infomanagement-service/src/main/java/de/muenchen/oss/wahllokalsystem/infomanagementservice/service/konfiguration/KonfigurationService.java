@@ -109,10 +109,9 @@ public class KonfigurationService {
     val kennbuchstaben =
         konfigurationRepository
             .findById(KONFIGURATION_KEY_KENNBUCHSTABEN)
-            .orElseThrow(
-                () ->
-                    exceptionFactory.createFachlicheWlsException(
-                        ExceptionConstants.GETKENNBUCHSTABENLISTEN_KONFIGURATION_NOT_FOUND));
+            .orElseThrow(() ->
+                exceptionFactory.createFachlicheWlsException(
+                    ExceptionConstants.GETKENNBUCHSTABENLISTEN_KONFIGURATION_NOT_FOUND));
 
     return konfigurationModelMapper.toKennbuchstabenListenModel(kennbuchstaben.getWert());
   }
@@ -130,12 +129,11 @@ public class KonfigurationService {
               .getDetail(WAHLBEZIRK_ART_USER_DETAIL_KEY, currentAuthentication);
       return wahlbezirkOfUser
           .map(WahlbezirkArt::valueOf)
-          .orElseGet(
-              () -> {
-                log.error(
-                    "#getKonfiguration Error: Wahlbezirkart konnte nicht erkannt werden. UWB wurde als Standardwert angenommen");
-                return WAHLBEZIRK_ART_FALLBACK;
-              });
+          .orElseGet(() -> {
+            log.error(
+                "#getKonfiguration Error: Wahlbezirkart konnte nicht erkannt werden. UWB wurde als Standardwert angenommen");
+            return WAHLBEZIRK_ART_FALLBACK;
+          });
     } else {
       log.error(
           "kein handler für authentication class {} vorhanden. Verwende Wahlbezirksart-Fallback {}",

@@ -42,9 +42,8 @@ public class KonfigurationController {
         konfigurationService.getKonfiguration(konfigurationDTOMapper.toModelKey(key));
 
     return konfiguration
-        .map(
-            konfigurationModel ->
-                ResponseEntity.ok(konfigurationDTOMapper.toDTO(konfigurationModel)))
+        .map(konfigurationModel ->
+            ResponseEntity.ok(konfigurationDTOMapper.toDTO(konfigurationModel)))
         .orElseGet(() -> ResponseEntity.noContent().build());
   }
 
@@ -95,9 +94,8 @@ public class KonfigurationController {
         konfigurationService.getKonfigurationUnauthorized(konfigurationDTOMapper.toModelKey(key));
 
     return konfiguration
-        .map(
-            konfigurationModel ->
-                ResponseEntity.ok(konfigurationDTOMapper.toDTO(konfigurationModel)))
+        .map(konfigurationModel ->
+            ResponseEntity.ok(konfigurationDTOMapper.toDTO(konfigurationModel)))
         .orElseGet(() -> ResponseEntity.noContent().build());
   }
 

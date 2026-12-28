@@ -158,10 +158,9 @@ public class KonfigurationServiceSecurityTest {
       SecurityContextHolder.clearContext();
 
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  konfigurationService.getKonfigurationUnauthorized(
-                      KonfigurationKonfigKey.WILLKOMMENSTEXT));
+          .isThrownBy(() ->
+              konfigurationService.getKonfigurationUnauthorized(
+                  KonfigurationKonfigKey.WILLKOMMENSTEXT));
     }
   }
 }

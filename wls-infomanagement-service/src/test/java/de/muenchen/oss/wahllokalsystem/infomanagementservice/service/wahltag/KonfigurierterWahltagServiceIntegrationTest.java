@@ -39,12 +39,11 @@ public class KonfigurierterWahltagServiceIntegrationTest {
           new KonfigurierterWahltag(LocalDate.parse("2024-07-13"), "wahltag3", false, "nummer3");
       val existingWahltag4 =
           new KonfigurierterWahltag(LocalDate.parse("2024-08-14"), "wahltag4", false, "nummer4");
-      transactionTemplate.execute(
-          (status) -> {
-            konfigurierterWahltagRepository.saveAll(
-                List.of(existingWahltag1, existingWahltag2, existingWahltag3, existingWahltag4));
-            return null;
-          });
+      transactionTemplate.execute(status -> {
+        konfigurierterWahltagRepository.saveAll(
+            List.of(existingWahltag1, existingWahltag2, existingWahltag3, existingWahltag4));
+        return null;
+      });
 
       val wahltagModelToSave =
           new KonfigurierterWahltagModel(
@@ -84,11 +83,10 @@ public class KonfigurierterWahltagServiceIntegrationTest {
       val wahltag4 =
           new KonfigurierterWahltag(LocalDate.parse("2024-08-14"), "wahltag4", false, "nummer4");
       val wahltageToFindSorted = List.of(wahltag1, wahltag2, wahltag3, wahltag4);
-      transactionTemplate.execute(
-          (status) -> {
-            konfigurierterWahltagRepository.saveAll(wahltageToFindSorted);
-            return null;
-          });
+      transactionTemplate.execute(status -> {
+        konfigurierterWahltagRepository.saveAll(wahltageToFindSorted);
+        return null;
+      });
 
       val result = unitUnderTest.getKonfigurierteWahltage();
 

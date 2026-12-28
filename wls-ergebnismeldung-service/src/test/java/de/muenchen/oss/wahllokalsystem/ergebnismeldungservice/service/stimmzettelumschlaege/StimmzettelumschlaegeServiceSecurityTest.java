@@ -18,6 +18,8 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -58,8 +60,12 @@ class StimmzettelumschlaegeServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.getStimmzettelumschlaege(id));
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing() {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkUndWahlID("wahlID", wahlbezirkID);
 
@@ -67,7 +73,6 @@ class StimmzettelumschlaegeServiceSecurityTest {
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(eq(wahlbezirkID), notNull()))
           .thenReturn(true);
 
-      SecurityUtils.runWith();
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.getStimmzettelumschlaege(id))
           .isInstanceOf(AccessDeniedException.class);
@@ -129,8 +134,12 @@ class StimmzettelumschlaegeServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing() {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkUndWahlID("wahlID", wahlbezirkID);
       val stimmzettelumschlaege = createStimmzettelumschlaegeModel(id);
@@ -139,7 +148,6 @@ class StimmzettelumschlaegeServiceSecurityTest {
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(eq(wahlbezirkID), notNull()))
           .thenReturn(true);
 
-      SecurityUtils.runWith();
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.setStimmzettelumschlaege(id, stimmzettelumschlaege))
           .isInstanceOf(AccessDeniedException.class);

@@ -19,6 +19,8 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -62,9 +64,12 @@ class ErgebnisseServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.getErgebnisse(ergebnisseReference));
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       Assertions.assertThatException()
           .isThrownBy(() ->
               unitUnderTest.getErgebnisse(
@@ -130,8 +135,12 @@ class ErgebnisseServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing() {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
 
@@ -140,7 +149,6 @@ class ErgebnisseServiceSecurityTest {
                   Mockito.eq(wahlbezirkID), Mockito.any()))
           .thenReturn(true);
 
-      SecurityUtils.runWith();
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.getAllErgebnisse(wahlID, wahlbezirkID))
           .isInstanceOf(AccessDeniedException.class);
@@ -197,8 +205,12 @@ class ErgebnisseServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing() {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val wahlbezirkID = "wahlbezirkID";
       val wahlID = "wahlID";
       val stapelartModel = StapelartModel.LTW_BZW_A;
@@ -213,7 +225,6 @@ class ErgebnisseServiceSecurityTest {
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(eq(wahlbezirkID), notNull()))
           .thenReturn(false);
 
-      SecurityUtils.runWith();
       Assertions.assertThatException()
           .isThrownBy(() -> unitUnderTest.postErgebnisse(newErgebnisseReference, newErgebnisse))
           .isInstanceOf(AccessDeniedException.class);

@@ -17,6 +17,8 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -56,14 +58,17 @@ public class StimmabgabevermerkeServiceSecurityTest {
               () -> stimmabgabevermerkeService.getStimmabgabevermerke(wahlbezirkID, "wahlID", 0L));
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing() {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val wahlbezirkID = "wahlbezirkID";
 
       Mockito.when(bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(eq(wahlbezirkID), any()))
           .thenReturn(true);
 
-      SecurityUtils.runWith();
       Assertions.assertThatThrownBy(
               () -> stimmabgabevermerkeService.getStimmabgabevermerke(wahlbezirkID, "wahlID", 0L))
           .isInstanceOf(AccessDeniedException.class);
@@ -119,15 +124,18 @@ public class StimmabgabevermerkeServiceSecurityTest {
           .isInstanceOf(AccessDeniedException.class);
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing() {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val wahlbezirkID = "wahlbezirkID";
       val id = new BezirkIDUndWaehlerverzeichnisNummer(wahlbezirkID, 0L);
 
       Mockito.when(bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(eq(wahlbezirkID), any()))
           .thenReturn(true);
 
-      SecurityUtils.runWith();
       Assertions.assertThatThrownBy(
               () -> stimmabgabevermerkeService.postStimmabgabevermerke(createSavableModel(id)))
           .isInstanceOf(AccessDeniedException.class);

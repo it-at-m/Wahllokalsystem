@@ -25,7 +25,6 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
@@ -52,11 +51,11 @@ public class TeamStatusServiceSecurityTest {
   @Nested
   class SaveTeamStatus {
 
-    @ParameterizedTest(name = "{index} - {0}")
+    @ParameterizedTest
     @MethodSource(
-        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#authoritiesWithAccess")
-    void should_getAccess_when_requiredAuthorityIsPresent(final String authority) {
-      SecurityUtils.runWith(authority);
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_getAccess_when_requiredAuthorityIsPresent(final Runnable securitySetup) {
+      securitySetup.run();
 
       val teamID = Instancio.create(String.class);
       val wahlbezirkID = Instancio.create(String.class);
@@ -72,9 +71,12 @@ public class TeamStatusServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.saveTeamStatus(id, ErfassungTeamStatusModel.REGISTRIERT));
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing() {
-      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND + "sth");
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       val teamID = Instancio.create(String.class);
       val wahlbezirkID = Instancio.create(String.class);
@@ -149,11 +151,11 @@ public class TeamStatusServiceSecurityTest {
   @Nested
   class GetTeamStimmzettelerfassungStatus {
 
-    @ParameterizedTest(name = "{index} - {0}")
+    @ParameterizedTest
     @MethodSource(
-        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#authoritiesWithAccess")
-    void should_getAccess_when_requiredAuthorityIsPresent(final String authority) {
-      SecurityUtils.runWith(authority);
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_getAccess_when_requiredAuthorityIsPresent(final Runnable securitySetup) {
+      securitySetup.run();
 
       val teamID = Instancio.create(String.class);
       val wahlbezirkID = Instancio.create(String.class);
@@ -168,9 +170,12 @@ public class TeamStatusServiceSecurityTest {
       Assertions.assertThatNoException().isThrownBy(() -> unitUnderTest.getTeamStatus(id));
     }
 
-    @Test
-    @WithMockUser
-    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing() {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val teamID = Instancio.create(String.class);
       val wahlbezirkID = Instancio.create(String.class);
       val id = new TeamBezirkUndWahlIDModel(teamID, wahlbezirkID, "wahlID");
@@ -242,9 +247,12 @@ public class TeamStatusServiceSecurityTest {
       Assertions.assertThatNoException().isThrownBy(() -> unitUnderTest.getTeamStatusList(id));
     }
 
-    @Test
-    @WithMockUser
-    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing() {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val wahlID = Instancio.create(String.class);
       val wahlbezirkID = Instancio.create(String.class);
       val id = new BezirkUndWahlID(wahlID, wahlbezirkID);

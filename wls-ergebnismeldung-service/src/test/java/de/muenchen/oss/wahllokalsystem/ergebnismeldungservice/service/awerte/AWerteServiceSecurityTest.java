@@ -17,6 +17,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -50,41 +52,14 @@ class AWerteServiceSecurityTest {
       aWerteRepository.deleteAll();
     }
 
-    @Test
-    void should_grantAccessAndThrowNoException_when_allAuthoritiesUserGetAWerteIsValid()
-        throws Exception {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithRequiredAdminAuthority")
+    void should_getAccess_when_requiredAuthorityIsPresent(final Runnable securitySetup) {
+      securitySetup.run();
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
-
-      val wahlbezirkID = "wahlbezirkID";
-      val eaiWahlberechtigte = createListOfWahlberechtigteDTO();
-
-      WireMock.stubFor(
-          WireMock.get("/wahldaten/wahlbezirke/" + wahlbezirkID + "/wahlberechtigte")
-              .willReturn(
-                  WireMock.aResponse()
-                      .withHeader("Content-Type", "application/json")
-                      .withStatus(HttpStatus.OK.value())
-                      .withBody(objectMapper.writeValueAsBytes(eaiWahlberechtigte))));
-
-      Assertions.assertThatNoException().isThrownBy(() -> aWerteService.getAWerte(wahlbezirkID));
-      Assertions.assertThat(
-              loggerExtension
-                  .getLoggedEventsStream()
-                  .filter(event -> event.getLevel() == Level.ERROR)
-                  .count())
-          .isEqualTo(0);
-    }
-
-    @Test
-    void should_grantAccessAndThrowNoException_when_allAuthoritiesAdminGetAWerteIsValid()
-        throws Exception {
-      Mockito.when(
-              bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
-          .thenReturn(true);
-      SecurityUtils.runWith(Authorities.ADMIN);
 
       val wahlbezirkID = "wahlbezirkID";
       val eaiWahlberechtigte = createListOfWahlberechtigteDTO();

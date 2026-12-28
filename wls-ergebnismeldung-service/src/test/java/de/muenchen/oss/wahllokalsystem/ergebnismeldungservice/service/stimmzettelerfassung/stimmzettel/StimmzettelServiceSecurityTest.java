@@ -41,11 +41,11 @@ class StimmzettelServiceSecurityTest {
   @Nested
   class GetStimmzettel {
 
-    @ParameterizedTest(name = "{index} - {0}")
+    @ParameterizedTest
     @MethodSource(
-        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#authoritiesWithAccess")
-    void should_getAccess_when_allRequiredAuthoritiesArePresentAndIDsAreMatching(
-        final String authority) {
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_getAccess_when_requiredAuthorityIsPresent(final Runnable securitySetup) {
+      securitySetup.run();
       val ownerModel = Instancio.create(TeamBezirkUndWahlIDModel.class);
 
       Mockito.when(
@@ -57,7 +57,6 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(ownerModel.teamID()), Mockito.any()))
           .thenReturn(true);
 
-      SecurityUtils.runWith(authority);
       Assertions.assertThatNoException().isThrownBy(() -> unitUnderTest.getStimmzettel(ownerModel));
     }
 
@@ -137,11 +136,11 @@ class StimmzettelServiceSecurityTest {
   @Nested
   class SaveStimmzettel {
 
-    @ParameterizedTest(name = "{index} - {0}")
+    @ParameterizedTest
     @MethodSource(
-        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#authoritiesWithAccess")
-    void should_getAccess_when_allRequiredAuthoritiesArePresentAndIDsAreMatching(
-        final String authority) {
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_getAccess_when_requiredAuthorityIsPresent(final Runnable securitySetup) {
+      securitySetup.run();
       val ownerModel = Instancio.create(TeamBezirkUndWahlIDModel.class);
       val stimmzettelToSave = Instancio.ofList(StimmzettelOfTeamModel.class).size(5).create();
 
@@ -154,7 +153,6 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(ownerModel.teamID()), Mockito.any()))
           .thenReturn(true);
 
-      SecurityUtils.runWith(authority);
       Assertions.assertThatNoException()
           .isThrownBy(() -> unitUnderTest.saveStimmzettel(ownerModel, stimmzettelToSave));
     }
@@ -240,11 +238,11 @@ class StimmzettelServiceSecurityTest {
   @Nested
   class SaveSingleStimmzettel {
 
-    @ParameterizedTest(name = "{index} - {0}")
+    @ParameterizedTest
     @MethodSource(
-        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#authoritiesWithAccess")
-    void should_getAccess_when_allRequiredAuthoritiesArePresentAndIDsAreMatching(
-        final String authority) {
+        "de.muenchen.oss.wahllokalsystem.ergebnismeldungservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_getAccess_when_requiredAuthorityIsPresent(final Runnable securitySetup) {
+      securitySetup.run();
       val ownerModel = Instancio.create(TeamBezirkUndWahlIDModel.class);
       val stimmzettelToSave = Instancio.create(StimmzettelOfTeamModel.class);
 
@@ -257,7 +255,6 @@ class StimmzettelServiceSecurityTest {
                   Mockito.eq(ownerModel.teamID()), Mockito.any()))
           .thenReturn(true);
 
-      SecurityUtils.runWith(authority);
       Assertions.assertThatNoException()
           .isThrownBy(() -> unitUnderTest.saveStimmzettel(ownerModel, stimmzettelToSave));
     }

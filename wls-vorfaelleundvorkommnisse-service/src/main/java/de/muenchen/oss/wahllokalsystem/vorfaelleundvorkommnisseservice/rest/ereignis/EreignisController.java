@@ -42,7 +42,7 @@ public class EreignisController {
         @ApiResponse(
             responseCode = "204",
             description = "Keine Daten vom Fremdsystem geliefert",
-            content = @Content(schema = @Schema()))
+            content = @Content(schema = @Schema))
       })
   @GetMapping("/{wahlbezirkID}")
   public ResponseEntity<WahlbezirkEreignisseDTO> getEreignisse(

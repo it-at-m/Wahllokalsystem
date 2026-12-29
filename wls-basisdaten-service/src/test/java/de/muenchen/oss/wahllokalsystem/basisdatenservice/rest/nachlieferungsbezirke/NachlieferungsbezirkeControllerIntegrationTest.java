@@ -233,7 +233,7 @@ public class NachlieferungsbezirkeControllerIntegrationTest {
       return MockMvcRequestBuilders.multipart("/businessActions/nachlieferungsbezirke/" + wahltagID)
           .file(multiPartFile)
           .with(csrf())
-          .with(jwt().authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND)));
+          .with(jwt().authorities(new SimpleGrantedAuthority(Authorities.ADMIN)));
     }
   }
 }

@@ -100,7 +100,7 @@ public class NachlieferungsbezirkeServiceSecurityTest {
       val wahltagID = "wahltagID";
       val nachlieferungsbezirke = List.of("wahlbezirkID");
 
-      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
+      SecurityUtils.runWith(Authorities.ADMIN);
 
       Assertions.assertThatNoException()
           .isThrownBy(

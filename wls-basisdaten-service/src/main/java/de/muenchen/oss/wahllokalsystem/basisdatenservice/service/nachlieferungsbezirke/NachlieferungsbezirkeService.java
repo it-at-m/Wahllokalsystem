@@ -1,5 +1,6 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.nachlieferungsbezirke;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_ADMIN;
 import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
 
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.common.WahltagIdUndWahlbezirkId;
@@ -28,7 +29,7 @@ public class NachlieferungsbezirkeService {
 
   private final WahlbezirkeValidator wahlbezirkeValidator;
 
-  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
+  @PreAuthorize(AUTHORITY_ADMIN)
   @Transactional
   public void setNachlieferungsbezirke(
       final String wahltagID, final List<String> nachlieferungsbezirke) {

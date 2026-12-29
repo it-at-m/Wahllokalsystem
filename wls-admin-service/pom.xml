@@ -466,6 +466,14 @@
                         <googleJavaFormat />
                         <formatAnnotations />
                     </java>
+                    <json>
+                        <includes>
+                            <include>src/main/resources/openapis/**/*.json</include>
+                        </includes>
+                        <simple>
+                            <indentSpaces>2</indentSpaces>
+                        </simple>
+                    </json>
                 </configuration>
                 <executions>
                     <execution>

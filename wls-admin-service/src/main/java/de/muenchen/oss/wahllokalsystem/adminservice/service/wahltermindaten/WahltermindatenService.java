@@ -114,11 +114,10 @@ public class WahltermindatenService {
               + " zu löschen|");
       RuntimeException reducedException =
           occuredExceptions.stream()
-              .reduce(
-                  (e, e2) -> {
-                    e2.addSuppressed(e);
-                    return e;
-                  })
+              .reduce((e, e2) -> {
+                e2.addSuppressed(e);
+                return e;
+              })
               .get();
       log.warn("#deleteWahltermindaten exception: ", reducedException);
       throw reducedException;

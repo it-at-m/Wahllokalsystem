@@ -45,7 +45,6 @@ public class HandbuchControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_HANDBUCH);
     handbuchRepository.deleteAll();
   }
 
@@ -56,12 +55,11 @@ public class HandbuchControllerIntegrationTest {
     void should_returnData_when_callingGetHandbuch() throws Exception {
       val handbuchContent = "dies ist ein Handbuch".getBytes();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_HANDBUCH);
       handbuchRepository.save(
           new Handbuch(
               new WahltagIdUndWahlbezirksart("wahltagID", WahlbezirkArt.UWB), handbuchContent));
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_HANDBUCH);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val request = MockMvcRequestBuilders.get("/businessActions/handbuch/wahltagID/UWB");
       val response = mockMvc.perform(request).andExpect(status().isOk()).andReturn();
       val responseBodyAsByteArray = response.getResponse().getContentAsByteArray();
@@ -75,7 +73,7 @@ public class HandbuchControllerIntegrationTest {
 
     @Test
     void should_throwInternalServerErrorException_when_noDataIsFoundInRepo() throws Exception {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_HANDBUCH);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val request = MockMvcRequestBuilders.get("/businessActions/handbuch/wahltagID/UWB");
       val response =
           mockMvc.perform(request).andExpect(status().isInternalServerError()).andReturn();
@@ -101,14 +99,13 @@ public class HandbuchControllerIntegrationTest {
     void should_saveData_when_callingSaveHandbuch() throws Exception {
       val handbuchContent = "dies ist ein Handbuch".getBytes();
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_POST_HANDBUCH);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val request =
           MockMvcRequestBuilders.multipart("/businessActions/handbuch/wahltagID/UWB")
               .file("manual", handbuchContent)
               .with(csrf());
       mockMvc.perform(request).andExpect(status().isOk());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_HANDBUCH);
       val savedHandbuch =
           handbuchRepository
               .findById(new WahltagIdUndWahlbezirksart("wahltagID", WahlbezirkArt.UWB))
@@ -119,7 +116,6 @@ public class HandbuchControllerIntegrationTest {
 
     @Test
     void should_replaceData_when_dataIsPresent() throws Exception {
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_HANDBUCH);
       handbuchRepository.save(
           new Handbuch(
               new WahltagIdUndWahlbezirksart("wahltagID", WahlbezirkArt.UWB),
@@ -127,14 +123,13 @@ public class HandbuchControllerIntegrationTest {
 
       val handbuchContent = "dies ist ein Handbuch".getBytes();
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_POST_HANDBUCH);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val request =
           MockMvcRequestBuilders.multipart("/businessActions/handbuch/wahltagID/UWB")
               .file("manual", handbuchContent)
               .with(csrf());
       mockMvc.perform(request).andExpect(status().isOk());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_HANDBUCH);
       val savedHandbuch =
           handbuchRepository
               .findById(new WahltagIdUndWahlbezirksart("wahltagID", WahlbezirkArt.UWB))
@@ -145,7 +140,7 @@ public class HandbuchControllerIntegrationTest {
 
     @Test
     void should_returnInternalServerErrorException_when_attachmentIsMissing() throws Exception {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_POST_HANDBUCH);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val request =
           MockMvcRequestBuilders.multipart("/businessActions/handbuch/wahltagID/UWB").with(csrf());
       val response =

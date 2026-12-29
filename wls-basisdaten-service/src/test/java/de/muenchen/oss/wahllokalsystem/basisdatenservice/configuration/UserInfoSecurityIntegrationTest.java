@@ -45,7 +45,7 @@ class UserInfoSecurityIntegrationTest {
 
   @Test
   void should_allowAccess_when_userInfoContainsRequiredAuthority() throws Exception {
-    configureUserInfo(Authorities.ALL_AUTHORITIES_GET_WAHLTAGE);
+    configureUserInfo(Authorities.WLS_WAHLVORSTAND);
     Mockito.when(wahltageClient.getWahltage(Mockito.any())).thenReturn(List.of());
 
     api.perform(get("/businessActions/wahltage").header(HttpHeaders.AUTHORIZATION, "Bearer token"))

@@ -10,15 +10,12 @@ import de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDate;
 import java.util.Set;
-import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -41,7 +38,6 @@ public class WahltageServiceSecurityTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_DELETE_WAHLTAGE);
     wahltagRepository.deleteAll();
   }
 
@@ -50,7 +46,7 @@ public class WahltageServiceSecurityTest {
 
     @Test
     void should_grantAccess_when_authoritiesArePresent() throws Exception {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_WAHLTAGE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       String requestDate = LocalDate.now().minusMonths(3).toString();
       val eaiWahltage = createClientWahltageDTO();
@@ -66,11 +62,12 @@ public class WahltageServiceSecurityTest {
       Assertions.assertThatNoException().isThrownBy(() -> wahltageService.getWahltage());
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
-    void should_denyAccess_when_anyAuthorityIsMissing(final ArgumentsAccessor argumentsAccessor)
-        throws Exception {
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       String requestDate = LocalDate.now().minusMonths(3).toString();
       val eaiWahltage = createClientWahltageDTO();
@@ -86,11 +83,6 @@ public class WahltageServiceSecurityTest {
       Assertions.assertThatException()
           .isThrownBy(() -> wahltageService.getWahltage())
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_DELETE_WAHLTAGE);
     }
 
     private Set<WahltagDTO> createClientWahltageDTO() {
@@ -119,38 +111,34 @@ public class WahltageServiceSecurityTest {
   @Nested
   class GetWahltagByID {
 
-    @Test
-    void should_grantAccess_when_allRequiredAuthoritiesAreGiven() {
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAHLTAG);
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_getAccess_when_requiredAuthorityIsPresent(final Runnable securitySetup) {
+      securitySetup.run();
       val savedWahltag =
           wahltagRepository.save(new Wahltag("wahltagID", LocalDate.now(), "Beschreibung", "0"));
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_WAHLTAGBYID);
       Assertions.assertThatNoException()
           .isThrownBy(() -> wahltageService.getWahltagByID(savedWahltag.getWahltagID()));
     }
 
     @ParameterizedTest
-    @MethodSource("getMissingAuthoritiesVariations")
-    void should_throwAccessDeniedException_when_anyRequiredAuthorityIsMissing(
-        final ArgumentsAccessor argumentsAccessor) {
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       try {
-        SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAHLTAG);
         val savedWahltag =
             wahltagRepository.save(new Wahltag("wahltagID", LocalDate.now(), "Beschreibung", "0"));
 
-        SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
         Assertions.assertThatException()
             .isThrownBy(() -> wahltageService.getWahltagByID(savedWahltag.getWahltagID()))
             .isInstanceOf(AccessDeniedException.class);
       } finally {
         teardown();
       }
-    }
-
-    public static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_GET_WAHLTAGBYID);
     }
   }
 }

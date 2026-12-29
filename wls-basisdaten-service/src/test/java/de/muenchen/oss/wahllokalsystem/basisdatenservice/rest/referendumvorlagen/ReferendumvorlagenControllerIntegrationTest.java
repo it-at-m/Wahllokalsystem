@@ -20,7 +20,6 @@ import de.muenchen.oss.wahllokalsystem.wls.common.exception.FachlicheWlsExceptio
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import jakarta.transaction.Transactional;
 import java.util.Set;
 import lombok.val;
@@ -74,7 +73,6 @@ public class ReferendumvorlagenControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_REFERENDUMVORLAGEN);
     referendumvorlagenRepository.deleteAll();
   }
 
@@ -119,7 +117,6 @@ public class ReferendumvorlagenControllerIntegrationTest {
           .perform(createGetRequest(wahlID, wahlbezirkID, wahlbezirkID))
           .andExpect(status().isOk());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_REFERENDUMVORLAGEN);
       val referendumvorlagenEntity =
           referendumvorlagenRepository
               .findByBezirkUndWahlID(new BezirkUndWahlID(wahlID, wahlbezirkID))
@@ -276,10 +273,7 @@ public class ReferendumvorlagenControllerIntegrationTest {
               BUSINESS_ACTIONS_REFERENDUMVORLAGEN + wahlID + "/" + wahlbezirkID)
           .with(
               jwt()
-                  .authorities(
-                      new SimpleGrantedAuthority(Authorities.SERVICE_GET_REFERENDUMVORLAGEN),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_WRITE_REFERENDUMVORLAGEN),
-                      new SimpleGrantedAuthority(Authorities.REPOSITORY_READ_REFERENDUMVORLAGEN))
+                  .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
                   .jwt(jwt -> jwt.claim("wahlbezirkID", claimWahlbezirkID)));
     }
   }

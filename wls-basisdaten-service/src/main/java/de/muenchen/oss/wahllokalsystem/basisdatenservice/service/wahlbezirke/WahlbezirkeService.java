@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.wahlbezirke;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.wahlbezirke.Wahlbezirk;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.wahlbezirke.WahlbezirkRepository;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.service.wahlen.WahlModel;
@@ -30,7 +32,7 @@ public class WahlbezirkeService {
 
   private final WahlbezirkModelMapper wahlbezirkModelMapper;
 
-  @PreAuthorize("hasAuthority('Basisdaten_BUSINESSACTION_GetWahlbezirke')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public List<WahlbezirkModel> getWahlbezirke(final String wahltagID) {
     log.info("#getWahlbezirke");
     wahlbezirkeValidator.validWahltagIDParamOrThrow(wahltagID);

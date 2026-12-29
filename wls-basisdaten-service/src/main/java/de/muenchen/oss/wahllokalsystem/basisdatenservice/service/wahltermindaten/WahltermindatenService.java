@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.wahltermindaten;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.kopfdaten.KopfdatenRepository;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.referendumvorlagen.ReferendumvorlagenRepository;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.wahlbezirke.Wahlbezirk;
@@ -55,7 +57,7 @@ public class WahltermindatenService {
 
   private final ExceptionFactory exceptionFactory;
 
-  @PreAuthorize("hasAuthority('Basisdaten_BUSINESSACTION_PutWahltermindaten')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   @Transactional
   public void putWahltermindaten(final String wahltagID) {
     log.info("#putWahltermindaten");
@@ -80,7 +82,7 @@ public class WahltermindatenService {
     asyncWahltermindatenService.initVorlagenAndVorschlaege(wahltagWithNummer, basisdatenModel);
   }
 
-  @PreAuthorize("hasAuthority('Basisdaten_BUSINESSACTION_DeleteWahltermindaten')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   @Transactional
   public void deleteWahltermindaten(final String wahltagID) {
     log.info("#deleteWahltermindaten");

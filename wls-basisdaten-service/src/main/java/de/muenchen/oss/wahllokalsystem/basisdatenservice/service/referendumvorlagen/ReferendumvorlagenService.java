@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.referendumvorlagen;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.referendumvorlagen.ReferendumvorlagenRepository;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +25,7 @@ public class ReferendumvorlagenService {
   private final ReferendumvorlagenRepository referendumvorlagenRepository;
 
   @PreAuthorize(
-      "hasAuthority('Basisdaten_BUSINESSACTION_GetReferendumvorlagen')"
+      AUTHORITY_WLS_WAHLVORSTAND
           + " and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#param?.wahlbezirkID(), authentication)")
   public ReferendumvorlagenModel getReferendumvorlagen(
       @P("param") final ReferendumvorlagenReferenceModel referendumvorlagenReferenceModel) {

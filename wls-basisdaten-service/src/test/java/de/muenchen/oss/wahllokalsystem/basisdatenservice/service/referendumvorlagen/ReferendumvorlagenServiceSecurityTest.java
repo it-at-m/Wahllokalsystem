@@ -12,15 +12,12 @@ import de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.BezirkIDPermissionEvaluator;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.Set;
-import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,9 +46,6 @@ public class ReferendumvorlagenServiceSecurityTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(
-        Authorities.REPOSITORY_DELETE_REFERENDUMVORLAGEN,
-        Authorities.REPOSITORY_DELETE_REFERENDUMVORLAGE);
     referendumvorlagenRepository.deleteAll();
     referendumvorlageRepository.deleteAll();
   }
@@ -64,7 +58,7 @@ public class ReferendumvorlagenServiceSecurityTest {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_REFERENDUMVORLAGEN);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
@@ -82,20 +76,18 @@ public class ReferendumvorlagenServiceSecurityTest {
           .isThrownBy(() ->
               referendumvorlagenService.getReferendumvorlagen(
                   new ReferendumvorlagenReferenceModel(wahlID, wahlbezirkID)));
-      // we have to check is data is stores because access denied exceptions are caught too
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_REFERENDUMVORLAGEN);
       Assertions.assertThat(referendumvorlagenRepository.count()).isEqualTo(1);
     }
 
-    @Test
-    void should_denyAccess_when_authoritiesAreMissing() throws Exception {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(true);
-      SecurityUtils.runWith(
-          Authorities.REPOSITORY_READ_REFERENDUMVORLAGEN,
-          Authorities.REPOSITORY_WRITE_REFERENDUMVORLAGEN,
-          Authorities.REPOSITORY_WRITE_REFERENDUMVORLAGE);
 
       val wahlID = "wahlID";
       val wahlbezirkID = "wahlbezirkID";
@@ -105,37 +97,6 @@ public class ReferendumvorlagenServiceSecurityTest {
                   new ReferendumvorlagenReferenceModel(wahlID, wahlbezirkID)))
           .isInstanceOf(AccessDeniedException.class);
       // we have to check is data is stores because access denied exceptions are caught too
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_REFERENDUMVORLAGEN);
-      Assertions.assertThat(referendumvorlagenRepository.count()).isEqualTo(0);
-    }
-
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingRepositoryAuthoritiesVariations")
-    void should_denyAccess_when_oneRepositoryAuthorityIsMissing(
-        final ArgumentsAccessor argumentsAccessor) throws Exception {
-      Mockito.when(
-              bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
-          .thenReturn(true);
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
-
-      val wahlID = "wahlID";
-      val wahlbezirkID = "wahlbezirkID";
-
-      val eaiReferendumvorschlage = createClientReferendumvorlagenDTO();
-      WireMock.stubFor(
-          WireMock.get("/vorschlaege/referendum/" + wahlID + "/" + wahlbezirkID)
-              .willReturn(
-                  WireMock.aResponse()
-                      .withHeader("Content-Type", "application/json")
-                      .withStatus(HttpStatus.OK.value())
-                      .withBody(objectMapper.writeValueAsBytes(eaiReferendumvorschlage))));
-
-      Assertions.assertThatThrownBy(() ->
-              referendumvorlagenService.getReferendumvorlagen(
-                  new ReferendumvorlagenReferenceModel(wahlID, wahlbezirkID)))
-          .isInstanceOf(AccessDeniedException.class);
-      // we have to check is data is stores because access denied exceptions are caught too
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_REFERENDUMVORLAGEN);
       Assertions.assertThat(referendumvorlagenRepository.count()).isEqualTo(0);
     }
 
@@ -144,22 +105,12 @@ public class ReferendumvorlagenServiceSecurityTest {
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(Mockito.any(), Mockito.any()))
           .thenReturn(false);
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_REFERENDUMVORLAGEN);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Assertions.assertThatExceptionOfType(AccessDeniedException.class)
           .isThrownBy(() ->
               referendumvorlagenService.getReferendumvorlagen(
                   new ReferendumvorlagenReferenceModel("wahlID", "wahlbezirkID")))
           .withMessageStartingWith("Access Denied");
-    }
-
-    private static Stream<Arguments> getMissingRepositoryAuthoritiesVariations() {
-      val serviceAuthoritiesWithoutCaughtExceptionsOfMissingAuthorities =
-          Stream.of(Authorities.ALL_AUTHORITIES_GET_REFERENDUMVORLAGEN)
-              .filter(
-                  authority -> !authority.equals(Authorities.REPOSITORY_WRITE_REFERENDUMVORLAGEN))
-              .toArray(String[]::new);
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          serviceAuthoritiesWithoutCaughtExceptionsOfMissingAuthorities);
     }
 
     private ReferendumvorlagenDTO createClientReferendumvorlagenDTO() {

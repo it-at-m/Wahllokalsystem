@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.ungueltigewahlscheine;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.ungueltigewahlscheine.UngueltigeWahlscheineRepository;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
@@ -22,7 +24,7 @@ public class UngueltigeWahlscheineService {
   private final ExceptionFactory exceptionFactory;
   private final UngueltigeWahlscheineRepository ungueltigeWahlscheineRepository;
 
-  @PreAuthorize("hasAuthority('Basisdaten_BUSINESSACTION_GetUngueltigews')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public byte[] getUngueltigeWahlscheine(
       final UngueltigeWahlscheineReferenceModel ungueltigeWahlscheineReferenceModel) {
     log.info("#getUngueltigews");
@@ -43,7 +45,7 @@ public class UngueltigeWahlscheineService {
     }
   }
 
-  @PreAuthorize("hasAuthority('Basisdaten_BUSINESSACTION_PostUngueltigews')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public void setUngueltigeWahlscheine(
       final UngueltigeWahlscheineWriteModel ungueltigeWahlscheineModel) {
     log.info("#postUngueltigews");

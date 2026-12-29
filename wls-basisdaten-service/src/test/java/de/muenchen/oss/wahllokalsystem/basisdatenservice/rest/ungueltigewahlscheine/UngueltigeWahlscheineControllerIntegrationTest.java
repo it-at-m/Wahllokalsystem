@@ -45,7 +45,6 @@ public class UngueltigeWahlscheineControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_UNGUELTIGEWAHLSCHEINE);
     ungueltigeWahlscheineRepository.deleteAll();
   }
 
@@ -56,13 +55,12 @@ public class UngueltigeWahlscheineControllerIntegrationTest {
     void should_returnUngueltigeWahlscheine_when_dataIsPresentInRepo() throws Exception {
       val ungueltigeWahlscheineData = "csv-data".getBytes();
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_UNGUELTIGEWAHLSCHEINE);
       ungueltigeWahlscheineRepository.save(
           new UngueltigeWahlscheine(
               new WahltagIdUndWahlbezirksart("wahltagID", WahlbezirkArt.UWB),
               ungueltigeWahlscheineData));
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_UNGUELTIGEWAHLSCHEINE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val request = MockMvcRequestBuilders.get("/businessActions/ungueltigews/wahltagID/UWB");
       val response = mockMvc.perform(request).andExpect(status().isOk()).andReturn();
 
@@ -75,7 +73,7 @@ public class UngueltigeWahlscheineControllerIntegrationTest {
 
     @Test
     void should_returnTechnischeWlsException_when_noDataFound() throws Exception {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_UNGUELTIGEWAHLSCHEINE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val request = MockMvcRequestBuilders.get("/businessActions/ungueltigews/wahltagID/UWB");
       val response =
           mockMvc.perform(request).andExpect(status().isInternalServerError()).andReturn();
@@ -95,7 +93,7 @@ public class UngueltigeWahlscheineControllerIntegrationTest {
 
     @Test
     void should_returnFachlicheWlsException_when_pathVariableIsInvalid() throws Exception {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_UNGUELTIGEWAHLSCHEINE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val request = MockMvcRequestBuilders.get("/businessActions/ungueltigews/   /UWB");
       val response = mockMvc.perform(request).andExpect(status().isBadRequest()).andReturn();
       val responseBodyAsWlsExceptionDTO =
@@ -120,14 +118,13 @@ public class UngueltigeWahlscheineControllerIntegrationTest {
     void should_setNewData_when_callingPost() throws Exception {
       val newData = "csv-data".getBytes();
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_POST_UNGUELTIGEWAHLSCHEINE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val request =
           MockMvcRequestBuilders.multipart("/businessActions/ungueltigews/wahltagID/UWB")
               .file("ungueltigeWahlscheine", newData)
               .with(csrf());
       mockMvc.perform(request).andExpect(status().isOk());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_UNGUELTIGEWAHLSCHEINE);
       val savedUngueltigeWahlscheine =
           ungueltigeWahlscheineRepository
               .findById(new WahltagIdUndWahlbezirksart("wahltagID", WahlbezirkArt.UWB))
@@ -142,19 +139,17 @@ public class UngueltigeWahlscheineControllerIntegrationTest {
       val newData = "csv-data".getBytes();
 
       val oldData = "old-csv-data".getBytes();
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_UNGUELTIGEWAHLSCHEINE);
       ungueltigeWahlscheineRepository.save(
           new UngueltigeWahlscheine(
               new WahltagIdUndWahlbezirksart("wahltagID", WahlbezirkArt.UWB), oldData));
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_POST_UNGUELTIGEWAHLSCHEINE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val request =
           MockMvcRequestBuilders.multipart("/businessActions/ungueltigews/wahltagID/UWB")
               .file("ungueltigeWahlscheine", newData)
               .with(csrf());
       mockMvc.perform(request).andExpect(status().isOk());
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_UNGUELTIGEWAHLSCHEINE);
       val savedUngueltigeWahlscheine =
           ungueltigeWahlscheineRepository
               .findById(new WahltagIdUndWahlbezirksart("wahltagID", WahlbezirkArt.UWB))
@@ -169,7 +164,7 @@ public class UngueltigeWahlscheineControllerIntegrationTest {
     void should_returnFachlicheWlsException_when_requestIsInvalid() throws Exception {
       val newData = "csv-data".getBytes();
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_POST_UNGUELTIGEWAHLSCHEINE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val request =
           MockMvcRequestBuilders.multipart("/businessActions/ungueltigews/    /UWB")
               .file("ungueltigeWahlscheine", newData)
@@ -192,7 +187,7 @@ public class UngueltigeWahlscheineControllerIntegrationTest {
     @Test
     void should_returnTechnischeWlsException_when_notSaveableCauseOfMissingAttachment()
         throws Exception {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_POST_UNGUELTIGEWAHLSCHEINE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val request =
           MockMvcRequestBuilders.multipart("/businessActions/ungueltigews/wahltagID/UWB")
               .with(csrf());

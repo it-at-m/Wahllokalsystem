@@ -6,19 +6,15 @@ import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.common.WahltagId
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.nachlieferungsbezirke.Nachlieferungsbezirk;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.nachlieferungsbezirke.NachlieferungsbezirkeRepository;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.Authorities;
-import de.muenchen.oss.wahllokalsystem.wls.common.exception.TechnischeWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.BezirkIDPermissionEvaluator;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.util.List;
-import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +35,6 @@ public class NachlieferungsbezirkeServiceSecurityTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_NACHLIEFERUNGSBEZIRKE);
     nachlieferungsbezirkeRepository.deleteAll();
   }
 
@@ -51,7 +46,7 @@ public class NachlieferungsbezirkeServiceSecurityTest {
       val wahltagID = "wahltagID";
       val wahlbezirkID = "wahlbezirkID";
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_CHECK_NACHLIEFERUNGSBEZIRKE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(
                   Mockito.eq(wahlbezirkID), Mockito.any()))
@@ -61,13 +56,15 @@ public class NachlieferungsbezirkeServiceSecurityTest {
           .isThrownBy(() -> unitUnderTest.isNachlieferungsbezirk(wahltagID, wahlbezirkID));
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
-    void should_denyAccess_when_anyAuthorityIsMissing(final ArgumentsAccessor argumentsAccessor) {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val wahltagID = "wahltagID";
       val wahlbezirkID = "wahlbezirkID";
 
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(
                   Mockito.eq(wahlbezirkID), Mockito.any()))
@@ -83,7 +80,7 @@ public class NachlieferungsbezirkeServiceSecurityTest {
       val wahltagID = "wahltagID";
       val wahlbezirkID = "wahlbezirkID";
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_CHECK_NACHLIEFERUNGSBEZIRKE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Mockito.when(
               bezirkIDPermissionEvaluator.tokenUserBezirkIdMatches(
                   Mockito.eq(wahlbezirkID), Mockito.any()))
@@ -92,11 +89,6 @@ public class NachlieferungsbezirkeServiceSecurityTest {
       Assertions.assertThatThrownBy(
               () -> unitUnderTest.isNachlieferungsbezirk(wahltagID, wahlbezirkID))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_CHECK_NACHLIEFERUNGSBEZIRKE);
     }
   }
 
@@ -108,52 +100,29 @@ public class NachlieferungsbezirkeServiceSecurityTest {
       val wahltagID = "wahltagID";
       val nachlieferungsbezirke = List.of("wahlbezirkID");
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_SET_NACHLIEFERUNGSBEZIRKE);
+      SecurityUtils.runWith(Authorities.ADMIN);
 
       Assertions.assertThatNoException()
           .isThrownBy(
               () -> unitUnderTest.setNachlieferungsbezirke(wahltagID, nachlieferungsbezirke));
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
-    void should_denyAccess_when_anyAuthorityIsMissing(final ArgumentsAccessor argumentsAccessor) {
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val wahltagID = "wahltagID";
       val wahlbezirkID = "wahlbezirkID";
       val nachlieferungsbezirke = List.of(wahlbezirkID);
 
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_NACHLIEFERUNGSBEZIRKE);
       nachlieferungsbezirkeRepository.save(
           new Nachlieferungsbezirk(new WahltagIdUndWahlbezirkId(wahltagID, wahlbezirkID)));
-
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
 
       Assertions.assertThatThrownBy(
               () -> unitUnderTest.setNachlieferungsbezirke(wahltagID, nachlieferungsbezirke))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    @Test
-    void should_throwTechnischeWlsException_when_repoWriteAuthorityIsMissing() {
-      val wahltagID = "wahltagID";
-      val wahlbezirkID = "wahlbezirkID";
-      val nachlieferungsbezirke = List.of(wahlbezirkID);
-
-      SecurityUtils.runWith(
-          Authorities.SERVICE_POST_NACHLIEFERUNGSBEZIRKE,
-          Authorities.REPOSITORY_READ_NACHLIEFERUNGSBEZIRKE);
-      Assertions.assertThatThrownBy(
-              () -> unitUnderTest.setNachlieferungsbezirke(wahltagID, nachlieferungsbezirke))
-          .isInstanceOf(TechnischeWlsException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          new String[] {
-            Authorities.SERVICE_POST_NACHLIEFERUNGSBEZIRKE,
-            Authorities.REPOSITORY_READ_NACHLIEFERUNGSBEZIRKE,
-            Authorities.REPOSITORY_DELETE_NACHLIEFERUNGSBEZIRKE
-          });
     }
   }
 }

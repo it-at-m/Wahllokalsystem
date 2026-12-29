@@ -10,20 +10,16 @@ import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.wahlen.Wahlart;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.wahltag.Wahltag;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.wahltag.WahltagRepository;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.Authorities;
-import de.muenchen.oss.wahllokalsystem.wls.common.exception.TechnischeWlsException;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -31,7 +27,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.util.ObjectUtils;
 import org.wiremock.spring.EnableWireMock;
 import tools.jackson.databind.ObjectMapper;
 
@@ -50,7 +45,6 @@ public class WahlenServiceSecurityTest {
 
   @BeforeEach
   void setup() {
-    SecurityUtils.runWith(Authorities.REPOSITORY_DELETE_WAHL);
     wahlRepository.deleteAll();
     SecurityContextHolder.clearContext();
   }
@@ -58,40 +52,32 @@ public class WahlenServiceSecurityTest {
   @Nested
   class GetWahlen {
 
-    @Test
-    void should_grantAccess_when_authoritiesArePresent() {
-      SecurityUtils.runWith(
-          Authorities.REPOSITORY_WRITE_WAHLTAG,
-          Authorities.REPOSITORY_READ_WAHLTAG,
-          Authorities.REPOSITORY_WRITE_WAHL);
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_getAccess_when_requiredAuthorityIsPresent(final Runnable securitySetup) {
+      securitySetup.run();
       var searchingForWahltag =
           new Wahltag("wahltagID", LocalDate.now().plusMonths(1), "beschreibung1", "1");
       List<Wahl> mockedListOfEntities = createWahlEntities();
       wahltagRepository.save(searchingForWahltag);
       wahlRepository.saveAll(mockedListOfEntities);
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_WAHLEN);
       Assertions.assertThatNoException()
           .isThrownBy(() -> wahlenService.getWahlen(searchingForWahltag.getWahltagID()));
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
-    void should_denyAccess_when_anyAuthorityIsMissing(final ArgumentsAccessor argumentsAccessor)
-        throws Exception {
-      SecurityUtils.runWith(
-          Authorities.REPOSITORY_WRITE_WAHLTAG, Authorities.REPOSITORY_WRITE_WAHL);
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       var searchingForWahltag = new Wahltag("wahltagID", LocalDate.now(), "beschreibung10", "1");
       wahltagRepository.save(searchingForWahltag);
       val mockedListOfEntities = createWahlEntities();
       wahlRepository.saveAll(mockedListOfEntities);
       val eaiWahlen = createWahlModels();
 
-      SecurityUtils.runWith(
-          Stream.concat(
-                  java.util.Arrays.stream(argumentsAccessor.get(0, String[].class)),
-                  Stream.of(
-                      Authorities.REPOSITORY_READ_WAHLTAG, Authorities.REPOSITORY_WRITE_WAHLTAG))
-              .toArray(String[]::new));
       WireMock.stubFor(
           WireMock.get(
                   "/wahldaten/wahlen?forDate="
@@ -107,53 +93,41 @@ public class WahlenServiceSecurityTest {
               () -> wahlenService.getWahlen(searchingForWahltag.getWahltagID()))
           .isInstanceOf(AccessDeniedException.class);
     }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_GET_WAHLEN);
-    }
   }
 
   @Nested
   class GetExistingWahlenOrderedByReihenfolge {
 
-    @Test
-    void should_grantAccess_when_authoritiesArePresent() {
-      SecurityUtils.runWith(
-          Authorities.REPOSITORY_WRITE_WAHLTAG,
-          Authorities.REPOSITORY_READ_WAHLTAG,
-          Authorities.REPOSITORY_WRITE_WAHL);
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_getAccess_when_requiredAuthorityIsPresent(final Runnable securitySetup) {
+      securitySetup.run();
       var searchingForWahltag =
           new Wahltag("wahltagID", LocalDate.now().plusMonths(1), "beschreibung1", "1");
       List<Wahl> mockedListOfEntities = createWahlEntities();
       wahltagRepository.save(searchingForWahltag);
       wahlRepository.saveAll(mockedListOfEntities);
 
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_GET_WAHLEN);
       Assertions.assertThatNoException()
           .isThrownBy(() -> wahlenService.getExistingWahlenOrderedByReihenfolge("wahltagID"));
     }
 
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingAuthoritiesVariations")
-    void should_denyAccess_when_anyAuthorityIsMissing(final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(
-          Authorities.REPOSITORY_WRITE_WAHLTAG, Authorities.REPOSITORY_WRITE_WAHL);
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       var searchingForWahltag = new Wahltag("wahltagID", LocalDate.now(), "beschreibung10", "1");
       wahltagRepository.save(searchingForWahltag);
       val mockedListOfEntities = createWahlEntities();
       wahlRepository.saveAll(mockedListOfEntities);
 
-      SecurityUtils.runWith(argumentsAccessor.get(0, String[].class));
       Assertions.assertThatThrownBy(() ->
               wahlenService.getExistingWahlenOrderedByReihenfolge(
                   searchingForWahltag.getWahltagID()))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    private static Stream<Arguments> getMissingAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          Authorities.ALL_AUTHORITIES_GET_WAHLEN);
     }
   }
 
@@ -162,33 +136,25 @@ public class WahlenServiceSecurityTest {
 
     @Test
     void should_grantAccess_when_authoritiesArePresent() {
-      SecurityUtils.runWith(Authorities.SERVICE_POST_WAHLEN, Authorities.REPOSITORY_WRITE_WAHL);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       val wahltagID = "wahltagID";
       List<WahlModel> mockedListOfModels = createWahlModels();
       val wahlenToWrite = new WahlenWriteModel(wahltagID, mockedListOfModels);
       Assertions.assertThatNoException().isThrownBy(() -> wahlenService.postWahlen(wahlenToWrite));
     }
 
-    @Test
-    void should_denyAccess_when_serviceAuthorityIsMissing() {
-      SecurityUtils.runWith(Authorities.REPOSITORY_WRITE_WAHL);
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       val wahltagID = "wahltagID";
       List<WahlModel> mockedListOfModels = createWahlModels();
       val wahlenToWrite = new WahlenWriteModel(wahltagID, mockedListOfModels);
 
       Assertions.assertThatThrownBy(() -> wahlenService.postWahlen(wahlenToWrite))
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    @Test
-    void should_throwTechnischeWlsException_when_repoAuthorityIsMissing() {
-      SecurityUtils.runWith(Authorities.SERVICE_POST_WAHLEN);
-      val wahltagID = "wahltagID";
-      List<WahlModel> mockedListOfModels = createWahlModels();
-      val wahlenToWrite = new WahlenWriteModel(wahltagID, mockedListOfModels);
-
-      Assertions.assertThatThrownBy(() -> wahlenService.postWahlen(wahlenToWrite))
-          .isInstanceOf(TechnischeWlsException.class);
     }
   }
 
@@ -197,31 +163,18 @@ public class WahlenServiceSecurityTest {
 
     @Test
     void should_grantAccess_when_authoritiesArePresent() {
-      SecurityUtils.runWith(Authorities.ALL_AUTHORITIES_RESET_WAHLEN);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
       Assertions.assertThatNoException().isThrownBy(() -> wahlenService.resetWahlen());
     }
 
-    @Test
-    void should_denyAccess_when_serviceAuthoritiyIsMissing() {
-      SecurityUtils.runWith(Authorities.REPOSITORY_READ_WAHL, Authorities.REPOSITORY_WRITE_WAHL);
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
       Assertions.assertThatThrownBy(() -> wahlenService.resetWahlen())
           .isInstanceOf(AccessDeniedException.class);
-    }
-
-    @ParameterizedTest(name = "{index} - {1} missing")
-    @MethodSource("getMissingRepoAuthoritiesVariations")
-    void should_throwTechnischeWlsException_when_repoAuthorityIsMissing(
-        final ArgumentsAccessor argumentsAccessor) {
-      SecurityUtils.runWith(
-          ObjectUtils.addObjectToArray(
-              argumentsAccessor.get(0, String[].class), Authorities.SERVICE_RESET_WAHLEN));
-      Assertions.assertThatThrownBy(() -> wahlenService.resetWahlen())
-          .isInstanceOf(TechnischeWlsException.class);
-    }
-
-    private static Stream<Arguments> getMissingRepoAuthoritiesVariations() {
-      return SecurityUtils.buildArgumentsForMissingAuthoritiesVariations(
-          new String[] {Authorities.REPOSITORY_WRITE_WAHL, Authorities.REPOSITORY_READ_WAHL});
     }
   }
 

@@ -14,12 +14,10 @@ import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.wahltag.WahltagR
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.exception.ExceptionConstants;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.service.wahlbezirke.WahlbezirkModelMapper;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.service.wahlen.WahlModelMapper;
-import de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.utils.MockDataFactory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.util.ExceptionFactory;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -75,10 +73,6 @@ public class WahlbezirkeControllerIntegrationTest {
 
   @AfterEach
   void teardown() {
-    SecurityUtils.runWith(
-        Authorities.REPOSITORY_DELETE_WAHLBEZIRK,
-        Authorities.REPOSITORY_DELETE_WAHL,
-        Authorities.REPOSITORY_DELETE_WAHLTAG);
     wahlbezirkRepository.deleteAll();
     wahlRepository.deleteAll();
     wahltagRepository.deleteAll();

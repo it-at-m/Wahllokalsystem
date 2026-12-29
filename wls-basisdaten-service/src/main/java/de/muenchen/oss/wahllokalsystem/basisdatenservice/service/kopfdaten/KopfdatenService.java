@@ -1,5 +1,8 @@
 package de.muenchen.oss.wahllokalsystem.basisdatenservice.service.kopfdaten;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_ERFASSUNGSTEAM;
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.domain.kopfdaten.KopfdatenRepository;
 import de.muenchen.oss.wahllokalsystem.basisdatenservice.service.common.WahltagWithNummerModel;
 import de.muenchen.oss.wahllokalsystem.wls.common.security.domain.BezirkUndWahlID;
@@ -24,7 +27,11 @@ public class KopfdatenService {
   private final KopfdatenMapper kopfDataInitializer;
 
   @PreAuthorize(
-      "hasAuthority('Basisdaten_BUSINESSACTION_GetKopfdaten')"
+      "("
+          + AUTHORITY_WLS_WAHLVORSTAND
+          + " or "
+          + AUTHORITY_ERFASSUNGSTEAM
+          + ")"
           + "and @bezirkIdPermissionEvaluator.tokenUserBezirkIdMatches(#bezirkUndWahl.wahlbezirkID, authentication)")
   @Transactional
   public KopfdatenModel getKopfdaten(@P("bezirkUndWahl") BezirkUndWahlID bezirkUndWahlID) {

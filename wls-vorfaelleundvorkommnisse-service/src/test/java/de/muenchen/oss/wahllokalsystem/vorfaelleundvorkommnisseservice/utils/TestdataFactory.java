@@ -39,12 +39,11 @@ public class TestdataFactory {
     public static List<Ereignis> listFromModel(EreignisseModel ereignisWriteModel) {
       List<Ereignis> ereignisList =
           ereignisWriteModel.ereigniseintraege().stream()
-              .map(
-                  ereignis ->
-                      new Ereignis(
-                          ereignis.beschreibung(),
-                          ereignis.uhrzeit(),
-                          MapEreignisart.ereignisartModelToEreignisart(ereignis.ereignisart())))
+              .map(ereignis ->
+                  new Ereignis(
+                      ereignis.beschreibung(),
+                      ereignis.uhrzeit(),
+                      MapEreignisart.ereignisartModelToEreignisart(ereignis.ereignisart())))
               .toList();
       return ereignisList;
     }
@@ -92,13 +91,11 @@ public class TestdataFactory {
         String wahlbezirkID, EreignisseWriteDTO ereignisseWriteDTO) {
       List<EreignisModel> ereignisModelList =
           ereignisseWriteDTO.ereigniseintraege().stream()
-              .map(
-                  ereignisDto ->
-                      new EreignisModel(
-                          ereignisDto.beschreibung(),
-                          ereignisDto.uhrzeit(),
-                          MapEreignisart.ereignisartDtoToEreignisartModel(
-                              ereignisDto.ereignisart())))
+              .map(ereignisDto ->
+                  new EreignisModel(
+                      ereignisDto.beschreibung(),
+                      ereignisDto.uhrzeit(),
+                      MapEreignisart.ereignisartDtoToEreignisartModel(ereignisDto.ereignisart())))
               .toList();
       return new EreignisseModel(
           wahlbezirkID,
@@ -125,13 +122,11 @@ public class TestdataFactory {
     public static WahlbezirkEreignisseDTO fromModel(EreignisseModel ereignisseModel) {
       List<EreignisDTO> ereignisDtoList =
           ereignisseModel.ereigniseintraege().stream()
-              .map(
-                  ereignisModel ->
-                      new EreignisDTO(
-                          ereignisModel.beschreibung(),
-                          ereignisModel.uhrzeit(),
-                          MapEreignisart.ereignisartModelToEreignisartDto(
-                              ereignisModel.ereignisart())))
+              .map(ereignisModel ->
+                  new EreignisDTO(
+                      ereignisModel.beschreibung(),
+                      ereignisModel.uhrzeit(),
+                      MapEreignisart.ereignisartModelToEreignisartDto(ereignisModel.ereignisart())))
               .toList();
       return new WahlbezirkEreignisseDTO(
           ereignisseModel.wahlbezirkID(),

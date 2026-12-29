@@ -1,5 +1,5 @@
 spring:
-
+  datasource.url: jdbc:h2:mem:${random.uuid}
   # Spring JPA
   h2.console.enabled: true
   jpa:

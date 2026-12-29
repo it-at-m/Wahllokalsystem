@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.eaiservice.service.wahlvorstand;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahlvorstand.Wahlvorstand;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahlvorstand.WahlvorstandRepository;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahlvorstand.Wahlvorstandsmitglied;
@@ -27,14 +29,14 @@ public class WahlvorstandService {
 
   private final IDConverter idConverter;
 
-  @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_LoadWahlvorstand')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public WahlvorstandDTO getWahlvorstandForWahlbezirk(final String wahlbezirkID) {
     wahlvorstandValidator.validateWahlbezirkIDOrThrow(wahlbezirkID);
     val wahlbezirkUUID = idConverter.convertIDToUUIDOrThrow(wahlbezirkID);
     return wahlvorstandMapper.toDTO(findByWahlbezirkIDOrThrow(wahlbezirkUUID));
   }
 
-  @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_SaveAnwesenheit')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public void setAnwesenheit(final WahlvorstandsaktualisierungDTO aktualisierung) {
     wahlvorstandValidator.validateSaveAnwesenheitDataOrThrow(aktualisierung);
 

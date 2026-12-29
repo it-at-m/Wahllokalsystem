@@ -5,12 +5,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import de.muenchen.oss.wahllokalsystem.eaiservice.Authorities;
 import de.muenchen.oss.wahllokalsystem.eaiservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahlbeteiligung.Wahlbeteiligung;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahlbeteiligung.WahlbeteiligungRepository;
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahlbeteiligung.dto.WahlbeteiligungsMeldungDTO;
 import de.muenchen.oss.wahllokalsystem.eaiservice.service.wahlbeteiligung.WahlbeteiligungValidator;
+import de.muenchen.oss.wahllokalsystem.eaiservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import java.time.LocalDateTime;
@@ -54,7 +54,7 @@ public class WahlbeteiligungControllerIntegrationTest {
   class SaveWahlbeteiligungsMeldung {
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_SAVE_WAHLBETEILIGUNG)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     @Transactional
     void should_setNewData_when_callingPost() throws Exception {
       val wahlID = "wahlID1";
@@ -90,7 +90,7 @@ public class WahlbeteiligungControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_SAVE_WAHLBETEILIGUNG)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     @Transactional
     void should_returnTechnischeWlsException_when_savingFailed() throws Exception {
 

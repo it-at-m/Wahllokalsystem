@@ -4,7 +4,6 @@ import static de.muenchen.oss.wahllokalsystem.eaiservice.TestConstants.SPRING_TE
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import de.muenchen.oss.wahllokalsystem.eaiservice.Authorities;
 import de.muenchen.oss.wahllokalsystem.eaiservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahlvorstand.Wahlvorstand;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahlvorstand.WahlvorstandRepository;
@@ -15,6 +14,7 @@ import de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahlvorstand.dto.Wahlvors
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahlvorstand.dto.WahlvorstandsaktualisierungDTO;
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahlvorstand.dto.WahlvorstandsmitgliedAktualisierungDTO;
 import de.muenchen.oss.wahllokalsystem.eaiservice.service.wahlvorstand.WahlvorstandMapper;
+import de.muenchen.oss.wahllokalsystem.eaiservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionCategory;
 import de.muenchen.oss.wahllokalsystem.wls.common.exception.rest.model.WlsExceptionDTO;
 import java.time.LocalDateTime;
@@ -62,7 +62,7 @@ public class WahlvorstandControllerIntegrationTest {
   class LoadWahlvorstand {
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLVORSTAND)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnEmpty_when_noDataFound() throws Exception {
       val request = MockMvcRequestBuilders.get("/wahlvorstaende?wahlbezirkID=" + UUID.randomUUID());
 
@@ -72,7 +72,7 @@ public class WahlvorstandControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLVORSTAND)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     @Transactional
     void should_returnData_when_dataIsPresentInRepo() throws Exception {
       val wahlbezirkID1 = UUID.randomUUID();
@@ -128,7 +128,7 @@ public class WahlvorstandControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_LOAD_WAHLVORSTAND)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnFachlicheWlsException_when_requestIsInvalidCauseOfInvalidWahlbezirkIDFormat()
         throws Exception {
       val request = MockMvcRequestBuilders.get("/wahlvorstaende?wahlbezirkID=wrongFormat");
@@ -153,7 +153,7 @@ public class WahlvorstandControllerIntegrationTest {
   class SaveAnwesenheit {
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_SAVE_ANWESENHEIT)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     @Transactional
     void should_replaceData_when_dataIsPresent() throws Exception {
       val wahlbezirkID = UUID.randomUUID();
@@ -210,7 +210,7 @@ public class WahlvorstandControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_SAVE_ANWESENHEIT)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnHttpStatusNotFound_when_wahlvorstandDoesNotExists() throws Exception {
       val updateDateTime = LocalDateTime.now();
       val mitglieder =
@@ -230,7 +230,7 @@ public class WahlvorstandControllerIntegrationTest {
     }
 
     @Test
-    @WithMockUser(authorities = Authorities.SERVICE_SAVE_ANWESENHEIT)
+    @WithMockUser(authorities = Authorities.WLS_WAHLVORSTAND)
     void should_returnHttpStatusBadRequest_when_requestIsInvalid() throws Exception {
       val mitglieder =
           Set.of(

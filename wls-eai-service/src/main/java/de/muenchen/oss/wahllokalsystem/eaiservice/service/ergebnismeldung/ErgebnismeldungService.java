@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.eaiservice.service.ergebnismeldung;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.ergebnismeldung.Ergebnismeldung;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.ergebnismeldung.ErgebnismeldungRepository;
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.ergebnismeldung.dto.ErgebnismeldungDTO;
@@ -20,7 +22,7 @@ public class ErgebnismeldungService {
 
   private final ErgebnismeldungValidator ergebnismeldungValidator;
 
-  @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_SaveErgebnismeldung')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public void saveErgebnismeldung(
       @P("ergebnismeldungToSet") final ErgebnismeldungDTO ergebnismeldungToSet) {
     log.debug("#saveErgebnismeldung");

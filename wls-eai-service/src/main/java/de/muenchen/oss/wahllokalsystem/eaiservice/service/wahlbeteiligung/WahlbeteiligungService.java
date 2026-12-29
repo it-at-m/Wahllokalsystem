@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.eaiservice.service.wahlbeteiligung;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahlbeteiligung.WahlbeteiligungRepository;
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahlbeteiligung.dto.WahlbeteiligungsMeldungDTO;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +21,7 @@ public class WahlbeteiligungService {
 
   private final WahlbeteiligungValidator wahlbeteiligungValidator;
 
-  @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_SaveWahlbeteiligung')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public void saveWahlbeteiligung(
       @P("wahlbeteiligungToSet") final WahlbeteiligungsMeldungDTO wahlbeteiligungToSet) {
     log.debug("#saveWahlbeteiligung");

@@ -1,14 +1,16 @@
 package de.muenchen.oss.wahllokalsystem.eaiservice.service.wahldaten;
 
-import de.muenchen.oss.wahllokalsystem.eaiservice.Authorities;
 import de.muenchen.oss.wahllokalsystem.eaiservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.eaiservice.TestConstants;
+import de.muenchen.oss.wahllokalsystem.eaiservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.access.AccessDeniedException;
@@ -25,15 +27,18 @@ public class WahldatenServiceSecurityTest {
 
     @Test
     void should_notThrowException_when_givenAllAuthorities() {
-      SecurityUtils.runWith(Authorities.SERVICE_LOAD_WAHLTAGE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       Assertions.assertThatNoException()
           .isThrownBy(() -> wahldatenService.getWahltage(LocalDate.now()));
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_anyAuthorityMissing() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.eaiservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatException()
           .isThrownBy(() -> wahldatenService.getWahltage(LocalDate.now()))
@@ -46,15 +51,18 @@ public class WahldatenServiceSecurityTest {
 
     @Test
     void should_notThrowException_when_givenAllAuthorities() {
-      SecurityUtils.runWith(Authorities.SERVICE_LOAD_WAHLEN);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       Assertions.assertThatNoException()
           .isThrownBy(() -> wahldatenService.getWahlen(LocalDate.now(), "nummer"));
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_anyAuthorityMissing() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.eaiservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatException()
           .isThrownBy(() -> wahldatenService.getWahlen(LocalDate.now(), "nummer"))
@@ -67,15 +75,18 @@ public class WahldatenServiceSecurityTest {
 
     @Test
     void should_notThrowException_when_givenAllAuthorities() {
-      SecurityUtils.runWith(Authorities.SERVICE_LOAD_WAHLBEZIRKE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       Assertions.assertThatNoException()
           .isThrownBy(() -> wahldatenService.getWahlbezirke(LocalDate.now(), "nummer"));
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_anyAuthorityMissing() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.eaiservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatException()
           .isThrownBy(() -> wahldatenService.getWahlbezirke(LocalDate.now(), "nummer"))
@@ -88,15 +99,18 @@ public class WahldatenServiceSecurityTest {
 
     @Test
     void should_notThrowException_when_givenAllAuthorities() {
-      SecurityUtils.runWith(Authorities.SERVICE_LOAD_WAHLBERECHTIGTE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       Assertions.assertThatNoException()
           .isThrownBy(() -> wahldatenService.getWahlberechtigte(UUID.randomUUID().toString()));
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_anyAuthorityMissing() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.eaiservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatException()
           .isThrownBy(() -> wahldatenService.getWahlberechtigte(UUID.randomUUID().toString()))
@@ -109,15 +123,18 @@ public class WahldatenServiceSecurityTest {
 
     @Test
     void should_notThrowException_when_givenAllAuthorities() {
-      SecurityUtils.runWith(Authorities.SERVICE_LOAD_BASISDATEN);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       Assertions.assertThatNoException()
           .isThrownBy(() -> wahldatenService.getBasisdaten(LocalDate.now(), "nummer"));
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_anyAuthorityMissing() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.eaiservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatException()
           .isThrownBy(() -> wahldatenService.getBasisdaten(LocalDate.now(), "nummer"))

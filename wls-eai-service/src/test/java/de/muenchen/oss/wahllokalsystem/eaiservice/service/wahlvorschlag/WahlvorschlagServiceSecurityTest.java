@@ -1,14 +1,16 @@
 package de.muenchen.oss.wahllokalsystem.eaiservice.service.wahlvorschlag;
 
-import de.muenchen.oss.wahllokalsystem.eaiservice.Authorities;
 import de.muenchen.oss.wahllokalsystem.eaiservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.eaiservice.TestConstants;
 import de.muenchen.oss.wahllokalsystem.eaiservice.exception.NoSearchResultFoundException;
+import de.muenchen.oss.wahllokalsystem.eaiservice.utils.Authorities;
 import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDate;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.access.AccessDeniedException;
@@ -25,7 +27,7 @@ public class WahlvorschlagServiceSecurityTest {
 
     @Test
     void should_notThrowException_when_givenAllAuthorities() {
-      SecurityUtils.runWith(Authorities.SERVICE_LOAD_WAHLVORSCHLAEGE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       Assertions.assertThatException()
           .isThrownBy(() ->
@@ -33,9 +35,12 @@ public class WahlvorschlagServiceSecurityTest {
           .isInstanceOf(NoSearchResultFoundException.class);
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_anyAuthorityMissing() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.eaiservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatThrownBy(() ->
               wahlvorschlagService.getWahlvorschlaegeForWahlAndWahlbezirk("wahlID", "wahlbezirkID"))
@@ -48,7 +53,7 @@ public class WahlvorschlagServiceSecurityTest {
 
     @Test
     void should_notThrowException_when_givenAllAuthorities() {
-      SecurityUtils.runWith(Authorities.SERVICE_LOAD_WAHLVORSCHLAEGELISTE);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       Assertions.assertThatException()
           .isThrownBy(() ->
@@ -57,9 +62,12 @@ public class WahlvorschlagServiceSecurityTest {
           .isInstanceOf(NoSearchResultFoundException.class);
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_anyAuthorityMissing() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.eaiservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatThrownBy(() ->
               wahlvorschlagService.getWahlvorschlaegeListeForWahltagAndWahlID(
@@ -73,7 +81,7 @@ public class WahlvorschlagServiceSecurityTest {
 
     @Test
     void should_notThrowException_when_givenAllAuthorities() {
-      SecurityUtils.runWith(Authorities.SERVICE_LOAD_REFERENDUMVORLAGEN);
+      SecurityUtils.runWith(Authorities.WLS_WAHLVORSTAND);
 
       Assertions.assertThatException()
           .isThrownBy(() ->
@@ -82,9 +90,12 @@ public class WahlvorschlagServiceSecurityTest {
           .isInstanceOf(NoSearchResultFoundException.class);
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_anyAuthorityMissing() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.eaiservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatThrownBy(() ->
               wahlvorschlagService.getReferendumvorlagenForWahlAndWahlbezirk(

@@ -1,15 +1,14 @@
 package de.muenchen.oss.wahllokalsystem.eaiservice.service.wahllokalZustand;
 
-import de.muenchen.oss.wahllokalsystem.eaiservice.Authorities;
 import de.muenchen.oss.wahllokalsystem.eaiservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.eaiservice.TestConstants;
 import de.muenchen.oss.wahllokalsystem.eaiservice.rest.wahllokalzustand.dto.WahllokalZustandDTO;
-import de.muenchen.oss.wahllokalsystem.wls.common.testing.SecurityUtils;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.access.AccessDeniedException;
@@ -24,9 +23,11 @@ public class WahllokalZustandServiceSecurityTest {
   @Nested
   class SetWahllokalZustand {
 
-    @Test
-    void should_notThrowAnyException_when_allAuthoritiesAreGiven() {
-      SecurityUtils.runWith(Authorities.SERVICE_SAVE_WAHLLOKALZUSTAND);
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.eaiservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_notThrowException_when_callingAuthorized(final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatNoException()
           .isThrownBy(() ->
@@ -35,9 +36,12 @@ public class WahllokalZustandServiceSecurityTest {
                       "2853ba2d-baaa-49ee-93f7-a653d17d6a72", null, null, Collections.emptySet())));
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_anyAuthorityMissing() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.eaiservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatThrownBy(() ->
               wahllokalZustandService.setWahllokalZustand(
@@ -50,18 +54,23 @@ public class WahllokalZustandServiceSecurityTest {
   @Nested
   class SetWahllokalZustandLastSeen {
 
-    @Test
-    void should_notThrowAnyException_when_allAuthoritiesAreGiven() {
-      SecurityUtils.runWith(Authorities.SERVICE_SAVE_WAHLLOKALZUSTAND);
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.eaiservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_notThrowException_when_callingAuthorized(final Runnable securitySetup) {
+      securitySetup.run();
       Assertions.assertThatNoException()
           .isThrownBy(() ->
               wahllokalZustandService.setWahllokalZustandLastSeen(
                   "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "A", LocalDateTime.now()));
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_anyAuthorityMissing() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.eaiservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatThrownBy(() ->
               wahllokalZustandService.setWahllokalZustandLastSeen(
@@ -73,9 +82,11 @@ public class WahllokalZustandServiceSecurityTest {
   @Nested
   class SetWahllokalZustandLetzteAbmeldung {
 
-    @Test
-    void should_notThrowAnyException_when_allAuthoritiesAreGiven() {
-      SecurityUtils.runWith(Authorities.SERVICE_SAVE_WAHLLOKALZUSTAND);
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.eaiservice.utils.SecurityTestUtils#securitySetupsWithRequiredAuthority")
+    void should_notThrowException_when_callingAuthorized(final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatNoException()
           .isThrownBy(() ->
@@ -83,9 +94,12 @@ public class WahllokalZustandServiceSecurityTest {
                   "2853ba2d-baaa-49ee-93f7-a653d17d6a72", "A", LocalDateTime.now()));
     }
 
-    @Test
-    void should_throwAccessDeniedException_when_anyAuthorityMissing() {
-      SecurityUtils.runWith();
+    @ParameterizedTest
+    @MethodSource(
+        "de.muenchen.oss.wahllokalsystem.eaiservice.utils.SecurityTestUtils#securitySetupsWithoutRequiredAuthority")
+    void should_throwAccessDeniedException_when_requiredAuthorityIsMissing(
+        final Runnable securitySetup) {
+      securitySetup.run();
 
       Assertions.assertThatThrownBy(() ->
               wahllokalZustandService.setWahllokalZustandLetzteAbmeldung(

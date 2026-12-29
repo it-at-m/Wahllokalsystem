@@ -1,5 +1,7 @@
 package de.muenchen.oss.wahllokalsystem.eaiservice.service.wahldaten;
 
+import static de.muenchen.oss.wahllokalsystem.wls.common.security.AuthorityExpressions.AUTHORITY_WLS_WAHLVORSTAND;
+
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahldaten.StimmzettelgebietRepository;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahldaten.WahlRepository;
 import de.muenchen.oss.wahllokalsystem.eaiservice.domain.wahldaten.Wahlbezirk;
@@ -41,7 +43,7 @@ public class WahldatenService {
 
   private final StimmzettelgebietRepository stimmzettelgebietRepository;
 
-  @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_LoadWahltage')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public Set<WahltagDTO> getWahltage(LocalDate wahltageIncludingSince) {
     wahldatenValidator.validGetWahltageParameterOrThrow(wahltageIncludingSince);
 
@@ -50,7 +52,7 @@ public class WahldatenService {
         .collect(Collectors.toSet());
   }
 
-  @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_LoadWahlen')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public Set<WahlDTO> getWahlen(final LocalDate wahltag, final String nummer) {
     wahldatenValidator.validGetWahlenParameterOrThrow(wahltag, nummer);
 
@@ -59,7 +61,7 @@ public class WahldatenService {
         .collect(Collectors.toSet());
   }
 
-  @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_LoadWahlbezirke')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public Set<WahlbezirkDTO> getWahlbezirke(final LocalDate wahltag, final String nummer) {
     wahldatenValidator.validGetWahlbezirkeParameterOrThrow(wahltag, nummer);
 
@@ -68,7 +70,7 @@ public class WahldatenService {
         .collect(Collectors.toSet());
   }
 
-  @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_LoadWahlberechtigte')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public List<WahlberechtigteDTO> getWahlberechtigte(final String wahlbezirkID) {
     wahldatenValidator.validGetWahlberechtigteParameterOrThrow(wahlbezirkID);
 
@@ -80,7 +82,7 @@ public class WahldatenService {
         .toList();
   }
 
-  @PreAuthorize("hasAuthority('aoueai_BUSINESSACTION_LoadBasisdaten')")
+  @PreAuthorize(AUTHORITY_WLS_WAHLVORSTAND)
   public BasisdatenDTO getBasisdaten(final LocalDate wahltag, final String nummer) {
     wahldatenValidator.validGetBasisdatenParameterOrThrow(wahltag, nummer);
 

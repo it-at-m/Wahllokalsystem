@@ -43,7 +43,7 @@ public interface KonfigurationModelMapper {
           KonfigurationKonfigKey.FRUEHESTE_SCHLIESSUNGSZEIT,
           Map.of(
               WahlbezirkArt.UWB,
-              KonfigurationKonfigKey.FRUEHESTE_EROEFFNUNGSZEIT_UW,
+              KonfigurationKonfigKey.FRUEHESTE_SCHLIESSUNGSZEIT_UW,
               WahlbezirkArt.BWB,
               KonfigurationKonfigKey.FRUEHESTE_SCHLIESSUNGSZEIT_BW));
 

@@ -14,6 +14,8 @@ import lombok.val;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mapstruct.factory.Mappers;
 
 class KonfigurationModelMapperTest {
@@ -42,14 +44,22 @@ class KonfigurationModelMapperTest {
   @Nested
   class GetAlternativeKey {
 
-    @Test
-    void should_returnNotNull_when_dataFound() {
-      Assertions.assertThat(
-              unitUnderTest
-                  .getAlternativeKey(
-                      KonfigurationKonfigKey.FRUEHESTE_EROEFFNUNGSZEIT, WahlbezirkArt.BWB)
-                  .get())
-          .isNotNull();
+    @ParameterizedTest
+    @CsvSource({
+      "FRUEHESTE_EROEFFNUNGSZEIT, UWB, FRUEHESTE_EROEFFNUNGSZEIT_UW",
+      "FRUEHESTE_EROEFFNUNGSZEIT, BWB, FRUEHESTE_EROEFFNUNGSZEIT_BW",
+      "SPAETESTE_EROEFFNUNGSZEIT, UWB, SPAETESTE_EROEFFNUNGSZEIT_UW",
+      "SPAETESTE_EROEFFNUNGSZEIT, BWB, SPAETESTE_EROEFFNUNGSZEIT_BW",
+      "FRUEHESTE_SCHLIESSUNGSZEIT, UWB, FRUEHESTE_SCHLIESSUNGSZEIT_UW",
+      "FRUEHESTE_SCHLIESSUNGSZEIT, BWB, FRUEHESTE_SCHLIESSUNGSZEIT_BW"
+    })
+    void should_returnCorrectTimeKey_when_timeKeyAndWahlbezirkArtAreGiven(
+        final KonfigurationKonfigKey konfigKey,
+        final WahlbezirkArt wahlbezirkArt,
+        final KonfigurationKonfigKey expectedKey) {
+      val result = unitUnderTest.getAlternativeKey(konfigKey, wahlbezirkArt);
+
+      Assertions.assertThat(result).contains(expectedKey);
     }
 
     @Test

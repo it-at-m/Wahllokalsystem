@@ -28,10 +28,9 @@ class KonfigurationModelValidatorTest {
     @Test
     void should_notThrowException_when_konfigurationKonfigKeyIsValid() {
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validOrThrowGetKonfigurationByKey(
-                      KonfigurationKonfigKey.WILLKOMMENSTEXT));
+          .isThrownBy(() ->
+              unitUnderTest.validOrThrowGetKonfigurationByKey(
+                  KonfigurationKonfigKey.WILLKOMMENSTEXT));
     }
 
     @Test

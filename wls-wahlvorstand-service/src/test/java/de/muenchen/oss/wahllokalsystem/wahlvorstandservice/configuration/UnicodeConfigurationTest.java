@@ -14,16 +14,17 @@ import de.muenchen.oss.wahllokalsystem.wahlvorstandservice.domain.wahlvorstand.W
 import de.muenchen.oss.wahllokalsystem.wahlvorstandservice.rest.wahlvorstand.FunktionDTO;
 import de.muenchen.oss.wahllokalsystem.wahlvorstandservice.rest.wahlvorstand.WahlvorstandWriteDTO;
 import de.muenchen.oss.wahllokalsystem.wahlvorstandservice.rest.wahlvorstand.WahlvorstandsmitgliedDTO;
-import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import lombok.val;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
+@AutoConfigureRestTestClient
 @SpringBootTest(
     classes = {MicroServiceApplication.class},
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -43,7 +44,7 @@ class UnicodeConfigurationTest {
   /** Composed string: String "Ä-é" represented with unicode letters "Ä-é". */
   private static final String TEXT_ATTRIBUTE_COMPOSED = "\u00c4-\u00e9";
 
-  @Autowired private TestRestTemplate testRestTemplate;
+  @Autowired private RestTestClient restTestClient;
 
   @Autowired private WahlvorstandRepository wahlvorstandRepository;
 
@@ -67,8 +68,13 @@ class UnicodeConfigurationTest {
     val wahlvorstandWriteDTO =
         new WahlvorstandWriteDTO(LocalDateTime.now(), Arrays.asList(wahlvorstandsmitgliedDTO));
 
-    testRestTemplate.postForEntity(
-        URI.create(ENTITY_ENDPOINT_URL + wahlbezirkID), wahlvorstandWriteDTO, Void.class);
+    restTestClient
+        .post()
+        .uri(ENTITY_ENDPOINT_URL + wahlbezirkID)
+        .body(wahlvorstandWriteDTO)
+        .exchange()
+        .expectStatus()
+        .is2xxSuccessful();
 
     val wahlvorstand = wahlvorstandRepository.findById(wahlbezirkID);
     assertTrue(wahlvorstand.isPresent(), "Wahlvorstand should be present in the database");

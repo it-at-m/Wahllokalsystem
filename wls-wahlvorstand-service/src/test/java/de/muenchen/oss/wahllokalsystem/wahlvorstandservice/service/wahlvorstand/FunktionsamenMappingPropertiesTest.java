@@ -20,23 +20,17 @@ public class FunktionsamenMappingPropertiesTest {
         mappingProperties.getMapping();
 
     Arrays.stream(WahlbezirkArtModel.values())
-        .forEach(
-            wahlbezirkArt -> {
-              Arrays.stream(WahlartModel.values())
-                  .forEach(
-                      wahlart -> {
-                        Arrays.stream(FunktionModel.values())
-                            .forEach(
-                                funktion -> {
-                                  val mappedValue =
-                                      mapping
-                                          .get(wahlbezirkArt)
-                                          .get(wahlart.name())
-                                          .get(funktion.name());
-                                  assertThat(mappedValue).doesNotContain("${");
-                                  assertThat(mappedValue).isNotBlank();
-                                });
-                      });
-            });
+        .forEach(wahlbezirkArt -> {
+          Arrays.stream(WahlartModel.values())
+              .forEach(wahlart -> {
+                Arrays.stream(FunktionModel.values())
+                    .forEach(funktion -> {
+                      val mappedValue =
+                          mapping.get(wahlbezirkArt).get(wahlart.name()).get(funktion.name());
+                      assertThat(mappedValue).doesNotContain("${");
+                      assertThat(mappedValue).isNotBlank();
+                    });
+              });
+        });
   }
 }

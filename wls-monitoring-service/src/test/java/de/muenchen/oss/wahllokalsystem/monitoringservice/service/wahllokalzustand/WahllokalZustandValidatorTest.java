@@ -23,10 +23,8 @@ class WahllokalZustandValidatorTest {
     @Test
     void should_notThrowAnyException_when_wahlbezirkIdIsNotNullOrBlankOrEmpty() {
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahlbezirkIDOrThrow(
-                      "wahlbezirkID", mockedFachlicheWlsException));
+          .isThrownBy(() ->
+              unitUnderTest.validWahlbezirkIDOrThrow("wahlbezirkID", mockedFachlicheWlsException));
     }
 
     @Test
@@ -59,80 +57,70 @@ class WahllokalZustandValidatorTest {
     @Test
     void should_notThrowAnyException_when_wahlIdAndWahlbezirkIdAreNotNullOrBlankOrEmpty() {
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
-                      new BezirkUndWahlID("wahlID01", "wahlbezirkID01"),
-                      mockedFachlicheWlsException));
+          .isThrownBy(() ->
+              unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
+                  new BezirkUndWahlID("wahlID01", "wahlbezirkID01"), mockedFachlicheWlsException));
     }
 
     @Test
     void should_throwGivenException_when_paramBezirkUndWahlIdIsNull() {
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
-                      null, mockedFachlicheWlsException))
+          .isThrownBy(() ->
+              unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(null, mockedFachlicheWlsException))
           .isSameAs(mockedFachlicheWlsException);
     }
 
     @Test
     void should_throwGivenException_when_wahlIdIsNull() {
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
-                      new BezirkUndWahlID(null, "wahlbezirkID01"), mockedFachlicheWlsException))
+          .isThrownBy(() ->
+              unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
+                  new BezirkUndWahlID(null, "wahlbezirkID01"), mockedFachlicheWlsException))
           .isSameAs(mockedFachlicheWlsException);
     }
 
     @Test
     void should_throwGivenException_when_wahlIdIsBlank() {
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
-                      new BezirkUndWahlID("   ", "wahlbezirkID01"), mockedFachlicheWlsException))
+          .isThrownBy(() ->
+              unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
+                  new BezirkUndWahlID("   ", "wahlbezirkID01"), mockedFachlicheWlsException))
           .isSameAs(mockedFachlicheWlsException);
     }
 
     @Test
     void should_throwGivenException_when_wahlIdIsEmpty() {
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
-                      new BezirkUndWahlID("", "wahlbezirkID01"), mockedFachlicheWlsException))
+          .isThrownBy(() ->
+              unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
+                  new BezirkUndWahlID("", "wahlbezirkID01"), mockedFachlicheWlsException))
           .isSameAs(mockedFachlicheWlsException);
     }
 
     @Test
     void should_throwGivenException_when_wahlbezirkIdIsNull() {
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
-                      new BezirkUndWahlID("wahlID01", null), mockedFachlicheWlsException))
+          .isThrownBy(() ->
+              unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
+                  new BezirkUndWahlID("wahlID01", null), mockedFachlicheWlsException))
           .isSameAs(mockedFachlicheWlsException);
     }
 
     @Test
     void should_throwGivenException_when_wahlbezirkIdIsBlank() {
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
-                      new BezirkUndWahlID("wahlID01", "   "), mockedFachlicheWlsException))
+          .isThrownBy(() ->
+              unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
+                  new BezirkUndWahlID("wahlID01", "   "), mockedFachlicheWlsException))
           .isSameAs(mockedFachlicheWlsException);
     }
 
     @Test
     void should_throwGivenException_when_wahlbezirkIdIsEmpty() {
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
-                      new BezirkUndWahlID("wahlID01", ""), mockedFachlicheWlsException))
+          .isThrownBy(() ->
+              unitUnderTest.validWahlIdUndWahlbezirkIDOrThrow(
+                  new BezirkUndWahlID("wahlID01", ""), mockedFachlicheWlsException))
           .isSameAs(mockedFachlicheWlsException);
     }
   }

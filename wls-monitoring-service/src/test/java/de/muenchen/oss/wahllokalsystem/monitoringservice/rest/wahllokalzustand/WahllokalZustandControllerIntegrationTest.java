@@ -7,7 +7,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import de.muenchen.oss.wahllokalsystem.monitoringservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.monitoringservice.exception.ExceptionConstants;
@@ -24,20 +23,21 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.wiremock.spring.EnableWireMock;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(
     classes = MicroServiceApplication.class,
     webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
-@AutoConfigureWireMock
+@EnableWireMock
 @ActiveProfiles(profiles = {SPRING_TEST_PROFILE})
 class WahllokalZustandControllerIntegrationTest {
 
@@ -79,9 +79,8 @@ class WahllokalZustandControllerIntegrationTest {
               .with(
                   jwt()
                       .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
-                      .jwt(
-                          jwt ->
-                              jwt.claim("wahlbezirkID", "wahlbezirkID").claim("teamID", "teamID")));
+                      .jwt(jwt ->
+                          jwt.claim("wahlbezirkID", "wahlbezirkID").claim("teamID", "teamID")));
       val response =
           mockMvc.perform(request).andExpect(status().isInternalServerError()).andReturn();
       val responseBodyAsWlsExceptionDTO =
@@ -173,10 +172,8 @@ class WahllokalZustandControllerIntegrationTest {
               .with(
                   jwt()
                       .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
-                      .jwt(
-                          jwt ->
-                              jwt.claim("wahlbezirkID", wahlbezirkID + "sth")
-                                  .claim("teamID", teamID)));
+                      .jwt(jwt ->
+                          jwt.claim("wahlbezirkID", wahlbezirkID + "sth").claim("teamID", teamID)));
 
       mockMvc.perform(request).andExpect(status().isForbidden());
     }
@@ -192,10 +189,8 @@ class WahllokalZustandControllerIntegrationTest {
               .with(
                   jwt()
                       .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
-                      .jwt(
-                          jwt ->
-                              jwt.claim("wahlbezirkID", wahlbezirkID)
-                                  .claim("teamID", teamID + "sth")));
+                      .jwt(jwt ->
+                          jwt.claim("wahlbezirkID", wahlbezirkID).claim("teamID", teamID + "sth")));
 
       mockMvc.perform(request).andExpect(status().isForbidden());
     }
@@ -230,9 +225,8 @@ class WahllokalZustandControllerIntegrationTest {
               .with(
                   jwt()
                       .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
-                      .jwt(
-                          jwt ->
-                              jwt.claim("wahlbezirkID", "wahlbezirkID").claim("teamID", "teamID")));
+                      .jwt(jwt ->
+                          jwt.claim("wahlbezirkID", "wahlbezirkID").claim("teamID", "teamID")));
       val response =
           mockMvc.perform(request).andExpect(status().isInternalServerError()).andReturn();
       val responseBodyAsWlsExceptionDTO =
@@ -333,10 +327,8 @@ class WahllokalZustandControllerIntegrationTest {
               .with(
                   jwt()
                       .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
-                      .jwt(
-                          jwt ->
-                              jwt.claim("wahlbezirkID", wahlbezirkID + "sth")
-                                  .claim("teamID", teamID)));
+                      .jwt(jwt ->
+                          jwt.claim("wahlbezirkID", wahlbezirkID + "sth").claim("teamID", teamID)));
 
       mockMvc.perform(request).andExpect(status().isForbidden());
     }
@@ -355,10 +347,8 @@ class WahllokalZustandControllerIntegrationTest {
               .with(
                   jwt()
                       .authorities(new SimpleGrantedAuthority(Authorities.WLS_WAHLVORSTAND))
-                      .jwt(
-                          jwt ->
-                              jwt.claim("wahlbezirkID", wahlbezirkID)
-                                  .claim("teamID", teamID + "sth")));
+                      .jwt(jwt ->
+                          jwt.claim("wahlbezirkID", wahlbezirkID).claim("teamID", teamID + "sth")));
 
       mockMvc.perform(request).andExpect(status().isForbidden());
     }
@@ -645,13 +635,14 @@ class WahllokalZustandControllerIntegrationTest {
               .contentType(MediaType.APPLICATION_JSON)
               .content(
                   """
-                                    {
-                                      "druckuhrzeit": "2024-10-21T23:59:12.123",
-                                      "bezirkUndWahlID": {
-                                        "wahlID": "wahlID",
-                                        "wahlbezirkID": "wahlbezirkID"
-                                      }
-                                    }""");
+                  {
+                    "druckuhrzeit": "2024-10-21T23:59:12.123",
+                    "bezirkUndWahlID": {
+                      "wahlID": "wahlID",
+                      "wahlbezirkID": "wahlbezirkID"
+                    }
+                  }\
+                  """);
       Assertions.assertThatNoException().isThrownBy(() -> mockMvc.perform(request_valid_param));
     }
 

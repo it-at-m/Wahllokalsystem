@@ -2,7 +2,6 @@ package de.muenchen.oss.wahllokalsystem.monitoringservice.service.wahllokalzusta
 
 import static org.springframework.security.core.context.SecurityContextHolder.clearContext;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import de.muenchen.oss.wahllokalsystem.monitoringservice.MicroServiceApplication;
 import de.muenchen.oss.wahllokalsystem.monitoringservice.TestConstants;
@@ -25,16 +24,17 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.wiremock.spring.EnableWireMock;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(classes = MicroServiceApplication.class)
 @ActiveProfiles({TestConstants.SPRING_TEST_PROFILE})
-@AutoConfigureWireMock
+@EnableWireMock
 @DirtiesContext
 public class WahllokalZustandServiceSecurityTest {
 
@@ -259,10 +259,9 @@ public class WahllokalZustandServiceSecurityTest {
                       .withBody(objectMapper.writeValueAsBytes(wahllokalZustandDTO))));
 
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  wahllokalZustandService.postSchnellmeldungSendungsuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()));
+          .isThrownBy(() ->
+              wahllokalZustandService.postSchnellmeldungSendungsuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()));
     }
 
     @ParameterizedTest
@@ -284,10 +283,9 @@ public class WahllokalZustandServiceSecurityTest {
       wahllokalZustandDTO.setWahlbezirkID(wahlbezirkID);
       wahllokalZustandDTO.setDruckzustaende(Set.of(druckZustandDTO));
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  wahllokalZustandService.postSchnellmeldungSendungsuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
+      Assertions.assertThatThrownBy(() ->
+              wahllokalZustandService.postSchnellmeldungSendungsuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
           .isInstanceOf(AccessDeniedException.class);
     }
 
@@ -302,10 +300,9 @@ public class WahllokalZustandServiceSecurityTest {
       val wahlbezirkID = "wahlbezirkID";
 
       Assertions.assertThatExceptionOfType(AccessDeniedException.class)
-          .isThrownBy(
-              () ->
-                  wahllokalZustandService.postSchnellmeldungSendungsuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
+          .isThrownBy(() ->
+              wahllokalZustandService.postSchnellmeldungSendungsuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
           .withMessageStartingWith("Access Denied");
     }
   }
@@ -339,10 +336,9 @@ public class WahllokalZustandServiceSecurityTest {
                       .withBody(objectMapper.writeValueAsBytes(wahllokalZustandDTO))));
 
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  wahllokalZustandService.postSchnellmeldungDruckuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()));
+          .isThrownBy(() ->
+              wahllokalZustandService.postSchnellmeldungDruckuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()));
     }
 
     @ParameterizedTest
@@ -364,10 +360,9 @@ public class WahllokalZustandServiceSecurityTest {
       wahllokalZustandDTO.setWahlbezirkID(wahlbezirkID);
       wahllokalZustandDTO.setDruckzustaende(Set.of(druckZustandDTO));
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  wahllokalZustandService.postSchnellmeldungDruckuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
+      Assertions.assertThatThrownBy(() ->
+              wahllokalZustandService.postSchnellmeldungDruckuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
           .isInstanceOf(AccessDeniedException.class);
     }
 
@@ -382,10 +377,9 @@ public class WahllokalZustandServiceSecurityTest {
       val wahlbezirkID = "wahlbezirkID";
 
       Assertions.assertThatExceptionOfType(AccessDeniedException.class)
-          .isThrownBy(
-              () ->
-                  wahllokalZustandService.postSchnellmeldungDruckuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
+          .isThrownBy(() ->
+              wahllokalZustandService.postSchnellmeldungDruckuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
           .withMessageStartingWith("Access Denied");
     }
   }
@@ -427,10 +421,9 @@ public class WahllokalZustandServiceSecurityTest {
                       .withBody(objectMapper.writeValueAsBytes(wahllokalZustandDTO))));
 
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  wahllokalZustandService.postNiederschriftSendungsuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()));
+          .isThrownBy(() ->
+              wahllokalZustandService.postNiederschriftSendungsuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()));
     }
 
     @ParameterizedTest
@@ -453,10 +446,9 @@ public class WahllokalZustandServiceSecurityTest {
       wahllokalZustandDTO.setWahlbezirkID(wahlbezirkID);
       wahllokalZustandDTO.setDruckzustaende(Set.of(druckZustandDTO));
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  wahllokalZustandService.postNiederschriftSendungsuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
+      Assertions.assertThatThrownBy(() ->
+              wahllokalZustandService.postNiederschriftSendungsuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
           .isInstanceOf(AccessDeniedException.class);
     }
 
@@ -471,10 +463,9 @@ public class WahllokalZustandServiceSecurityTest {
       val wahlbezirkID = "wahlbezirkID";
 
       Assertions.assertThatExceptionOfType(AccessDeniedException.class)
-          .isThrownBy(
-              () ->
-                  wahllokalZustandService.postNiederschriftSendungsuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
+          .isThrownBy(() ->
+              wahllokalZustandService.postNiederschriftSendungsuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
           .withMessageStartingWith("Access Denied");
     }
   }
@@ -508,10 +499,9 @@ public class WahllokalZustandServiceSecurityTest {
                       .withBody(objectMapper.writeValueAsBytes(wahllokalZustandDTO))));
 
       Assertions.assertThatNoException()
-          .isThrownBy(
-              () ->
-                  wahllokalZustandService.postNiederschriftDruckuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()));
+          .isThrownBy(() ->
+              wahllokalZustandService.postNiederschriftDruckuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()));
     }
 
     @ParameterizedTest
@@ -534,10 +524,9 @@ public class WahllokalZustandServiceSecurityTest {
       wahllokalZustandDTO.setWahlbezirkID(wahlbezirkID);
       wahllokalZustandDTO.setDruckzustaende(Set.of(druckZustandDTO));
 
-      Assertions.assertThatThrownBy(
-              () ->
-                  wahllokalZustandService.postNiederschriftDruckuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
+      Assertions.assertThatThrownBy(() ->
+              wahllokalZustandService.postNiederschriftDruckuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
           .isInstanceOf(AccessDeniedException.class);
     }
 
@@ -552,10 +541,9 @@ public class WahllokalZustandServiceSecurityTest {
       val wahlbezirkID = "wahlbezirkID";
 
       Assertions.assertThatExceptionOfType(AccessDeniedException.class)
-          .isThrownBy(
-              () ->
-                  wahllokalZustandService.postNiederschriftDruckuhrzeit(
-                      new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
+          .isThrownBy(() ->
+              wahllokalZustandService.postNiederschriftDruckuhrzeit(
+                  new BezirkUndWahlID(wahlID, wahlbezirkID), LocalDateTime.now()))
           .withMessageStartingWith("Access Denied");
     }
   }

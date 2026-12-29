@@ -62,10 +62,9 @@ class WahllokalBenutzerClientImplTest {
           .createAndExportWahllokalBenutzer("wahltagID", mockedListOfWahllokalUserInfoDTOs);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.generateAndExportWahllokalBenutzer(
-                      "wahltagID", listOfWahllokalbenutzerModels))
+          .isThrownBy(() ->
+              unitUnderTest.generateAndExportWahllokalBenutzer(
+                  "wahltagID", listOfWahllokalbenutzerModels))
           .isSameAs(mockedWlsException);
     }
 
@@ -90,10 +89,9 @@ class WahllokalBenutzerClientImplTest {
           .thenReturn(mockedWlsException);
 
       Assertions.assertThatException()
-          .isThrownBy(
-              () ->
-                  unitUnderTest.generateAndExportWahllokalBenutzer(
-                      "wahltagID", listOfWahllokalbenutzerModels))
+          .isThrownBy(() ->
+              unitUnderTest.generateAndExportWahllokalBenutzer(
+                  "wahltagID", listOfWahllokalbenutzerModels))
           .isSameAs(mockedWlsException);
     }
 

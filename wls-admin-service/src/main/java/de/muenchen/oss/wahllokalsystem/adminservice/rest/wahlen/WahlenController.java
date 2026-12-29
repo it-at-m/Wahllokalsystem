@@ -33,7 +33,7 @@ public class WahlenController {
         @ApiResponse(
             responseCode = "204",
             description = "Es existieren keine Wahlen zu den entsprechenden Kriterien.",
-            content = {@Content()})
+            content = {@Content})
       })
   @GetMapping("/wahlen/{wahltagID}")
   public ResponseEntity<List<WahlDTO>> getWahlen(

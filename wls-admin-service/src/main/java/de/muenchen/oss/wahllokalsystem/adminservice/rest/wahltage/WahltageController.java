@@ -31,7 +31,7 @@ public class WahltageController {
         @ApiResponse(
             responseCode = "204",
             description = "Es existieren keine Wahltage.",
-            content = {@Content()})
+            content = {@Content})
       })
   @GetMapping("/wahltage")
   public ResponseEntity<List<WahltagDTO>> getWahltage() {

@@ -8,12 +8,34 @@ import { computed } from "vue";
 import TheStimmzettelCommandProcessingTextField from "@/components/dse/stimmzettelerfassung/TheStimmzettelCommandProcessingTextField.vue";
 import { useStimmzettelManager } from "@/composables/dse/stimmzettelerfassung/stimmzettelManager.ts";
 
+type StoryArgs = Omit<
+  InstanceType<typeof TheStimmzettelCommandProcessingTextField>["$props"],
+  "stimmzettelManager"
+>;
+
 const meta = {
   component: TheStimmzettelCommandProcessingTextField,
-} satisfies Meta<typeof TheStimmzettelCommandProcessingTextField>;
+  render: (args) => ({
+    components: { TheStimmzettelCommandProcessingTextField },
+    setup() {
+      const stimmzettelManager = useStimmzettelManager(
+        computed(() => 1),
+        create5WahlvorschlaegeWith10KandidatenEach(),
+        "wahlID"
+      );
+      return { args, stimmzettelManager };
+    },
+    template: `
+      <TheStimmzettelCommandProcessingTextField
+        v-bind="args"
+        :stimmzettel-manager="stimmzettelManager"
+      />
+    `,
+  }),
+} satisfies Meta<StoryArgs>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<StoryArgs>;
 
 const { prepareWahlvorschlag, prepareKandidat } =
   useWahlvorschlaegeTestDataFactory();
@@ -54,10 +76,6 @@ function create5WahlvorschlaegeWith10KandidatenEach() {
  */
 export const Default: Story = {
   args: {
-    stimmzettelManager: useStimmzettelManager(
-      computed(() => 1),
-      create5WahlvorschlaegeWith10KandidatenEach(),
-      "wahlID"
-    ),
+    disabled: false,
   },
 };

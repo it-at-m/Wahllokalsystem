@@ -19,8 +19,6 @@ public class UsernameResolver {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
     if (authentication == null) {
-      log.warn(
-          "Authentifizierung fehlgeschlagen: SecurityContext enthält kein Authentication-Objekt.");
       return null;
     }
 

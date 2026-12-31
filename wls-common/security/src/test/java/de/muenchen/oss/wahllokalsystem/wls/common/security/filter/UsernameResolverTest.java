@@ -2,6 +2,7 @@ package de.muenchen.oss.wahllokalsystem.wls.common.security.filter;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import ch.qos.logback.classic.Level;
@@ -54,18 +55,12 @@ class UsernameResolverTest {
   }
 
   @Test
-  void should_returnNullAndLogWarning_when_authIsNull() {
+  void should_returnNullWithoutLogging_when_authIsNull() {
     mockAuthenticated(null);
 
     Assertions.assertThat(usernameResolver.resolve()).isNull();
 
-    verify(mockAppender).doAppend(logEventCaptor.capture());
-    ILoggingEvent logEvent = logEventCaptor.getValue();
-
-    Assertions.assertThat(logEvent.getLevel()).isEqualTo(Level.WARN);
-    Assertions.assertThat(logEvent.getFormattedMessage())
-        .isEqualTo(
-            "Authentifizierung fehlgeschlagen: SecurityContext enthält kein Authentication-Objekt.");
+    verifyNoInteractions(mockAppender);
   }
 
   @Test
@@ -75,6 +70,7 @@ class UsernameResolverTest {
             "key", "anonymousUser", AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS"));
     when(securityContext.getAuthentication()).thenReturn(anonymousAuth);
     Assertions.assertThat(usernameResolver.resolve()).isNull();
+    verifyNoInteractions(mockAppender);
   }
 
   @Test

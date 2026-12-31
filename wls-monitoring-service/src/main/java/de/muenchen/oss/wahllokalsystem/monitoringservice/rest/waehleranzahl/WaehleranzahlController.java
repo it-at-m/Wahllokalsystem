@@ -49,7 +49,7 @@ public class WaehleranzahlController extends AbstractController {
       responses = {
         @ApiResponse(
             responseCode = "200",
-            description = "Wahlbeteiligung für die Wahl erfolgreich gespeichert und zurückgegeben.")
+            description = "Wahlbeteiligung für die Wahl erfolgreich gespeichert.")
       })
   @PostMapping("/{wahlID}/{wahlbezirkID}")
   public void postWahlbeteiligung(
